@@ -12,13 +12,11 @@
     </a>
     &nbsp;
     <a href="https://github.com/realmanojpundir/Quark/releases/latest">
-      <img alt="Latest Release" src="https://img.shields.io/badge/LATEST_RELEASE-GITHUB-181717?style=for-the-badge&logo=github&logoColor=white">
+      <img alt="Latest Release" src="https://img.shields.io/github/v/release/realmanojpundir/Quark?style=for-the-badge&logo=github&logoColor=white&label=LATEST%20RELEASE&color=181717&labelColor=2B2B2B">
     </a>
   </p>
 
   <p>
-    <a href="https://github.com/realmanojpundir/Quark/releases/latest"><img alt="Latest Release Version" src="https://img.shields.io/github/v/release/realmanojpundir/Quark?style=flat-square&label=Release&color=E50914"></a>
-    <a href="https://github.com/realmanojpundir/Quark/releases"><img alt="Total Downloads" src="https://img.shields.io/github/downloads/realmanojpundir/Quark/total?style=flat-square&label=Downloads&color=B71C1C"></a>
     <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white">
     <img alt="Kotlin 2.5" src="https://img.shields.io/badge/Kotlin-2.5-7F52FF?style=flat-square&logo=kotlin&logoColor=white">
     <img alt="Jetpack Compose Material 3" src="https://img.shields.io/badge/Compose-Material%203-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white">
@@ -54,7 +52,7 @@
 | Option | Action | Details |
 | :--- | :---: | :--- |
 | **Direct APK Download** *(Recommended)* | <a href="https://github.com/realmanojpundir/Quark/releases/latest/download/app-github-universal-release.apk"><img alt="Download Latest APK" src="https://img.shields.io/badge/Download_APK-E50914?style=for-the-badge&logo=android&logoColor=white"></a> | Instantly downloads the **latest universal release** (`app-github-universal-release.apk`) for all Android 8.0+ devices |
-| **Latest Release Page** | <a href="https://github.com/realmanojpundir/Quark/releases/latest"><img alt="Open Latest Release" src="https://img.shields.io/badge/Latest_Release-181717?style=for-the-badge&logo=github&logoColor=white"></a> | Opens the latest GitHub release page with release notes, checksums &amp; all APK assets |
+| **Latest Release Page** | <a href="https://github.com/realmanojpundir/Quark/releases/latest"><img alt="Open Latest Release" src="https://img.shields.io/github/v/release/realmanojpundir/Quark?style=for-the-badge&logo=github&logoColor=white&label=LATEST%20RELEASE&color=181717&labelColor=2B2B2B"></a> | Opens the latest GitHub release page with release notes, checksums &amp; all APK assets |
 | **All Releases** | <a href="https://github.com/realmanojpundir/Quark/releases"><img alt="Browse Releases" src="https://img.shields.io/badge/All_Releases-2B2B2B?style=for-the-badge&logo=git&logoColor=white"></a> | Browse version history, older builds &amp; changelogs |
 
 </div>
