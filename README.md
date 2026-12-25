@@ -254,9 +254,5 @@ See `app/src/main/assets/licenses/notices.txt` for bundled third-party data lice
 ---
 
 <div align="center">
-  <a href="https://github.com/realmanojpundir/Quark/releases/latest/download/app-github-universal-release.apk">
-    <img alt="Download Quark APK" src="https://img.shields.io/badge/Download_Quark-Latest_APK-E50914?style=for-the-badge&logo=android&logoColor=white">
-  </a>
-  <br><br>
   <sub>Built and maintained with ❤️ by <a href="https://github.com/realmanojpundir"><b>Manoj Pundir</b></a></sub>
 </div>
