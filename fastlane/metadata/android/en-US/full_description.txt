@@ -1,0 +1,17 @@
+Quark is a privacy-first YouTube, YouTube Music, Shorts, and DJ Studio app for Android. It delivers a personalized feed powered by an on-device recommendation engine with zero ads, zero tracking, and no account required.
+
+Features:
+
+- Play videos, Shorts, and music from YouTube and YouTube Music
+- Autoplay on Home enabled by default with muted inline previews, captions, scrubbing, and instant handoff to the full player
+- Classic circular YouTube-style loading spinner in the player and circular pull-to-refresh on Home
+- Built-in DJ Studio with dual decks, Crossfader, Automix, Auto-Fade, BPM sync, Cue points, EQ and trending presets, Sound FX, and YouTube + local .mp3/.m4a mixing
+- Local on-device recommendation engine with Deep Quark Mode to pause learning anytime
+- Background audio, audio-only mode, and Picture-in-Picture (PiP) video playback
+- Built-in SponsorBlock, DeArrow, and Return YouTube Dislike (RYD)
+- Offline video and audio downloads with audio track selection
+- Dedicated music player with synced lyrics, crossfade, equalizer, and song recognition
+- Quark Recap showing monthly, yearly, and all-time watching and listening stats
+- Multiple profiles, device sync, Play on remote control, app lock, and digital wellbeing limits
+- Import/export subscriptions, playlists, and history (including NewPipe and LibreTube formats)
+- Modern Material 3 interface with custom themes, fonts, and home screen widgets

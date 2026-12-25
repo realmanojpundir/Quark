@@ -1,0 +1,16 @@
+# Default owner for everything in the repository.
+* @realmanojpundir
+
+# Release, signing, and CI paths.
+/.github/workflows/    @realmanojpundir
+/.github/dependabot.yml @realmanojpundir
+/app/build.gradle.kts  @realmanojpundir
+/build.gradle.kts      @realmanojpundir
+/gradle/               @realmanojpundir
+/fastlane/             @realmanojpundir
+
+# Project policy documents.
+/CLAUDE.md             @realmanojpundir
+/AGENTS.md             @realmanojpundir
+/CONTRIBUTING.md       @realmanojpundir
+/SECURITY.md           @realmanojpundir

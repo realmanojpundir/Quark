@@ -1,0 +1,265 @@
+package com.manojpundir.quark.ui.components.profiles
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.outlined.ManageAccounts
+import androidx.compose.material.icons.outlined.PersonAdd
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.manojpundir.quark.R
+import com.manojpundir.quark.data.profile.Profile
+import com.manojpundir.quark.data.profile.ProfileRegistry
+import com.manojpundir.quark.data.profile.displayName
+import com.manojpundir.quark.ui.components.layout.LocalQuarkSnackbarHostState
+import com.manojpundir.quark.ui.components.settings.SettingsDestination
+import com.manojpundir.quark.ui.components.settings.SettingsTarget
+import com.manojpundir.quark.ui.components.shared.QuarkNavRow
+import com.manojpundir.quark.ui.components.shared.QuarkRowGroup
+import com.manojpundir.quark.ui.components.shared.QuarkSectionHeader
+import com.manojpundir.quark.ui.components.shared.QuarkSegmentedGap
+import com.manojpundir.quark.ui.components.shared.quarkRowGroupShape
+import com.manojpundir.quark.ui.components.shared.quickactions.QuickActionRow
+import com.manojpundir.quark.ui.components.shared.quickactions.QuickActionsGroup
+import com.manojpundir.quark.ui.components.shared.quickactions.QuickActionsSheet
+
+private val TopBarAvatarSize = 32.dp
+private val FooterPadding = 20.dp
+private val GroupSpacing = 16.dp
+
+/** Tells why a switch through [viewModel] didn't happen. */
+@Composable
+fun SwitchRefusals(viewModel: ProfileSwitchViewModel) {
+    val refused by viewModel.refused.collectAsStateWithLifecycle()
+    val snackbarHostState = LocalQuarkSnackbarHostState.current
+    val refusedText = refused?.let { stringResource(switchRefusalText(it.reason)) }
+    LaunchedEffect(refused) {
+        if (refusedText == null) return@LaunchedEffect
+        try {
+            snackbarHostState?.showSnackbar(refusedText)
+        } finally {
+            viewModel.consumeRefused()
+        }
+    }
+}
+
+/**
+ * The running profile's avatar as a top bar action, opening the way to switch, add or manage profiles, and to
+ * Settings [withSettings]. It shows with a single profile too, so the feature can be found. The caller shows
+ * [SwitchRefusals] once for [viewModel], since several bars can share it.
+ */
+@Composable
+fun ProfileTopBarAction(
+    withSettings: Boolean,
+    onOpenSettings: () -> Unit,
+    onOpenSettingsPage: (SettingsTarget) -> Unit,
+    viewModel: ProfileSwitchViewModel,
+) {
+    val context = LocalContext.current
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val running = state?.profiles?.firstOrNull { it.id == viewModel.runningId } ?: return
+    var open by rememberSaveable { mutableStateOf(false) }
+    val description =
+        stringResource(
+            if (withSettings) R.string.profiles_action_settings_description else R.string.profiles_action_description,
+            running.displayName(context),
+        )
+
+    IconButton(onClick = { open = true }, modifier = Modifier.semantics { contentDescription = description }) {
+        ProfileAvatar(running, size = TopBarAvatarSize)
+    }
+
+    if (open) {
+        ProfileSwitchSheet(
+            profiles = state?.profiles.orEmpty(),
+            runningId = viewModel.runningId,
+            onSwitch = viewModel::switchTo,
+            onAdd = { onOpenSettingsPage(SettingsTarget(SettingsDestination.PROFILE_EDIT)) },
+            onManage = { onOpenSettingsPage(SettingsTarget(SettingsDestination.PROFILES)) },
+            onDismiss = { open = false },
+            onOpenSettings = onOpenSettings.takeIf { withSettings },
+        )
+    }
+}
+
+@Composable
+internal fun ProfileSwitchSheet(
+    profiles: List<Profile>,
+    runningId: String,
+    onSwitch: (String) -> Unit,
+    onAdd: () -> Unit,
+    onManage: () -> Unit,
+    onDismiss: () -> Unit,
+    onOpenSettings: (() -> Unit)? = null,
+) {
+    val context = LocalContext.current
+    val atLimit = profiles.size >= ProfileRegistry.MAX_PROFILES
+    QuickActionsSheet(onDismiss = onDismiss) { sheet ->
+        QuarkSectionHeader(text = stringResource(R.string.profiles_title))
+        ProfileDropdown(
+            profiles = profiles,
+            runningId = runningId,
+            onSwitch = { id ->
+                sheet.close()
+                onSwitch(id)
+            },
+        )
+        Spacer(Modifier.height(GroupSpacing))
+        QuickActionsGroup(
+            title = null,
+            rows =
+                listOf(
+                    QuickActionRow("profiles.add") { shape ->
+                        QuarkNavRow(
+                            title = stringResource(R.string.profiles_add),
+                            supportingText = stringResource(R.string.profiles_limit, ProfileRegistry.MAX_PROFILES).takeIf { atLimit },
+                            onClick = {
+                                sheet.close()
+                                onAdd()
+                            },
+                            enabled = !atLimit,
+                            showChevron = false,
+                            leadingIcon = Icons.Outlined.PersonAdd,
+                            shape = shape,
+                        )
+                    },
+                    QuickActionRow("profiles.manage") { shape ->
+                        QuarkNavRow(
+                            title = stringResource(R.string.profiles_manage),
+                            onClick = {
+                                sheet.close()
+                                onManage()
+                            },
+                            leadingIcon = Icons.Outlined.ManageAccounts,
+                            shape = shape,
+                        )
+                    },
+                ),
+        )
+        if (onOpenSettings != null) {
+            Spacer(Modifier.height(GroupSpacing))
+            QuickActionsGroup(
+                title = null,
+                rows =
+                    listOf(
+                        QuickActionRow("profiles.settings") { shape ->
+                            QuarkNavRow(
+                                title = stringResource(R.string.settings),
+                                onClick = {
+                                    sheet.close()
+                                    onOpenSettings()
+                                },
+                                leadingIcon = Icons.Outlined.Settings,
+                                shape = shape,
+                            )
+                        },
+                    ),
+            )
+        }
+        Text(
+            text = stringResource(R.string.profiles_sheet_footer),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(FooterPadding),
+        )
+    }
+}
+
+/**
+ * The profile in use, with the others folded beneath it: one card until it is opened, so the sheet stays short
+ * however many profiles there are. With a single profile there is nothing to open, and no arrow.
+ */
+@Composable
+private fun ProfileDropdown(
+    profiles: List<Profile>,
+    runningId: String,
+    onSwitch: (String) -> Unit,
+) {
+    val context = LocalContext.current
+    val running = profiles.firstOrNull { it.id == runningId } ?: return
+    val others = profiles.filterNot { it.id == runningId }
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val visibility = remember { MutableTransitionState(false) }
+    visibility.targetState = expanded
+    // The first card joins the rows below only while they are on screen, including while they fold away.
+    val joined = visibility.currentState || visibility.targetState
+    val sizeSpec = MaterialTheme.motionScheme.defaultEffectsSpec<IntSize>()
+    val fadeSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+
+    QuarkRowGroup {
+        Column {
+            QuarkNavRow(
+                title = running.displayName(context),
+                supportingText = stringResource(R.string.profiles_in_use),
+                onClick = { if (others.isNotEmpty()) expanded = !expanded },
+                selected = true,
+                showChevron = false,
+                leadingContent = { ProfileAvatar(running) },
+                trailingContent =
+                    if (others.isEmpty()) {
+                        null
+                    } else {
+                        {
+                            Icon(
+                                imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                                contentDescription =
+                                    stringResource(
+                                        if (expanded) R.string.profiles_hide_others else R.string.profiles_show_others,
+                                    ),
+                            )
+                        }
+                    },
+                shape = quarkRowGroupShape(index = 0, count = if (joined) profiles.size else 1),
+            )
+            AnimatedVisibility(
+                visibleState = visibility,
+                enter = expandVertically(sizeSpec) + fadeIn(fadeSpec),
+                exit = shrinkVertically(sizeSpec) + fadeOut(fadeSpec),
+            ) {
+                Column(
+                    modifier = Modifier.padding(top = QuarkSegmentedGap),
+                    verticalArrangement = Arrangement.spacedBy(QuarkSegmentedGap),
+                ) {
+                    others.forEachIndexed { index, profile ->
+                        QuarkNavRow(
+                            title = profile.displayName(context),
+                            onClick = { onSwitch(profile.id) },
+                            showChevron = false,
+                            leadingContent = { ProfileAvatar(profile) },
+                            shape = quarkRowGroupShape(index = index + 1, count = profiles.size),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
