@@ -392,6 +392,7 @@ fun QuarkApp(
             !isInPipMode &&
                 needsOnboarding != null &&
                 currentDestinationRoute != "onboarding" &&
+                currentTab != QuarkTab.DjStudio &&
                 !(currentDestinationRoute == SHORTS_ROUTE_PATTERN && currentTab == null)
         val showVideoBar = activeMiniPlayer == ActiveMiniPlayer.VideoBar && !isInPipMode
         val showRemoteBar =
@@ -522,6 +523,7 @@ fun QuarkApp(
                                                 openDownloads = openDownloads,
                                                 openLocalMedia = openLocalMedia,
                                                 searchExitTab = { exitTab(currentNavigationTabs, QuarkTab.Search) },
+                                                djStudioExitTab = { exitTab(currentNavigationTabs, QuarkTab.DjStudio) },
                                                 searchIsTab = { QuarkTab.Search in currentNavigationTabs },
                                                 showTopBarSearch = { topBarSearchVisible(currentNavigationTabs, hideTopSearchWithTab) },
                                             )

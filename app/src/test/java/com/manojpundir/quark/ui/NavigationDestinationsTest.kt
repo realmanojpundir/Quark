@@ -74,15 +74,17 @@ class NavigationDestinationsTest {
     }
 
     @Test
-    fun searchIsTheOnlyTabWithoutTheBar() {
-        QuarkTab.entries.forEach { tab -> assertEquals(tab != QuarkTab.Search, tab.showsNavigationBar()) }
+    fun searchAndDjStudioAreTheOnlyTabsWithoutTheBar() {
+        QuarkTab.entries.forEach { tab ->
+            assertEquals(tab != QuarkTab.Search && tab != QuarkTab.DjStudio, tab.showsNavigationBar())
+        }
         assertFalse((null as QuarkTab?).showsNavigationBar())
         assertTrue(QuarkTab.Home.showsNavigationBar())
     }
 
     @Test
     fun theSwitchPutsTheBarOnSearchOnly() {
-        QuarkTab.entries.forEach { tab -> assertTrue(tab.showsNavigationBar(onSearch = true)) }
+        QuarkTab.entries.forEach { tab -> assertEquals(tab != QuarkTab.DjStudio, tab.showsNavigationBar(onSearch = true)) }
         assertFalse((null as QuarkTab?).showsNavigationBar(onSearch = true))
     }
 

@@ -12,6 +12,7 @@ internal fun PlayerPreferences.rememberNavigationVisibility(): NavigationVisibil
     val home by homeNavigationEnabled.collectAsState(initial = true)
     val shorts by effectiveShortsNavigationEnabled.collectAsState(initial = true)
     val music by musicNavigationEnabled.collectAsState(initial = true)
+    val djStudio by djStudioNavigationEnabled.collectAsState(initial = true)
     val search by searchNavigationEnabled.collectAsState(initial = false)
     val categories by categoriesNavigationEnabled.collectAsState(initial = false)
     val downloads by downloadsNavigationEnabled.collectAsState(initial = false)
@@ -20,6 +21,7 @@ internal fun PlayerPreferences.rememberNavigationVisibility(): NavigationVisibil
         home = home,
         shorts = shorts,
         music = music,
+        djStudio = djStudio,
         search = search,
         categories = categories,
         downloads = downloads,

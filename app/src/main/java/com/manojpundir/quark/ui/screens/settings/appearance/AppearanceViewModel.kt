@@ -85,6 +85,7 @@ class AppearanceViewModel
                 NavigationVisibility(home = home, shorts = shorts, music = music, search = search, categories = categories)
             }.combine(preferences.downloadsNavigationEnabled) { visibility, downloads -> visibility.copy(downloads = downloads) }
                 .combine(preferences.localMediaNavigationEnabled) { visibility, localMedia -> visibility.copy(localMedia = localMedia) }
+                .combine(preferences.djStudioNavigationEnabled) { visibility, djStudio -> visibility.copy(djStudio = djStudio) }
                 .asState(NavigationVisibility())
         val hideNavOnScroll = preferences.bottomNavHideOnScroll.asState(true)
         val navLabels = preferences.bottomNavLabels.asState(NavBarLabels.ALWAYS)
@@ -182,6 +183,8 @@ class AppearanceViewModel
         fun setShortsTab(enabled: Boolean) = write { preferences.setShortsNavigationEnabled(enabled) }
 
         fun setMusicTab(enabled: Boolean) = write { preferences.setMusicNavigationEnabled(enabled) }
+
+        fun setDjStudioTab(enabled: Boolean) = write { preferences.setDjStudioNavigationEnabled(enabled) }
 
         fun setSearchTab(enabled: Boolean) = write { preferences.setSearchNavigationEnabled(enabled) }
 

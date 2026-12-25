@@ -217,8 +217,12 @@ internal fun navigationBarShown(
     onInnerPages: Boolean,
 ): Boolean = currentTab.showsNavigationBar(onSearch) || (onInnerPages && currentTab == null && route in PAGES_WITH_NAVIGATION_BAR)
 
-/** Search is a tab, but it keeps the back-button layout of the other search screens, so no bar unless [onSearch] asks for it. */
-internal fun QuarkTab?.showsNavigationBar(onSearch: Boolean = false): Boolean = this != null && (this != QuarkTab.Search || onSearch)
+/**
+ * Search is a tab, but it keeps the back-button layout of the other search screens, so no bar unless
+ * [onSearch] asks for it. DJ Studio is full-screen and exits via back.
+ */
+internal fun QuarkTab?.showsNavigationBar(onSearch: Boolean = false): Boolean =
+    this != null && (this != QuarkTab.Search || onSearch) && this != QuarkTab.DjStudio
 
 internal fun youtubeChannelUrl(channelIdOrHandle: String): String? {
     val value = channelIdOrHandle.trim()

@@ -15,7 +15,7 @@ class TvTabsTest {
         val tabs = tvNavigation(order, defaultTabId = QuarkTab.Home.id, visibility = allOn).tabs
 
         assertThat(tabs.take(3)).containsExactly(QuarkTab.Library, QuarkTab.Music, QuarkTab.Home).inOrder()
-        assertThat(tabs).containsNoneOf(QuarkTab.Shorts, QuarkTab.Explore)
+        assertThat(tabs).containsNoneOf(QuarkTab.Shorts, QuarkTab.Explore, QuarkTab.DjStudio)
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.manojpundir.quark.ui
 
+import com.manojpundir.quark.ui.components.layout.navigation.DJ_STUDIO_ROUTE
 import com.manojpundir.quark.ui.components.layout.navigation.DOWNLOADS_ROUTE
 import com.manojpundir.quark.ui.components.layout.navigation.DOWNLOADS_TAB_ROUTE
 import com.manojpundir.quark.ui.components.layout.navigation.LOCAL_MEDIA_ROUTE
@@ -49,6 +50,7 @@ private val ROUTE_KEYS: Map<String, String> =
         DOWNLOADS_ROUTE to DOWNLOADS_ROUTE,
         DOWNLOADS_TAB_ROUTE to DOWNLOADS_TAB_ROUTE,
         LOCAL_MEDIA_TAB_ROUTE to LOCAL_MEDIA_TAB_ROUTE,
+        DJ_STUDIO_ROUTE to DJ_STUDIO_ROUTE,
     )
 
 /**

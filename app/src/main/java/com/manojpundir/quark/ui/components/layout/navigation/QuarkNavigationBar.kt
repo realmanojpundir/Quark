@@ -26,12 +26,12 @@ import com.manojpundir.quark.ui.utils.LocalWindowSizeClass
 import com.manojpundir.quark.ui.utils.backdropBlur
 import com.manojpundir.quark.ui.utils.isMediumWidth
 
-internal const val MAX_BAR_TABS = 5
+internal const val MAX_BAR_TABS = 6
 
 /**
- * The bottom navigation bar. Material allows at most five destinations in a bar, so a sixth and
- * seventh enabled tab move behind a "More" item. On compact windows one indicator travels between the
- * tabs, [scrub] lets a drag along the bar move between them and [bouncy] makes the indicator bounce as it
+ * The bottom navigation bar. Allows at most six destinations in a bar, so a seventh enabled tab
+ * moves behind a "More" item. On compact windows one indicator travels between the tabs, [scrub]
+ * lets a drag along the bar move between them and [bouncy] makes the indicator bounce as it
  * travels; medium windows keep Material's items, whose labels sit beside their icons.
  */
 @Composable

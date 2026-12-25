@@ -45,7 +45,7 @@ class QuarkNavigationBarTest {
 
     @Test
     fun `the selected tab is announced as selected and the others are not`() {
-        setBar(QuarkTab.entries.take(5), selected = QuarkTab.Music)
+        setBar(QuarkTab.entries.take(6), selected = QuarkTab.Music)
 
         rule.onNodeWithText(label(QuarkTab.Music)).assertIsSelected()
         rule.onNodeWithText(label(QuarkTab.Home)).assertIsNotSelected()
@@ -53,7 +53,7 @@ class QuarkNavigationBarTest {
 
     @Test
     fun `each tab is announced once`() {
-        setBar(QuarkTab.entries.take(5), selected = QuarkTab.Home)
+        setBar(QuarkTab.entries.take(6), selected = QuarkTab.Home)
 
         rule
             .onNodeWithText(label(QuarkTab.Home))
@@ -61,14 +61,14 @@ class QuarkNavigationBarTest {
     }
 
     @Test
-    fun `five tabs fit the bar without an overflow`() {
-        setBar(QuarkTab.entries.take(5), selected = QuarkTab.Home)
+    fun `six tabs fit the bar without an overflow`() {
+        setBar(QuarkTab.entries.take(6), selected = QuarkTab.Home)
 
         rule.onAllNodesWithText(context.getString(R.string.nav_more)).assertCountEquals(0)
     }
 
     @Test
-    fun `tabs past the fourth move behind More and still navigate`() {
+    fun `tabs past the fifth move behind More and still navigate`() {
         setBar(QuarkTab.entries, selected = QuarkTab.Home)
 
         rule.onAllNodesWithText(label(QuarkTab.Library)).assertCountEquals(0)

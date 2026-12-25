@@ -19,6 +19,7 @@ import com.manojpundir.quark.data.music.model.toMusicTrack
 import com.manojpundir.quark.data.music.model.toVideo
 import com.manojpundir.quark.data.shorts.queue.ShortsQueueSource
 import com.manojpundir.quark.ui.components.layout.LocalQuarkBottomInsets
+import com.manojpundir.quark.ui.components.layout.navigation.DJ_STUDIO_ROUTE
 import com.manojpundir.quark.ui.components.layout.navigation.QuarkTab
 import com.manojpundir.quark.ui.components.layout.navigation.MediaNavigator
 import com.manojpundir.quark.ui.components.musicplayer.sheet.MusicPlayerSheetState
@@ -81,6 +82,7 @@ fun NavGraphBuilder.quarkAppGraph(
     openDownloads: () -> Unit = {},
     openLocalMedia: () -> Unit = {},
     searchExitTab: () -> QuarkTab = { QuarkTab.Home },
+    djStudioExitTab: () -> QuarkTab = { QuarkTab.Home },
     searchIsTab: () -> Boolean = { false },
     showTopBarSearch: () -> Boolean = { true },
 ) {
@@ -149,9 +151,13 @@ fun NavGraphBuilder.quarkAppGraph(
         )
     }
 
-    page("djstudio") {
+    page(DJ_STUDIO_ROUTE) {
         DjStudioScreen(
-            onBackClick = { navController.popBackStack() },
+            onBackClick = {
+                if (!navController.popBackStack()) {
+                    navController.navigateToTab(djStudioExitTab(), defaultStartRoute)
+                }
+            },
         )
     }
 
@@ -246,9 +252,6 @@ fun NavGraphBuilder.quarkAppGraph(
             },
             onNavigateToSavedComments = {
                 navController.navigate("savedComments")
-            },
-            onNavigateToDjStudio = {
-                navController.navigate("djstudio")
             },
             onManageData = {
                 navController.navigate("settings")

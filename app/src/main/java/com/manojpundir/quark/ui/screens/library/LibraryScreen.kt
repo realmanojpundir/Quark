@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -61,7 +60,6 @@ fun LibraryScreen(
     onNavigateToLocalMedia: () -> Unit,
     onNavigateToNotes: () -> Unit,
     onNavigateToSavedComments: () -> Unit,
-    onNavigateToDjStudio: () -> Unit = {},
     onManageData: () -> Unit,
     onOpenRecap: (RecapPeriod?) -> Unit,
     onVideoClick: (Video) -> Unit,
@@ -202,12 +200,6 @@ fun LibraryScreen(
                                 LibrarySectionRow(section = section, counts = null, onClick = { openSection(section) })
                             }
                         }
-                        LibraryNavigationRow(
-                            icon = Icons.Outlined.GraphicEq,
-                            title = stringResource(R.string.dj_studio_title),
-                            subtitle = stringResource(R.string.dj_turntable),
-                            onClick = onNavigateToDjStudio,
-                        )
                         Spacer(modifier = Modifier.height(8.dp))
                     }
                 }

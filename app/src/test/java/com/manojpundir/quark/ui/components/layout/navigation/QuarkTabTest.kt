@@ -62,6 +62,7 @@ class QuarkTabTest {
                 QuarkTab.Home,
                 QuarkTab.Shorts,
                 QuarkTab.Music,
+                QuarkTab.DjStudio,
                 QuarkTab.Library,
                 QuarkTab.Search,
                 QuarkTab.Explore,
@@ -157,9 +158,27 @@ class QuarkTabTest {
     }
 
     @Test
+    fun theDjStudioTabIsOnByDefaultBetweenMusicAndSubscriptions() {
+        val visible = visibleQuarkTabs(DEFAULT_NAV_TAB_ORDER, NavigationVisibility())
+
+        assertEquals(
+            listOf(
+                QuarkTab.Home,
+                QuarkTab.Shorts,
+                QuarkTab.Music,
+                QuarkTab.DjStudio,
+                QuarkTab.Subscriptions,
+                QuarkTab.Library,
+            ),
+            visible,
+        )
+        assertFalse(QuarkTab.DjStudio in visibleQuarkTabs(DEFAULT_NAV_TAB_ORDER, NavigationVisibility(djStudio = false)))
+    }
+
+    @Test
     fun aSearchTabBehindMoreStillHidesTheTopBarSearch() {
         val tabs = QuarkTab.entries.toList()
-        val (shown, overflow) = splitTabsForOverflow(tabs, capacity = 5)
+        val (shown, overflow) = splitTabsForOverflow(tabs, capacity = 6)
 
         assertFalse(QuarkTab.Search in shown)
         assertTrue(QuarkTab.Search in overflow)

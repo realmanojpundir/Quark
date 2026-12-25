@@ -36,7 +36,7 @@ fun tvNavigation(
     defaultTabId: Int,
     visibility: NavigationVisibility,
 ): TvNavigation {
-    val tvVisibility = visibility.copy(shorts = false, search = true, categories = false)
+    val tvVisibility = visibility.copy(shorts = false, djStudio = false, search = true, categories = false)
     return TvNavigation(
         tabs = visibleQuarkTabs(order, tvVisibility),
         startTab = resolveDefaultQuarkTab(defaultTabId, order, tvVisibility),
