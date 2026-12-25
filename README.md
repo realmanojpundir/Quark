@@ -145,29 +145,61 @@ Quark ships with a dedicated **DJ Studio** right inside the app:
 
 <div align="center">
 
-| Home | Video Player | Music |
+| Home | Shorts | Music |
 | :---: | :---: | :---: |
-| <img src="Assets/Home.jpeg" alt="Home Screen" width="240"> | <img src="Assets/VideoPlayer.jpeg" alt="Video Player" width="240"> | <img src="Assets/Music.jpeg" alt="Music Screen" width="240"> |
+| <img src="Assets/Home.jpg" alt="Home Screen" width="240"> | <img src="Assets/Short.jpg" alt="Shorts Feed" width="240"> | <img src="Assets/Music.jpg" alt="Music Screen" width="240"> |
 
-| Music Player | Lyrics | Shorts |
+| Music Player | DJ Player | Library |
 | :---: | :---: | :---: |
-| <img src="Assets/MusicPlayer.jpeg" alt="Music Player" width="240"> | <img src="Assets/Lyrics.jpeg" alt="Synced Lyrics" width="240"> | <img src="Assets/Shorts.jpeg" alt="Shorts Feed" width="240"> |
+| <img src="Assets/Music%20Player.jpg" alt="Music Player" width="240"> | <img src="Assets/DJ%20Player.jpg" alt="DJ Player" width="240"> | <img src="Assets/Libary.jpg" alt="Library" width="240"> |
 
 </div>
 
 <details>
-<summary><b>View more screenshots (Subscriptions, Channel, Library, Playlist, Album, Artist, Your Taste)</b></summary>
+<summary><b>DJ Studio (FX, Playlist &amp; Offline)</b></summary>
 <br>
 
 <div align="center">
 
-| Subscriptions | Channel | Library |
+| DJ FX | DJ Playlist | DJ Offline Playlist |
 | :---: | :---: | :---: |
-| <img src="Assets/Subscriptions.jpeg" alt="Subscriptions" width="240"> | <img src="Assets/Channel.jpeg" alt="Channel Page" width="240"> | <img src="Assets/Library.jpeg" alt="Library" width="240"> |
+| <img src="Assets/DJ%20FX.jpg" alt="DJ FX" width="240"> | <img src="Assets/DJ%20Play%20List.jpg" alt="DJ Playlist" width="240"> | <img src="Assets/DJ%20Offline%20Play%20List.jpg" alt="DJ Offline Playlist" width="240"> |
 
-| Playlist | Album | Artist | Your Taste |
+</div>
+
+</details>
+
+<details>
+<summary><b>Music, Profile &amp; Your Taste</b></summary>
+<br>
+
+<div align="center">
+
+| Music Playlist | New Releases | Profile | Your Taste |
 | :---: | :---: | :---: | :---: |
-| <img src="Assets/Playlist.jpeg" alt="Playlist" width="200"> | <img src="Assets/Album.jpeg" alt="Album" width="200"> | <img src="Assets/Artist.jpeg" alt="Artist" width="200"> | <img src="Assets/YourTaste.jpeg" alt="Your Taste" width="200"> |
+| <img src="Assets/Music%20Play%20List.jpg" alt="Music Playlist" width="200"> | <img src="Assets/Music%20New%20Releases.jpg" alt="Music New Releases" width="200"> | <img src="Assets/Profile.jpg" alt="Profile" width="200"> | <img src="Assets/Your%20taste.jpg" alt="Your Taste" width="200"> |
+
+</div>
+
+</details>
+
+<details>
+<summary><b>Settings &amp; Customization (12 screenshots)</b></summary>
+<br>
+
+<div align="center">
+
+| Settings | Appearance | Feed &amp; Content | Quality |
+| :---: | :---: | :---: | :---: |
+| <img src="Assets/Settings.jpg" alt="Settings" width="200"> | <img src="Assets/Appearance.jpg" alt="Appearance" width="200"> | <img src="Assets/Feed%20%26%20content.jpg" alt="Feed &amp; Content" width="200"> | <img src="Assets/Quality.jpg" alt="Quality" width="200"> |
+
+| Downloads &amp; Storage | History &amp; Privacy | Interests &amp; Block | Integrations |
+| :---: | :---: | :---: | :---: |
+| <img src="Assets/Downloads%20%26%20storages.jpg" alt="Downloads &amp; Storage" width="200"> | <img src="Assets/History%20%26%20privacy.jpg" alt="History &amp; Privacy" width="200"> | <img src="Assets/Interests%20%26%20Block.jpg" alt="Interests &amp; Block" width="200"> | <img src="Assets/Intefrations.jpg" alt="Integrations" width="200"> |
+
+| Language &amp; Region | Widgets | Backup &amp; Restore | Diagnostics |
+| :---: | :---: | :---: | :---: |
+| <img src="Assets/Language%20%26%20region.jpg" alt="Language &amp; Region" width="200"> | <img src="Assets/Widgets.jpg" alt="Widgets" width="200"> | <img src="Assets/Backup%20%26%20Restore.jpg" alt="Backup &amp; Restore" width="200"> | <img src="Assets/Diagmostics.jpg" alt="Diagnostics" width="200"> |
 
 </div>
 
