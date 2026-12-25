@@ -1,42 +1,77 @@
 <div align="center">
 
-  <img src="Assets/logo.png" alt="Quark Logo" width="112" height="112">
+  <a href="https://github.com/realmanojpundir/Quark/releases/latest">
+    <img src="Assets/header.png" alt="Quark — Video, Music, Shorts &amp; DJ Studio" width="100%">
+  </a>
 
-  <h1>Quark</h1>
-
-  <h3>An all-in-one YouTube, Music, Shorts &amp; DJ Studio app for Android — built with Jetpack Compose and Material 3.</h3>
-
-  <p>
-    <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white">
-    <img alt="Version 1.0.0" src="https://img.shields.io/badge/Version-1.0.0-6750A4?style=for-the-badge">
-    <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-2.5-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white">
-    <img alt="Jetpack Compose" src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white">
-    <img alt="Media3 ExoPlayer" src="https://img.shields.io/badge/Media3-ExoPlayer-FF0000?style=for-the-badge&logo=youtube&logoColor=white">
-    <a href="License"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/License-GPL%20v3-blue?style=for-the-badge"></a>
-  </p>
+  <br><br>
 
   <p>
-    Privacy-respecting video &amp; music playback with on-device recommendations, offline downloads,<br>
-    inline Home autoplay previews, and a full dual-deck <b>DJ Studio</b> — no ads, no tracking, no account required.
-  </p>
-
-  <p>
-    <a href="#-highlights"><b>Highlights</b></a> ·
-    <a href="#-dj-studio"><b>DJ Studio</b></a> ·
-    <a href="#-screenshots"><b>Screenshots</b></a> ·
-    <a href="#-tech-stack"><b>Tech Stack</b></a> ·
-    <a href="#-build-from-source"><b>Build</b></a> ·
-    <a href="#-support-development"><b>Support (UPI)</b></a> ·
-    <a href="#-license"><b>License</b></a>
-  </p>
-
-  <p>
-    <a href="https://github.com/realmanojpundir">
-      <img alt="Developer: Manoj Pundir" src="https://img.shields.io/badge/Developer-Manoj%20Pundir-181717?style=flat-square&logo=github">
+    <a href="https://github.com/realmanojpundir/Quark/releases/latest/download/app-github-universal-release.apk">
+      <img alt="Download Latest APK" src="https://img.shields.io/badge/DOWNLOAD_APK-LATEST_UNIVERSAL-E50914?style=for-the-badge&logo=android&logoColor=white">
+    </a>
+    &nbsp;
+    <a href="https://github.com/realmanojpundir/Quark/releases/latest">
+      <img alt="Latest Release" src="https://img.shields.io/badge/LATEST_RELEASE-GITHUB-181717?style=for-the-badge&logo=github&logoColor=white">
     </a>
   </p>
 
+  <p>
+    <a href="https://github.com/realmanojpundir/Quark/releases/latest"><img alt="Latest Release Version" src="https://img.shields.io/github/v/release/realmanojpundir/Quark?style=flat-square&label=Release&color=E50914"></a>
+    <a href="https://github.com/realmanojpundir/Quark/releases"><img alt="Total Downloads" src="https://img.shields.io/github/downloads/realmanojpundir/Quark/total?style=flat-square&label=Downloads&color=B71C1C"></a>
+    <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white">
+    <img alt="Kotlin 2.5" src="https://img.shields.io/badge/Kotlin-2.5-7F52FF?style=flat-square&logo=kotlin&logoColor=white">
+    <img alt="Jetpack Compose Material 3" src="https://img.shields.io/badge/Compose-Material%203-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white">
+    <img alt="Media3 ExoPlayer" src="https://img.shields.io/badge/Media3-ExoPlayer-FF0000?style=flat-square&logo=youtube&logoColor=white">
+    <a href="License"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-2B2B2B?style=flat-square"></a>
+  </p>
+
+  <p>
+    <b>Privacy-respecting Video, Music, Shorts &amp; Dual-Deck DJ Studio for Android</b><br>
+    On-device recommendations · Offline downloads · Inline Home autoplay · No ads · No tracking · No account required
+  </p>
+
+  <p>
+    <a href="#-download--install"><b>Download</b></a> &nbsp;·&nbsp;
+    <a href="#-highlights"><b>Highlights</b></a> &nbsp;·&nbsp;
+    <a href="#-dj-studio"><b>DJ Studio</b></a> &nbsp;·&nbsp;
+    <a href="#-features-overview"><b>Features</b></a> &nbsp;·&nbsp;
+    <a href="#-screenshots"><b>Screenshots</b></a> &nbsp;·&nbsp;
+    <a href="#-tech-stack"><b>Tech Stack</b></a> &nbsp;·&nbsp;
+    <a href="#-build-from-source"><b>Build</b></a> &nbsp;·&nbsp;
+    <a href="#-support-development"><b>Support</b></a> &nbsp;·&nbsp;
+    <a href="#-license"><b>License</b></a>
+  </p>
+
 </div>
+
+---
+
+## 📥 Download & Install
+
+<div align="center">
+
+| Option | Action | Details |
+| :--- | :---: | :--- |
+| **Direct APK Download** *(Recommended)* | <a href="https://github.com/realmanojpundir/Quark/releases/latest/download/app-github-universal-release.apk"><img alt="Download Latest APK" src="https://img.shields.io/badge/Download_APK-E50914?style=for-the-badge&logo=android&logoColor=white"></a> | Instantly downloads the **latest universal release** (`app-github-universal-release.apk`) for all Android 8.0+ devices |
+| **Latest Release Page** | <a href="https://github.com/realmanojpundir/Quark/releases/latest"><img alt="Open Latest Release" src="https://img.shields.io/badge/Latest_Release-181717?style=for-the-badge&logo=github&logoColor=white"></a> | Opens the latest GitHub release page with release notes, checksums &amp; all APK assets |
+| **All Releases** | <a href="https://github.com/realmanojpundir/Quark/releases"><img alt="Browse Releases" src="https://img.shields.io/badge/All_Releases-2B2B2B?style=for-the-badge&logo=git&logoColor=white"></a> | Browse version history, older builds &amp; changelogs |
+
+</div>
+
+> **Tip:** Both links above always point to the newest stable release automatically — no outdated links after future updates.  
+> **Current direct tag link (`v-1.0.0`):** [`app-github-universal-release.apk`](https://github.com/realmanojpundir/Quark/releases/download/v-1.0.0/app-github-universal-release.apk)
+
+<details>
+<summary><b>How to install on Android</b></summary>
+<br>
+
+1. Tap **Download APK** above to download `app-github-universal-release.apk`.
+2. Open the downloaded file from your browser or **Files** app.
+3. If prompted, enable **Install unknown apps** for your browser / file manager.
+4. Tap **Install** and launch **Quark** — no Google account required.
+
+</details>
 
 ---
 
@@ -58,40 +93,59 @@
 
 Quark ships with a dedicated **DJ Studio** right inside the app:
 
-- **Dual-Deck Mixing** — Independent **Deck 1** and **Deck 2** with separate queues, master volume/mute, and a smooth **Crossfader**.
-- **Smart Transitions** — Toggle **Automix** or trigger one-tap **Auto-Fade** between decks.
-- **Turntable Precision** — **BPM** display with **SYNC**, **Cue A / Cue B** markers, **-4B / +4B** beat jumps, and **Pitch Spin Up / Down**.
-- **Per-Deck Audio Shaping** — Dedicated controls for **Volume, Bass, Vocal, Treble, Filter, and Pitch**.
-- **EQ &amp; Trending Presets** — `Flat`, `Bass Boost`, `Vocal Cut`, `Bass Kill`, `Club Mix`, `Treble Boost`, plus `Flanger / Phaser`, `Slowed + Reverb`, `Nightcore`, `Lo-Fi`, `8D Audio`, `Echo`, `Delay`, and `Reverb`.
-- **Sound FX &amp; Custom Samples** — Built-in FX pads plus custom `.mp3` / `.wav` FX uploads with adjustable FX volume.
-- **Hybrid Track Picker &amp; Save** — Mix songs from **YouTube search** and **local `.mp3` / `.m4a` files**, reorder or send tracks between deck queues, and save **128kbps M4A** audio with cover art to `Music/Quark`.
+| Feature | Details |
+| :--- | :--- |
+| **Dual-Deck Mixing** | Independent **Deck 1** and **Deck 2** with separate queues, master volume/mute, and a smooth **Crossfader**. |
+| **Smart Transitions** | Toggle **Automix** or trigger one-tap **Auto-Fade** between decks. |
+| **Turntable Precision** | **BPM** display with **SYNC**, **Cue A / Cue B** markers, **-4B / +4B** beat jumps, and **Pitch Spin Up / Down**. |
+| **Per-Deck Audio Shaping** | Dedicated controls for **Volume, Bass, Vocal, Treble, Filter, and Pitch**. |
+| **EQ &amp; Trending Presets** | `Flat`, `Bass Boost`, `Vocal Cut`, `Bass Kill`, `Club Mix`, `Treble Boost`, plus `Flanger / Phaser`, `Slowed + Reverb`, `Nightcore`, `Lo-Fi`, `8D Audio`, `Echo`, `Delay`, and `Reverb`. |
+| **Sound FX &amp; Custom Samples** | Built-in FX pads plus custom `.mp3` / `.wav` FX uploads with adjustable FX volume. |
+| **Hybrid Track Picker &amp; Save** | Mix songs from **YouTube search** and **local `.mp3` / `.m4a` files**, reorder or send tracks between deck queues, and save **128kbps M4A** audio with cover art to `Music/Quark`. |
 
 ---
 
 ## 📱 Features Overview
 
-### Home &amp; Discovery
+<details open>
+<summary><b>Home &amp; Discovery</b></summary>
+<br>
+
 - Personalized Home feed with on-device learning — your taste profile never leaves your device.
 - **Autoplay on Home** enabled by default (`Always`, `Wi-Fi only`, or `Off` in Settings) with automatic safety gates for **Battery Saver**, **low-RAM devices**, **high temperature**, **TalkBack**, **casting**, and **active playback**.
 - **Deep Quark Mode** — long-press the Quark logo or title on Home to pause recommendation learning and search history.
 - **Subscriptions** feed with channel pinning, custom groups, sorting, and Shorts/Live/Upcoming filters.
 - Dedicated **Search**, **Categories**, **Channel pages**, **Community posts**, and **Shorts** feed.
 
-### Video Player
+</details>
+
+<details>
+<summary><b>Video Player</b></summary>
+<br>
+
 - Media3/ExoPlayer playback with resolution &amp; track selection, queue management, and swipe gestures.
 - Clean **classic circular spinner** on both the player overlay and Home pull-to-refresh (toggleable anytime in **Settings → Appearance → Style**).
 - Streamlined top bar on normal and fullscreen modes; **Sleep Timer** remains accessible inside the player Settings sheet and audio control card.
 - Offline downloads with audio track choice, dedicated **Library**, **Playlists**, and **Watch History** screens.
 
-### Appearance, Sync &amp; Wellbeing
+</details>
+
+<details>
+<summary><b>Appearance, Sync &amp; Wellbeing</b></summary>
+<br>
+
 - Material 3 dynamic theming, light/dark modes, custom themes, fonts, and haptics.
 - Multi-profile support, device sync, remote playback (**Play on**), and backup/restore (including NewPipe subscription/history/playlist formats).
 - App lock and digital wellbeing tools (daily watch time limits &amp; break reminders).
 - **Quark Recap** for monthly, yearly, and all-time watching and listening insights.
 
+</details>
+
 ---
 
 ## 📸 Screenshots
+
+<div align="center">
 
 | Home | Video Player | Music |
 | :---: | :---: | :---: |
@@ -101,9 +155,13 @@ Quark ships with a dedicated **DJ Studio** right inside the app:
 | :---: | :---: | :---: |
 | <img src="Assets/MusicPlayer.jpeg" alt="Music Player" width="240"> | <img src="Assets/Lyrics.jpeg" alt="Synced Lyrics" width="240"> | <img src="Assets/Shorts.jpeg" alt="Shorts Feed" width="240"> |
 
+</div>
+
 <details>
-<summary><b>View more screenshots</b></summary>
+<summary><b>View more screenshots (Subscriptions, Channel, Library, Playlist, Album, Artist, Your Taste)</b></summary>
 <br>
+
+<div align="center">
 
 | Subscriptions | Channel | Library |
 | :---: | :---: | :---: |
@@ -112,6 +170,8 @@ Quark ships with a dedicated **DJ Studio** right inside the app:
 | Playlist | Album | Artist | Your Taste |
 | :---: | :---: | :---: | :---: |
 | <img src="Assets/Playlist.jpeg" alt="Playlist" width="200"> | <img src="Assets/Album.jpeg" alt="Album" width="200"> | <img src="Assets/Artist.jpeg" alt="Artist" width="200"> | <img src="Assets/YourTaste.jpeg" alt="Your Taste" width="200"> |
+
+</div>
 
 </details>
 
@@ -169,7 +229,7 @@ Quark is free, ad-free, and open source. If you enjoy using it and would like to
 
 ---
 
-## 🙏 Credits &amp; Acknowledgments
+## 🙏 Credits & Acknowledgments
 
 Quark builds on the shoulders of incredible open-source projects:
 
@@ -196,5 +256,9 @@ See `app/src/main/assets/licenses/notices.txt` for bundled third-party data lice
 ---
 
 <div align="center">
+  <a href="https://github.com/realmanojpundir/Quark/releases/latest/download/app-github-universal-release.apk">
+    <img alt="Download Quark APK" src="https://img.shields.io/badge/Download_Quark-Latest_APK-E50914?style=for-the-badge&logo=android&logoColor=white">
+  </a>
+  <br><br>
   <sub>Built and maintained with ❤️ by <a href="https://github.com/realmanojpundir"><b>Manoj Pundir</b></a></sub>
 </div>
