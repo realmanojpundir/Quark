@@ -1,7 +1,7 @@
 <div align="center">
 
   <a href="https://github.com/realmanojpundir/Quark/releases/latest">
-    <img src="Assets/header.png" alt="Quark — Video, Music, Shorts &amp; DJ Studio" width="100%">
+    <img src="Assets/header.jpg" alt="Quark — Video, Music, Shorts &amp; DJ Studio" width="100%">
   </a>
 
   <br><br>
