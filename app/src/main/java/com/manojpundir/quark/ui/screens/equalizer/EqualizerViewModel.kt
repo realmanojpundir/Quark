@@ -15,6 +15,7 @@ import com.manojpundir.quark.data.audio.eq.AutoEqFormat
 import com.manojpundir.quark.data.audio.eq.AutoEqImport
 import com.manojpundir.quark.data.audio.eq.BuiltInEqPresets
 import com.manojpundir.quark.data.audio.eq.DeletedEqPreset
+import com.manojpundir.quark.data.audio.eq.EqAudioEffect
 import com.manojpundir.quark.data.audio.eq.EqBand
 import com.manojpundir.quark.data.audio.eq.EqLimits
 import com.manojpundir.quark.data.audio.eq.EqMode
@@ -200,6 +201,8 @@ class EqualizerViewModel
         fun setBassBoost(db: Double) = edit { it.withBassBoost(db.roundToDecimals(0)) }
 
         fun setSpatialSound(sound: EqSpatialSound) = edit { it.copy(spatialSound = sound) }
+
+        fun setAudioEffect(effect: EqAudioEffect) = edit { it.copy(audioEffect = effect) }
 
         fun setAutoPreamp(enabled: Boolean) = edit { it.copy(autoPreamp = enabled) }
 

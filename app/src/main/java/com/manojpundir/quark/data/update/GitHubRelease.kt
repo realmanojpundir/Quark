@@ -7,10 +7,11 @@ import java.time.Instant
 
 private val ReleaseJson = Json { ignoreUnknownKeys = true }
 private const val SHA256_PREFIX = "sha256:"
-private const val FOSS_PREFIX = "flow-foss"
-private const val UNIVERSAL_APK = "flow.apk"
 private const val APK_SUFFIX = ".apk"
-private val NightlyApk = Regex("""flow-nightly-(\d+)\.apk""", RegexOption.IGNORE_CASE)
+private val FossPrefixes = listOf("flow-foss", "quark-foss", "app-foss")
+private val UniversalApkNames = setOf("flow.apk", "quark.apk", "quark-universal.apk", "app-github-universal-release.apk")
+private val SplitPrefixes = listOf("flow-", "quark-", "app-github-")
+private val NightlyApk = Regex("""(?:flow|quark)-nightly-(\d+)\.apk""", RegexOption.IGNORE_CASE)
 
 @Serializable
 internal data class GitHubRelease(
@@ -72,24 +73,35 @@ internal fun GitHubRelease.toNightlyReleaseIfNewer(currentRun: Int): AppRelease?
 }
 
 /**
- * The github-flavour APK for this device: the split build for its preferred ABI, else the universal
- * `flow.apk`, else any github APK. Foss builds are never picked; they are signed for other stores.
+ * The github-flavour APK for this device: the split build for its preferred ABI, else a universal
+ * APK, else any non-FOSS, non-nightly github APK. Foss builds are never picked; they are signed for
+ * other stores.
  */
 internal fun selectApk(
     assets: List<GitHubAsset>,
     supportedAbis: List<String>,
 ): GitHubAsset? {
     val github =
-        assets.filter {
-            it.name.endsWith(APK_SUFFIX, ignoreCase = true) && !it.name.startsWith(FOSS_PREFIX, ignoreCase = true)
+        assets.filter { asset ->
+            val lower = asset.name.lowercase()
+            lower.endsWith(APK_SUFFIX) &&
+                FossPrefixes.none { lower.startsWith(it) } &&
+                !NightlyApk.matches(asset.name)
         }
-    val splits = github.filter { asset -> supportedAbis.any { asset.name.equals("flow-$it.apk", ignoreCase = true) } }
-    if (splits.isNotEmpty()) {
-        return supportedAbis.firstNotNullOfOrNull { abi -> splits.firstOrNull { it.name.equals("flow-$abi.apk", ignoreCase = true) } }
-    }
-    val publishesSplits = github.any { it.name.startsWith("flow-", ignoreCase = true) }
-    if (publishesSplits && github.none { it.name.equals(UNIVERSAL_APK, ignoreCase = true) }) return null
-    return github.firstOrNull { it.name.equals(UNIVERSAL_APK, ignoreCase = true) } ?: github.firstOrNull()
+    val splitCandidates =
+        supportedAbis.flatMap { abi ->
+            listOf("app-github-$abi-release.apk", "quark-$abi.apk", "flow-$abi.apk")
+        }
+    val matchedSplit = splitCandidates.firstNotNullOfOrNull { name -> github.firstOrNull { it.name.equals(name, ignoreCase = true) } }
+    if (matchedSplit != null) return matchedSplit
+    val universal = github.firstOrNull { it.name.lowercase() in UniversalApkNames }
+    val publishesSplits =
+        github.any { asset ->
+            val lower = asset.name.lowercase()
+            SplitPrefixes.any { lower.startsWith(it) } && lower !in UniversalApkNames
+        }
+    if (publishesSplits && universal == null) return null
+    return universal ?: github.firstOrNull()
 }
 
 private fun GitHubAsset.toReleaseApk(): ReleaseApk =

@@ -36,15 +36,18 @@ fun EqState.presetCurveFor(
 val EqState.isEdited: Boolean
     get() = active.curve != (presetCurveFor(mode, active.presetId) ?: defaultCurve(mode))
 
-/** The equalizer is on and something in it alters the signal. */
+/** The equalizer or an audio effect is on and alters the signal. */
 val EqState.changesSound: Boolean
     get() =
-        enabled &&
+        audioEffect != EqAudioEffect.OFF ||
             (
-                bassBoost > 0.0 ||
-                    spatialSound != EqSpatialSound.OFF ||
-                    active.curve.bands.any { !EqFilterMath.isBypassed(it, EqFilterMath.REFERENCE_SAMPLE_RATE) } ||
-                    (!autoPreamp && active.curve.preamp != 0.0)
+                enabled &&
+                    (
+                        bassBoost > 0.0 ||
+                            spatialSound != EqSpatialSound.OFF ||
+                            active.curve.bands.any { !EqFilterMath.isBypassed(it, EqFilterMath.REFERENCE_SAMPLE_RATE) } ||
+                            (!autoPreamp && active.curve.preamp != 0.0)
+                    )
             )
 
 /** Save can overwrite the source preset only when it is one of the user's own. */
@@ -192,7 +195,20 @@ fun EqState.processingSpec(
     bypass: Boolean,
     preview: EqCurve? = null,
 ): EqProcessingSpec {
-    if (!enabled || bypass) return EqProcessingSpec.OFF
+    if (bypass) return EqProcessingSpec.OFF
+    if (!enabled) {
+        return if (audioEffect == EqAudioEffect.OFF) {
+            EqProcessingSpec.OFF
+        } else {
+            EqProcessingSpec(
+                enabled = false,
+                preampDb = 0.0,
+                bands = emptyList(),
+                spatialSound = EqSpatialSound.OFF,
+                audioEffect = audioEffect,
+            )
+        }
+    }
     val curve = preview ?: active.curve
     val bands =
         buildList {
@@ -202,7 +218,13 @@ fun EqState.processingSpec(
             }
         }
     val preamp = if (autoPreamp) EqFilterMath.autoPreampDb(bands) else curve.preamp
-    return EqProcessingSpec(enabled = true, preampDb = preamp, bands = bands, spatialSound = spatialSound)
+    return EqProcessingSpec(
+        enabled = true,
+        preampDb = preamp,
+        bands = bands,
+        spatialSound = spatialSound,
+        audioEffect = audioEffect,
+    )
 }
 
 /** Clamps every value and repairs anything a hand-edited backup or an old version could hold. */

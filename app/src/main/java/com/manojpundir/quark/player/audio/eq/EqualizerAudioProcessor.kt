@@ -4,6 +4,7 @@ import androidx.media3.common.C
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.audio.BaseAudioProcessor
 import androidx.media3.common.util.UnstableApi
+import com.manojpundir.quark.data.audio.eq.EqAudioEffect
 import com.manojpundir.quark.data.audio.eq.EqFilterMath
 import com.manojpundir.quark.data.audio.eq.EqProcessingSpec
 import com.manojpundir.quark.data.audio.eq.EqSpatialSound
@@ -41,6 +42,7 @@ class EqualizerAudioProcessor : BaseAudioProcessor() {
     private var idleAfterRamp = false
     private var processing = false
     private var spatial: SpatialStage? = null
+    private var effects: AudioEffectStage? = null
     private var frame = DoubleArray(0)
 
     fun setSpec(spec: EqProcessingSpec) {
@@ -64,10 +66,12 @@ class EqualizerAudioProcessor : BaseAudioProcessor() {
             encoding = format.encoding
             appliedSpec = null
             spatial = if (channelCount == 2 && sampleRate > 0) SpatialStage(sampleRate) else null
+            effects = if (channelCount > 0 && sampleRate > 0) AudioEffectStage(sampleRate, channelCount) else null
             frame = DoubleArray(channelCount)
         }
         sections.forEach { it.clearHistory() }
         spatial?.clearHistory()
+        effects?.clearHistory()
     }
 
     override fun onReset() {
@@ -80,6 +84,7 @@ class EqualizerAudioProcessor : BaseAudioProcessor() {
         idleAfterRamp = false
         processing = false
         spatial = null
+        effects = null
     }
 
     override fun queueInput(inputBuffer: ByteBuffer) {
@@ -93,7 +98,16 @@ class EqualizerAudioProcessor : BaseAudioProcessor() {
             else -> processFloat(inputBuffer, output)
         }
         output.flip()
-        if (processing && sections.isEmpty() && gain == 1.0 && rampFramesLeft == 0 && spatial?.isIdle != false) processing = false
+        if (
+            processing &&
+            sections.isEmpty() &&
+            gain == 1.0 &&
+            rampFramesLeft == 0 &&
+            spatial?.isIdle != false &&
+            effects?.isIdle != false
+        ) {
+            processing = false
+        }
     }
 
     private fun refreshDesign() {
@@ -136,10 +150,15 @@ class EqualizerAudioProcessor : BaseAudioProcessor() {
                 processing = true
             }
         }
-        val stage = spatial ?: return
-        val sound = if (spec.enabled) spec.spatialSound else EqSpatialSound.OFF
-        stage.setTarget(sound, if (firstDesign) 0 else (sampleRate * RAMP_SECONDS).toInt().coerceAtLeast(1))
-        if (!stage.isIdle) processing = true
+        spatial?.let { stage ->
+            val sound = if (spec.enabled) spec.spatialSound else EqSpatialSound.OFF
+            stage.setTarget(sound, if (firstDesign) 0 else (sampleRate * RAMP_SECONDS).toInt().coerceAtLeast(1))
+            if (!stage.isIdle) processing = true
+        }
+        effects?.let { stage ->
+            stage.setTarget(spec.audioEffect, immediate = firstDesign && spec.audioEffect != EqAudioEffect.WASH_OUT)
+            if (!stage.isIdle) processing = true
+        }
     }
 
     /** Switches to [design] at once with fresh history; only for a change in the number of bands. */
@@ -184,7 +203,7 @@ class EqualizerAudioProcessor : BaseAudioProcessor() {
             if (idleAfterRamp) {
                 idleAfterRamp = false
                 sections = emptyArray()
-                processing = gain != 1.0 || spatial?.isIdle == false
+                processing = gain != 1.0 || spatial?.isIdle == false || effects?.isIdle == false
             }
         } else {
             sections.forEach { it.stepRamp() }
@@ -208,6 +227,7 @@ class EqualizerAudioProcessor : BaseAudioProcessor() {
                 frame[channel] = x * g
             }
             spatial?.process(frame)
+            effects?.process(frame)
             for (channel in 0 until channels) output.putShort(toShort(softClip(frame[channel])))
         }
     }
@@ -228,6 +248,7 @@ class EqualizerAudioProcessor : BaseAudioProcessor() {
                 frame[channel] = x * g
             }
             spatial?.process(frame)
+            effects?.process(frame)
             for (channel in 0 until channels) output.putFloat(softClip(frame[channel]).toFloat())
         }
     }

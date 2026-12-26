@@ -52,6 +52,8 @@ class AudioFeaturesManager(
     private var pendingSkipSilence: Boolean? = null
     private var loudnessEnhancer: LoudnessEnhancer? = null
     private var desiredPlaybackSpeed: Float = 1.0f
+    private var effectSpeedMultiplier: Float = 1.0f
+    private var effectPitchMultiplier: Float = 1.0f
     private var boostGainMb: Int = 0
     private var userVolume: Float = 1f
     private var normalizationEnabled: Boolean = DEFAULT_VIDEO_VOLUME_NORMALIZATION
@@ -71,16 +73,18 @@ class AudioFeaturesManager(
      */
     fun setPlayer(player: ExoPlayer) {
         this.playerRef = player
-        if (desiredPlaybackSpeed != 1.0f) {
-            player.setPlaybackParameters(PlaybackParameters(desiredPlaybackSpeed))
+        if (desiredPlaybackSpeed != 1.0f || effectSpeedMultiplier != 1.0f || effectPitchMultiplier != 1.0f) {
+            applyPlaybackParameters(player)
             // Published as well as applied. Releasing the player resets the state flow to its
             // defaults while this manager keeps the speed the viewer chose, so re-applying it to the
             // new player without saying so left everything reading the state at 1x while the audio
             // genuinely ran faster: the speed pill showed the wrong figure, and the long-press boost
             // compared against 1x and stepped to a speed the player was already at, so holding did
             // nothing until the speed was picked from the menu again (#867).
-            stateFlow.value = stateFlow.value.copy(playbackSpeed = desiredPlaybackSpeed)
-            Log.d(TAG, "Re-applied playback speed on new player: ${desiredPlaybackSpeed}x")
+            if (desiredPlaybackSpeed != 1.0f) {
+                stateFlow.value = stateFlow.value.copy(playbackSpeed = desiredPlaybackSpeed)
+                Log.d(TAG, "Re-applied playback speed on new player: ${desiredPlaybackSpeed}x")
+            }
         }
         pendingSkipSilence?.let { pending ->
             player.skipSilenceEnabled = pending
@@ -148,11 +152,28 @@ class AudioFeaturesManager(
         stateFlow.value = stateFlow.value.copy(playbackSpeed = speed)
         val target = player ?: playerRef
         if (target != null) {
-            target.setPlaybackParameters(PlaybackParameters(speed))
+            applyPlaybackParameters(target)
             Log.d(TAG, "Playback speed set to: ${speed}x")
         } else {
             Log.d(TAG, "Player not ready, queued playback speed: ${speed}x")
         }
+    }
+
+    /** Applies an audio effect's speed and pitch multipliers without changing the user's speed. */
+    fun setAudioEffectPlayback(
+        speedMultiplier: Float,
+        pitchMultiplier: Float,
+    ) {
+        if (effectSpeedMultiplier == speedMultiplier && effectPitchMultiplier == pitchMultiplier) return
+        effectSpeedMultiplier = speedMultiplier
+        effectPitchMultiplier = pitchMultiplier
+        playerRef?.let(::applyPlaybackParameters)
+    }
+
+    private fun applyPlaybackParameters(player: ExoPlayer) {
+        val effectiveSpeed = (desiredPlaybackSpeed * effectSpeedMultiplier).coerceIn(MIN_PLAYBACK_PARAM, MAX_PLAYBACK_PARAM)
+        val effectivePitch = effectPitchMultiplier.coerceIn(MIN_PLAYBACK_PARAM, MAX_PLAYBACK_PARAM)
+        player.setPlaybackParameters(PlaybackParameters(effectiveSpeed, effectivePitch))
     }
 
     /**
@@ -288,6 +309,8 @@ class AudioFeaturesManager(
 
 /** Ceiling for the boost gain, a little over the 2x the boost slider can ask for. */
 private const val MAX_GAIN_MB = 2000
+private const val MIN_PLAYBACK_PARAM = 0.25f
+private const val MAX_PLAYBACK_PARAM = 4.0f
 
 /**
  * The amplitude factor a boost asks for, as amplifier gain. A factor of 2.0 is +6.02 dB, which the

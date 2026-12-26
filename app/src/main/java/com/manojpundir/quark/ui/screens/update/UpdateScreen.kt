@@ -229,7 +229,7 @@ private fun StageNotice(stage: UpdateStage) {
     }
 }
 
-private fun UpdateFailure.messageRes(): Int =
+internal fun UpdateFailure.messageRes(): Int =
     when (this) {
         UpdateFailure.NETWORK -> R.string.update_failed_network
         UpdateFailure.STORAGE -> R.string.update_failed_storage

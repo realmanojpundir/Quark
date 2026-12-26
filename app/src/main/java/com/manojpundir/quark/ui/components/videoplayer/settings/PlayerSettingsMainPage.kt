@@ -22,6 +22,7 @@ import androidx.compose.material.icons.outlined.MoreTime
 import androidx.compose.material.icons.rounded.Compress
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material.icons.rounded.Waves
 import androidx.compose.material.icons.rounded.ZoomIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -29,6 +30,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import com.manojpundir.quark.R
+import com.manojpundir.quark.data.audio.eq.EqAudioEffect
 import com.manojpundir.quark.player.EnhancedPlayerState
 import com.manojpundir.quark.ui.components.equalizer.equalizerSummary
 import com.manojpundir.quark.ui.components.shared.QuarkNavRow
@@ -43,7 +45,7 @@ private const val VIDEO_ROWS = 1
 private const val PLAYBACK_ROWS = 3
 private const val AUDIO_ROWS = 1
 private const val CAPTION_ROWS = 2
-private const val EFFECT_ROWS = 4
+private const val EFFECT_ROWS = 5
 private const val DISPLAY_ROWS = 2
 
 @Composable
@@ -80,6 +82,7 @@ internal fun PlayerSettingsMainPage(
     onSphericalMotionToggle: (Boolean) -> Unit = {},
     sphericalDragSpeed: Float? = null,
     onSaveFrame: (() -> Unit)? = null,
+    selectedAudioEffect: EqAudioEffect? = null,
 ) {
     val videoRows = if (onSaveFrame != null) VIDEO_ROWS + 1 else VIDEO_ROWS
     val playbackRows = if (sponsorBlockSegmentCount > 0) PLAYBACK_ROWS + 1 else PLAYBACK_ROWS
@@ -237,18 +240,25 @@ internal fun PlayerSettingsMainPage(
             shape = quarkRowGroupShape(0, EFFECT_ROWS),
             onClick = { onNavigateToPage(PlayerSettingsPage.Equalizer) },
         )
+        QuarkNavRow(
+            leadingIcon = Icons.Rounded.Waves,
+            title = stringResource(R.string.audio_effects_effects),
+            trailingText = audioEffectSummary(fallback = selectedAudioEffect),
+            shape = quarkRowGroupShape(1, EFFECT_ROWS),
+            onClick = { onNavigateToPage(PlayerSettingsPage.Effects) },
+        )
         QuarkSwitchRow(
             leadingIcon = Icons.Rounded.GraphicEq,
             title = stringResource(R.string.player_settings_skip_silence),
             checked = playerState.isSkipSilenceEnabled,
-            shape = quarkRowGroupShape(1, EFFECT_ROWS),
+            shape = quarkRowGroupShape(2, EFFECT_ROWS),
             onCheckedChange = onSkipSilenceToggle,
         )
         QuarkSwitchRow(
             leadingIcon = Icons.AutoMirrored.Rounded.VolumeUp,
             title = stringResource(R.string.player_settings_normalize_volume),
             checked = playerState.isVolumeNormalizationEnabled,
-            shape = quarkRowGroupShape(2, EFFECT_ROWS),
+            shape = quarkRowGroupShape(3, EFFECT_ROWS),
             onCheckedChange = onVolumeNormalizationToggle,
         )
         QuarkSwitchRow(
@@ -258,7 +268,7 @@ internal fun PlayerSettingsMainPage(
                 stringResource(R.string.player_settings_stable_volume_unavailable).takeUnless { playerState.isStableVolumeAvailable },
             checked = playerState.isStableVolumeEnabled,
             enabled = playerState.isStableVolumeAvailable,
-            shape = quarkRowGroupShape(3, EFFECT_ROWS),
+            shape = quarkRowGroupShape(4, EFFECT_ROWS),
             onCheckedChange = onStableVolumeToggle,
         )
     }

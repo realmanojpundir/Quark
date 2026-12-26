@@ -1,135 +1,50 @@
-# Quark v1.0.0
+# Quark v1.0.1
 
-An all-in-one, privacy-respecting **YouTube, Music, Shorts & DJ Studio** app for Android — built with **Jetpack Compose**, **Material 3 Expressive**, and **Media3 / ExoPlayer**. No ads, no tracking, and no account required.
+**Release date:** 2026-12-26
+**Status:** Stable
 
-> **Package:** `com.manojpundir.quark` &nbsp;|&nbsp; **Version:** `1.0.0` (`versionCode 1`) &nbsp;|&nbsp; **Min Android:** 8.0 (API 26) &nbsp;|&nbsp; **License:** GPL-3.0
+Enjoying Quark? Support development via **UPI**: realmanojpundir@okhdfcbank (Manoj Kumar) — also available with a built-in scannable QR code in **Settings → Support & Donations**.
 
----
+## Highlights
 
-## ✨ Highlights
+- Added **9 live Real-Time Audio Effects** in Player Settings → Effects that work seamlessly across both video and music playback
+- Wired up the **in-app GitHub updater** for the GitHub flavor so Quark detects new releases and matches the right APK for your device automatically
+- Added a new Material 3 Expressive **Update Available dialog** on launch with direct Upgrade (download, verify, and install in-place), Skip, and full changelog view
+- Fixed release tag and APK matching for v- prefixed tags (such as v-1.0.0 and v-1.0.1) and Quark split/universal APK filenames
 
-| Area | What's Included |
-| :--- | :--- |
-| **DJ Studio** | Built-in dual-deck turntable mixer with a dedicated **DJ tab** in the navigation bar (toggleable in Settings), Crossfader, Automix, Auto-Fade, BPM sync, EQ & trending FX presets, and YouTube + local `.mp3`/`.m4a` mixing. |
-| **Smart Home Feed** | On-device recommendation engine (your taste profile never leaves your device), category chips, Grid/List layouts, Continue Watching, and **Autoplay on Home** enabled by default. |
-| **Video Player** | Smooth Media3 playback with background play, Picture-in-Picture (plus popup player fallback), Audio-only mode, chapters, transcripts, comments, live chat, notes, and classic YouTube-style circular spinner. |
-| **Cleaner Viewing** | Built-in **SponsorBlock**, **DeArrow**, **Return YouTube Dislike**, and optional **AI-content filtering/warnings**. |
-| **Music & Lyrics** | Dedicated Music tab with **13 synced lyrics providers**, crossfade, equalizer, local media playback, song recognition, lock screen player, and Last.fm / Libre.fm / ListenBrainz scrobbling. |
-| **Privacy & Control** | **Deep Quark Mode**, multiple profiles, LAN QR Device Sync, **Play On** remote control, biometric App Lock, Digital Wellbeing limits, and **Quark Recap**. |
-| **TV, Auto & Widgets** | Dedicated **Android TV** experience, Android Auto media metadata support, **9 Home screen widgets**, **17 app icons**, and **37 languages** (English + 36 translations). |
+## Real-Time Audio Effects
 
----
+Open **Player Settings → Effects** to audition presets live without closing the sheet. Transitions glide smoothly to avoid clicks, and effects work even when the Equalizer is turned off.
 
-## 🎛 DJ Studio
+- **Club** — Tight sub-bass and kick punch with a clean mid-range
+- **Open-Air** — Controls low-mid boom and lifts vocals and highs for open spaces
+- **Folk** — Brings vocals and instruments forward while cutting boom and harsh highs
+- **Lounge** — Full and warm even at low volume without harsh treble, with gentle loudness leveling
+- **Lo-fi** — Warm vintage tone with soft highs, gentle wow/flutter tape wobble, and vinyl texture
+- **Slow + Reverb** — Slower tempo (0.85x) and lowered pitch (0.94x) with a long, deep stereo reverb; turning it off restores your original speed and pitch automatically
+- **Wash Out** — DJ-style rising reverb and high-pass sweep; turning it off triggers a clean bass-drop release
+- **Flanger** — Jet-plane swooshing stereo quadrature modulation
+- **Echo** — Warm stereo ping-pong echo repeats
 
-- Dedicated **DJ** tab right in the main bottom navigation bar (can be hidden/shown in **Settings → Appearance → Navigation bar**).
-- **Dual-Deck Mixing** — Independent **Deck 1** and **Deck 2** with separate queues, master volume, mute, and a smooth **Crossfader**.
-- **Smart Transitions** — Toggle **Automix** or trigger one-tap **Auto-Fade** between decks.
-- **Turntable Precision** — **BPM** display with **SYNC**, **Cue A / Cue B** markers, **-4B / +4B** beat jumps, and **Pitch Spin Up / Down**.
-- **Per-Deck Controls** — Independent **Volume, Bass, Vocal, Treble, Filter, and Pitch**.
-- **EQ & Trending Audio Presets** — `Flat`, `Bass Boost`, `Vocal Cut`, `Bass Kill`, `Club Mix`, `Treble Boost`, plus `Flanger / Phaser`, `Slowed + Reverb`, `Nightcore`, `Lo-Fi`, `8D Audio`, `Echo`, `Delay`, and `Reverb`.
-- **Sound FX & Custom Samples** — Built-in FX pads plus custom `.mp3` / `.wav` sample uploads with adjustable FX volume.
-- **Hybrid Track Picker & Export** — Mix from **YouTube search** and **local `.mp3` / `.m4a` files**, reorder or send tracks between decks, and save **128 kbps M4A** mixes with cover art to `Music/Quark`.
+## In-App Updater
 
----
+- Connected the GitHub flavor updater to the Quark GitHub Releases API (latest stable and nightly channels) and repository link for issue references in release notes
+- Added a compact **Update Available dialog** shown on launch when a newer version is available, featuring in-place download progress, verification, install, and Skip controls
+- Added overflow actions for **Not now**, **View full details**, **Open on GitHub**, and **Don't open at launch**
+- Fixed APK asset selection to pick the matching GitHub split APK for your device ABI (arm64-v8a, armeabi-v7a, x86_64, x86) or universal APK while always excluding FOSS and nightly builds
+- Improved version normalization so tags like v-1.0.1 compare cleanly with dotted versions like 1.0.1
 
-## 🏠 Home, Discovery & Subscriptions
+## Also Included in Quark
 
-- **On-Device Recommendations** — Personalized Home feed with category chips, Grid & List views, and Continue Watching; zero cloud tracking.
-- **Autoplay on Home** — Enabled by default (`Always`, `Wi-Fi only`, or `Off` in Settings) with muted inline preview, captions, scrubbing, and instant watch-page handoff. Automatically pauses for **Battery Saver**, **low-RAM devices**, **high temperature**, **TalkBack**, **casting**, and **active playback**.
-- **Deep Quark Mode** — Pause recommendation learning and search history anytime (long-press the Quark logo/name on Home).
-- **Subscriptions & Discovery** — Channel pinning, custom groups, sorting, Shorts/Live/Upcoming filters, Search, Categories, Channel pages, Community posts, and vertical Shorts feed.
+- **DJ Studio** — Dual-deck turntable mixer with crossfader, Automix, Auto-Fade, BPM sync, Cue A/B, beat jumps, EQ & trending presets, Sound FX pads with custom uploads, and YouTube + local .mp3/.m4a mixing
+- **Smart Home Feed** — On-device recommendations, category chips, Grid/List layouts, Continue Watching, and Autoplay on Home enabled by default with safety checks
+- **Video Player** — Smooth Media3 playback with background play, PiP, audio-only mode, SponsorBlock, DeArrow, Return YouTube Dislike, chapters, transcripts, comments, live chat, notes, and Sleep Timer in player Settings
+- **Music & Audio** — Synced lyrics, crossfade, equalizer, local media playback, lock screen controls, song recognition, and Last.fm / Libre.fm / ListenBrainz scrobbling
+- **Downloads, Privacy & UI** — Offline downloads, Library, Playlists, Watch History, Quark Recap, Deep Quark Mode, multiple profiles, device sync, Play on remote control, backup/restore, app lock, digital wellbeing limits, Home screen widgets, and Android TV support
 
----
+## Downloads
 
-## ▶️ Video Player & Integrations
-
-- **Media3 / ExoPlayer 1.11.2** — Resolution & track selection, speed presets, configurable seek zones, queue management, and swipe gestures.
-- **Playback Modes** — Background play, native Picture-in-Picture, overlay popup fallback, Audio-only mode, and **Sleep Timer** (inside player Settings & audio control card).
-- **Rich Context** — Interactive chapters, transcripts, comments, saved comments, video notes with timestamps, and live chat.
-- **Clean Classic UI** — White circular buffering spinner over the dark player overlay and circular pull-to-refresh on Home (switchable in **Settings → Appearance → Style**).
-- **Community Integrations** — **SponsorBlock** segment skipping (and optional submission), **DeArrow** titles/thumbnails, **Return YouTube Dislike** counts, AI-content filtering/warnings, and **Discord Rich Presence** *(GitHub flavor only)*.
-
----
-
-## 🎵 Music, Lyrics & Audio
-
-- Dedicated Music experience with albums, artists, playlists, queue reordering, crossfade curve control, built-in **Equalizer** (plus system EQ panel shortcut), and local media playback.
-- **13 Synced Lyrics Providers** (customizable order with caching): YouTube, Limusic, BetterLyrics, LrcRed, LyricsPlus, SimpMusic, KuGou, Paxsenix, LrcLib, Unison, NetEase, AMLL, and YouTube Subtitles.
-- **Song Recognition** — Identify music using the microphone (plus a home screen widget).
-- **Lock Screen Controls** — Dedicated lock screen player experience and headset resume support.
-- **Scrobbling** — Optional Last.fm, Libre.fm, and ListenBrainz integration.
-
----
-
-## ⬇️ Downloads, Widgets & Multi-Device
-
-- **Offline Downloads** — Video and audio downloads with track/quality selection, offline subtitles, folder selection, recovery scanner, cache controls, and channel auto-download rules.
-- **Share-to-Download** — Dedicated *Download with Quark* share sheet entry plus YouTube, `youtu.be`, YouTube Music, and Piped deep links.
-- **9 Home Screen Widgets** (Glance Material 3):
-  - Now Playing · Turntable · Quick Actions · Song Recognition · Recently Played · On Repeat · Playlist · This Week · Downloads
-- **Device Sync (`QUARK-SYNC/1`)** — LAN peer-to-peer sync with CameraX QR code pairing and foreground transfer support.
-- **Casting & Remote Control** — DLNA/UPnP discovery (no Google services required) and **Play On** remote playback control.
-- **Android TV & Android Auto** — Full Leanback Material 3 TV UI and Android Auto media browser support.
-
----
-
-## 🔒 Privacy, Profiles, Backup & Appearance
-
-- **Profiles & Security** — Multi-profile support with separate colors/settings and **biometric App Lock**.
-- **Digital Wellbeing** — Daily watch time limits, break reminders, and usage stats.
-- **Quark Recap** — Monthly, yearly, and all-time watching and listening insights.
-- **Comprehensive Backup & Import** — Full Quark/Flow backup & restore plus imports from:
-  - **YouTube Takeout** (subscriptions, history, likes, playlists, Watch Later, YouTube Music playlists)
-  - **NewPipe** (subscriptions, history, playlists)
-  - **LibreTube** (subscriptions, playlists)
-  - **FreeTube** (history)
-  - **Metrolist**
-  - **Spotify** (playlists)
-- **Customization** — Material 3 dynamic colors, custom themes, light/dark/AMOLED modes, custom fonts, configurable navigation bar tabs & order, **17 app icon variants**, and **37 languages** (English + 36 translated locales).
-
----
-
-## 📦 Downloads & Which APK to Choose
-
-| Flavor | Best For | Key Difference |
-| :--- | :--- | :--- |
-| **`github`** *(default)* | Most users | Includes built-in **in-app updater** and **Discord Rich Presence**. |
-| **`foss`** | F-Droid / IzzyOnDroid users | Updater and Discord Rich Presence removed. |
-
-**Architecture guide:**
-- `arm64-v8a` — Modern 64-bit Android phones *(recommended for almost all devices)*
-- `armeabi-v7a` — Older 32-bit Android devices
-- `x86_64` / `x86` — Emulators and x86 tablets/PCs
-- `universal` — Works on all architectures *(larger file size)*
-
-<details>
-<summary><b>🛠 Technical Specifications</b></summary>
-
-- **Language & UI:** Kotlin 2.5 · Jetpack Compose · Material 3 Expressive
-- **Media & DI:** Media3 / ExoPlayer 1.11.2 · HLS / DASH · Hilt · Coroutines / Flow · Paging 3
-- **Storage & Network:** Room 2.8.5 · DataStore 1.3.0 · OkHttp 5.5.1 · Ktor 3.6.3 · `kotlinx.serialization`
-- **Extras:** Coil 3.7.0 · CameraX 1.7.0 · ZXing 3.6.0 · Glance 1.2.0 · WorkManager 2.12.0
-- **SDK Targets:** `minSdk 26` · `targetSdk 36` · `compileSdk 37`
-
-</details>
-
----
-
-## 💛 Support Development
-
-Quark is free, ad-free, and open source. If you enjoy using it, you can support development directly via **UPI**:
-
-- **Payee Name:** Manoj Kumar
-- **UPI ID:** `realmanojpundir@okhdfcbank`
-- Also available inside the app under **Settings → Support & Donations** with a scannable QR code and one-tap copy.
-
----
-
-## 🙏 Credits & License
-
-Licensed under the **GNU General Public License v3.0 (GPL-3.0)**.
-
-- **Maintainer:** [@realmanojpundir](https://github.com/realmanojpundir)
-- **Upstream Base:** [Flow](https://github.com/Flow-Tube/Flow) — Copyright © 2025–2026 A-EDev (GPL-3.0)
-- **Acknowledgments:** NewPipeExtractor, PipePipe, MetroList, LibreTube, Media3/ExoPlayer, Jetpack Compose, Material Design 3, and ZXing.
+- **Recommended (most phones):** app-github-arm64-v8a-release.apk
+- **Older 32-bit Android:** app-github-armeabi-v7a-release.apk
+- **Universal (all devices):** app-github-universal-release.apk
+- **Emulators / x86 devices:** app-github-x86_64-release.apk or app-github-x86-release.apk

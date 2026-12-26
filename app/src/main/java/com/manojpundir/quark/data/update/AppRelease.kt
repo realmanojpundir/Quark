@@ -20,9 +20,15 @@ data class ReleaseApk(
     val sha256: String?,
 )
 
-/** Orders dotted version names, ignoring a leading `v` and anything after the first `-`. */
+private val LeadingVersionPrefix = Regex("""^[vV][-_.\s]*""")
+
+/** Orders dotted version names, ignoring a leading `v`/`v-` and anything after the next `-`. */
 object AppVersions {
-    fun normalize(version: String): String = version.trim().removePrefix("v").substringBefore('-')
+    fun normalize(version: String): String =
+        version
+            .trim()
+            .replaceFirst(LeadingVersionPrefix, "")
+            .substringBefore('-')
 
     fun nightly(run: Int): String = "nightly.$run"
 

@@ -14,6 +14,20 @@ class EqStateOpsTest {
         assertThat(state.copy(enabled = false).changesSound).isFalse()
     }
 
+    @Test
+    fun `audio effect works even when equalizer toggle is off and round trips json`() {
+        val state = EqState(enabled = false, audioEffect = EqAudioEffect.SLOW_REVERB)
+
+        assertThat(state.changesSound).isTrue()
+        val spec = state.processingSpec(bypass = false)
+        assertThat(spec.enabled).isFalse()
+        assertThat(spec.audioEffect).isEqualTo(EqAudioEffect.SLOW_REVERB)
+        assertThat(state.processingSpec(bypass = true).audioEffect).isEqualTo(EqAudioEffect.OFF)
+
+        val decoded = EqStateJson.decode(EqStateJson.encode(state))
+        assertThat(decoded?.audioEffect).isEqualTo(EqAudioEffect.SLOW_REVERB)
+    }
+
     private val rock = "builtin:rock"
     private val mine = EqPreset("user:a", "Mine", EqCurve(bands = listOf(EqBand(500.0, 3.0))))
 

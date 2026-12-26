@@ -40,7 +40,10 @@ private val BadgeSpacing = 6.dp
 private val BadgeIconSize = 16.dp
 
 /** The release notes as list items: the intro paragraphs, then one segmented group per section. */
-internal fun LazyListScope.releaseNotes(notes: ReleaseNotes) {
+internal fun LazyListScope.releaseNotes(
+    notes: ReleaseNotes,
+    itemContainerColor: Color? = null,
+) {
     itemsIndexed(notes.intro, key = { index, _ -> "intro-$index" }) { _, text ->
         NoteParagraph(text, Modifier.padding(vertical = QuarkSegmentedGap * 2))
     }
@@ -49,7 +52,7 @@ internal fun LazyListScope.releaseNotes(notes: ReleaseNotes) {
         itemsIndexed(section.items, key = { index, _ -> "section-$sectionIndex-$index" }) { index, text ->
             Surface(
                 shape = quarkSegmentShape(index, section.items.size),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                color = itemContainerColor ?: MaterialTheme.colorScheme.surfaceContainerHigh,
                 modifier = Modifier.fillMaxWidth().padding(bottom = QuarkSegmentedGap),
             ) {
                 NoteParagraph(text, Modifier.padding(horizontal = LinePadding, vertical = LineVerticalPadding))

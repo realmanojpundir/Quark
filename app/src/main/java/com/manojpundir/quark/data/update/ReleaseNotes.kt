@@ -1,6 +1,6 @@
 package com.manojpundir.quark.data.update
 
-private const val REPO_URL = ""
+private const val REPO_URL = "https://github.com/realmanojpundir/Quark"
 private const val GITHUB_URL = "https://github.com"
 private const val RELEASE_DATE_LABEL = "**release date"
 

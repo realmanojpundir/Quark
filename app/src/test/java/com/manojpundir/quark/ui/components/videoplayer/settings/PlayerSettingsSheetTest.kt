@@ -23,6 +23,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import com.manojpundir.quark.R
+import com.manojpundir.quark.data.audio.eq.EqAudioEffect
 import com.manojpundir.quark.player.state.EnhancedPlayerState
 import com.manojpundir.quark.player.state.QualityOption
 import com.manojpundir.quark.ui.components.videoplayer.subtitle.SubtitleStyle
@@ -60,6 +61,7 @@ class PlayerSettingsSheetTest {
         var subtitlesDisabled = false
         var sleepTimer = false
         var cast = false
+        var audioEffect: EqAudioEffect? = null
     }
 
     private fun setMenu(
@@ -67,6 +69,7 @@ class PlayerSettingsSheetTest {
         playerState: EnhancedPlayerState = fakePlayerState(),
         subtitlesEnabled: Boolean = false,
         enableVerticalDismiss: Boolean = true,
+        selectedAudioEffect: EqAudioEffect = EqAudioEffect.OFF,
     ): Callbacks {
         val callbacks = Callbacks()
         rule.setContent {
@@ -90,6 +93,8 @@ class PlayerSettingsSheetTest {
                     onCastClick = { callbacks.cast = true },
                     onSleepTimerClick = { callbacks.sleepTimer = true },
                     enableVerticalDismiss = enableVerticalDismiss,
+                    selectedAudioEffect = selectedAudioEffect,
+                    onAudioEffectSelected = { callbacks.audioEffect = it },
                 )
             }
         }
@@ -119,6 +124,7 @@ class PlayerSettingsSheetTest {
             R.string.autoplay_next,
             R.string.audio_effects,
             R.string.equalizer,
+            R.string.audio_effects_effects,
             R.string.player_settings_skip_silence,
             R.string.player_settings_normalize_volume,
             R.string.player_settings_display,
@@ -294,6 +300,31 @@ class PlayerSettingsSheetTest {
         rule.waitForIdle()
 
         rule.onNodeWithText(string(R.string.filter_subtitles)).assertIsDisplayed()
+    }
+
+    @Test
+    fun effectsPageListsAllEffectsAndKeepsSheetOpenForLiveAudition() {
+        val callbacks = setMenu(initialPage = PlayerSettingsPage.Effects, selectedAudioEffect = EqAudioEffect.OFF)
+
+        rule.onNodeWithText(string(R.string.audio_effects_effects)).assertIsDisplayed()
+        listOf(
+            R.string.off,
+            R.string.audio_effect_club,
+            R.string.audio_effect_open_air,
+            R.string.audio_effect_folk,
+            R.string.audio_effect_lounge,
+            R.string.audio_effect_lofi,
+            R.string.audio_effect_slow_reverb,
+            R.string.audio_effect_wash_out,
+            R.string.audio_effect_flanger,
+            R.string.audio_effect_echo,
+        ).forEach { id -> rule.onNodeWithText(string(id)).assertExists() }
+
+        rule.onNodeWithText(string(R.string.audio_effect_wash_out)).performScrollTo().performClick()
+        rule.waitForIdle()
+
+        assertThat(callbacks.audioEffect).isEqualTo(EqAudioEffect.WASH_OUT)
+        assertThat(callbacks.dismissed).isFalse()
     }
 
     @Test

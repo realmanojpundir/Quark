@@ -139,4 +139,28 @@ class GitHubReleaseTest {
     fun `the stable updater never picks a nightly apk`() {
         assertThat(selectApk(listOf(asset("flow-nightly-1430.apk")), listOf("arm64-v8a"))).isNull()
     }
+
+    @Test
+    fun `quark v-hyphen tags compare numerically`() {
+        assertThat(AppVersions.normalize("v-1.0.2")).isEqualTo("1.0.2")
+        assertThat(AppVersions.isNewer("v-1.0.2", "1.0.1")).isTrue()
+        assertThat(AppVersions.isNewer("v-1.0.1", "1.0.1-debug")).isFalse()
+    }
+
+    @Test
+    fun `quark release apks prefer device abi, fall back to universal, and never pick foss`() {
+        val quarkAssets =
+            listOf(
+                asset("app-foss-universal-release.apk"),
+                asset("app-foss-arm64-v8a-release.apk"),
+                asset("app-github-armeabi-v7a-release.apk"),
+                asset("app-github-arm64-v8a-release.apk"),
+                asset("app-github-universal-release.apk"),
+            )
+        assertThat(selectApk(quarkAssets, listOf("arm64-v8a", "armeabi-v7a"))?.name)
+            .isEqualTo("app-github-arm64-v8a-release.apk")
+        assertThat(selectApk(quarkAssets, listOf("x86_64"))?.name)
+            .isEqualTo("app-github-universal-release.apk")
+        assertThat(selectApk(listOf(asset("app-foss-universal-release.apk")), listOf("arm64-v8a"))).isNull()
+    }
 }

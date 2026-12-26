@@ -58,7 +58,7 @@
 </div>
 
 > **Tip:** Both links above always point to the newest stable release automatically — no outdated links after future updates.  
-> **Current direct tag link (`v-1.0.0`):** [`app-github-universal-release.apk`](https://github.com/realmanojpundir/Quark/releases/download/v-1.0.0/app-github-universal-release.apk)
+> **Current direct tag link (`v-1.0.1`):** [`app-github-universal-release.apk`](https://github.com/realmanojpundir/Quark/releases/download/v-1.0.1/app-github-universal-release.apk)
 
 <details>
 <summary><b>How to install on Android</b></summary>
@@ -81,9 +81,12 @@
 | **Clean Video Player** | Smooth Media3 playback with classic YouTube-style **white circular buffering spinner** &amp; **circular Home pull-to-refresh**, clean top bar (Sleep Timer tucked cleanly inside player Settings), Background Play, PiP, and Audio-only mode. |
 | **Ad-Free &amp; Cleaner Viewing** | Built-in **SponsorBlock**, **DeArrow**, and **Return YouTube Dislike** support, plus interactive chapters, transcripts, comments, saved comments, notes, and live chat. |
 | **DJ Studio** | Built-in dual-deck turntable mixer with Crossfader, Automix, Auto-Fade, BPM sync, EQ &amp; trending audio presets, Sound FX, and YouTube + local `.mp3`/`.m4a` mixing. |
-| **Music &amp; Audio** | Dedicated Music tab with synced lyrics, crossfade, equalizer, local media playback, lock screen controls, song recognition, and Last.fm / Libre.fm / ListenBrainz scrobbling. |
+| **Music &amp; Audio** | Dedicated Music tab with synced lyrics, crossfade, equalizer, **9 live real-time audio effects** (Club, Open-Air, Folk, Lounge, Lo-fi, Slow + Reverb, Wash Out, Flanger, Echo), local media playback, lock screen controls, song recognition, and Last.fm / Libre.fm / ListenBrainz scrobbling. |
+| **In-App Updates** | GitHub flavor checks for new releases automatically and shows a Material 3 Expressive **Update Available dialog** with in-place download, verification, and install *(plus Skip &amp; full changelog view)*. |
 | **Privacy &amp; Control** | **Deep Quark Mode** (pause learning &amp; search history), **Quark Recap**, multiple profiles, device sync, Play on remote control, app lock, digital wellbeing limits, and full backup/restore. |
 | **Android TV &amp; Widgets** | Material 3 Android TV experience and customizable home screen widgets. |
+
+> **What's new in v1.0.1:** Live real-time **Audio Effects** (Player Settings → Effects) across both video and music playback, plus a working GitHub **in-app updater** with a Material 3 Expressive **Update Available dialog**. See [`Releases.txt`](Releases.txt) for full release notes.
 
 ---
 
@@ -122,6 +125,7 @@ Quark ships with a dedicated **DJ Studio** right inside the app:
 <br>
 
 - Media3/ExoPlayer playback with resolution &amp; track selection, queue management, and swipe gestures.
+- **Real-Time Audio Effects** inside **Player Settings → Effects** with 9 live presets (`Club`, `Open-Air`, `Folk`, `Lounge`, `Lo-fi`, `Slow + Reverb`, `Wash Out`, `Flanger`, `Echo`) — works across both video and music playback with smooth transitions, a DJ bass-drop release for `Wash Out`, and non-destructive speed/pitch restore for `Slow + Reverb`.
 - Clean **classic circular spinner** on both the player overlay and Home pull-to-refresh (toggleable anytime in **Settings → Appearance → Style**).
 - Streamlined top bar on normal and fullscreen modes; **Sleep Timer** remains accessible inside the player Settings sheet and audio control card.
 - Offline downloads with audio track choice, dedicated **Library**, **Playlists**, and **Watch History** screens.
@@ -135,6 +139,7 @@ Quark ships with a dedicated **DJ Studio** right inside the app:
 - Material 3 dynamic theming, light/dark modes, custom themes, fonts, and haptics.
 - Multi-profile support, device sync, remote playback (**Play on**), and backup/restore (including NewPipe subscription/history/playlist formats).
 - App lock and digital wellbeing tools (daily watch time limits &amp; break reminders).
+- **In-app GitHub updater** (`github` flavor) with launch Update Available dialog, in-place download/verify/install, Skip, and *Don't open at launch* controls.
 - **Quark Recap** for monthly, yearly, and all-time watching and listening insights.
 
 </details>

@@ -56,6 +56,32 @@ enum class EqSpatialSound {
     HIGH,
 }
 
+/**
+ * Real-time audio effects applied after the equalizer. Stored by name.
+ * [speedMultiplier] and [pitchMultiplier] are applied non-destructively via ExoPlayer's playback
+ * parameters so turning an effect off restores the user's own speed and pitch.
+ */
+@Serializable
+enum class EqAudioEffect(
+    val speedMultiplier: Float = 1.0f,
+    val pitchMultiplier: Float = 1.0f,
+) {
+    OFF,
+    CLUB,
+    OPEN_AIR,
+    FOLK,
+    LOUNGE,
+    LOFI,
+    SLOW_REVERB(speedMultiplier = 0.85f, pitchMultiplier = 0.94f),
+    WASH_OUT,
+    FLANGER,
+    ECHO,
+    ;
+
+    val isActive: Boolean
+        get() = this != OFF
+}
+
 /** The curve a mode is playing, and the preset it started from; null once that preset is gone. */
 @Serializable
 data class EqWorkingCopy(
@@ -73,6 +99,7 @@ data class EqState(
     val autoPreamp: Boolean = true,
     val bassBoost: Double = 0.0,
     val spatialSound: EqSpatialSound = EqSpatialSound.OFF,
+    val audioEffect: EqAudioEffect = EqAudioEffect.OFF,
     val userPresets: List<EqPreset> = emptyList(),
 ) {
     val active: EqWorkingCopy
@@ -83,12 +110,13 @@ data class EqState(
     }
 }
 
-/** What the audio processors run: already resolved for bypass, bass boost and auto preamp. */
+/** What the audio processors run: already resolved for bypass, bass boost, auto preamp and effect. */
 data class EqProcessingSpec(
     val enabled: Boolean,
     val preampDb: Double,
     val bands: List<EqBand>,
     val spatialSound: EqSpatialSound = EqSpatialSound.OFF,
+    val audioEffect: EqAudioEffect = EqAudioEffect.OFF,
 ) {
     companion object {
         val OFF = EqProcessingSpec(enabled = false, preampDb = 0.0, bands = emptyList())

@@ -904,15 +904,26 @@ class EnhancedPlayerManager private constructor() {
                 .also { audioEffects = it }
         val loadControl = playerFactory.createLoadControl(context)
         // Fresh processor per player instance — a sink must never share one with a live player.
+        val initialSpec = effects.equalizerRepository().processingSpec.value
         val equalizer =
             EqualizerAudioProcessor().also {
-                it.setSpec(effects.equalizerRepository().processingSpec.value)
+                it.setSpec(initialSpec)
             }
         videoEqualizer = equalizer
+        audioFeaturesManager?.setAudioEffectPlayback(
+            initialSpec.audioEffect.speedMultiplier,
+            initialSpec.audioEffect.pitchMultiplier,
+        )
         if (eqObserver == null) {
             eqObserver =
                 scope.launch {
-                    effects.equalizerRepository().processingSpec.collect { spec -> videoEqualizer?.setSpec(spec) }
+                    effects.equalizerRepository().processingSpec.collect { spec ->
+                        videoEqualizer?.setSpec(spec)
+                        audioFeaturesManager?.setAudioEffectPlayback(
+                            spec.audioEffect.speedMultiplier,
+                            spec.audioEffect.pitchMultiplier,
+                        )
+                    }
                 }
         }
         val renderersFactory = playerFactory.createRenderersFactory(context, arrayOf(equalizer), subtitleDelay, speedHold)

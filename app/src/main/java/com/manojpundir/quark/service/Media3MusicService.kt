@@ -228,6 +228,11 @@ class Media3MusicService : MediaLibraryService() {
     private var pauseFade: PauseFade? = null
     private var trackGap: TrackGap? = null
     private val equalizer = EqualizerAudioProcessor()
+    private var userPlaybackSpeed = 1.0f
+    private var userPlaybackPitch = 1.0f
+    private var effectSpeedMultiplier = 1.0f
+    private var effectPitchMultiplier = 1.0f
+    private var lastEffectPlaybackParams: PlaybackParameters? = null
     private val carTreeRefreshed = AtomicBoolean(false)
     private val musicAudioAttributes =
         AudioAttributes
@@ -571,10 +576,34 @@ class Media3MusicService : MediaLibraryService() {
      * leaves the sound untouched. Compare does not count: toggling offload reselects tracks.
      */
     private fun observeEqualizer() {
-        lifecycleScope.launch { equalizerRepository.processingSpec.collect(equalizer::setSpec) }
+        lifecycleScope.launch {
+            equalizerRepository.processingSpec.collect { spec ->
+                equalizer.setSpec(spec)
+                applyEffectPlaybackParameters(
+                    spec.audioEffect.speedMultiplier,
+                    spec.audioEffect.pitchMultiplier,
+                )
+            }
+        }
         lifecycleScope.launch {
             equalizerRepository.needsProcessing.collect { processing -> updateOffload { it.copy(processing = processing) } }
         }
+    }
+
+    private fun applyEffectPlaybackParameters(
+        speedMultiplier: Float,
+        pitchMultiplier: Float,
+    ) {
+        if (effectSpeedMultiplier == speedMultiplier && effectPitchMultiplier == pitchMultiplier) return
+        effectSpeedMultiplier = speedMultiplier
+        effectPitchMultiplier = pitchMultiplier
+        val target =
+            PlaybackParameters(
+                (userPlaybackSpeed * speedMultiplier).coerceIn(0.25f, 4.0f),
+                (userPlaybackPitch * pitchMultiplier).coerceIn(0.25f, 4.0f),
+            )
+        lastEffectPlaybackParams = target
+        player.playbackParameters = target
     }
 
     /** Applies [change] to what offload depends on; tracks are reselected only when the answer flips. */
@@ -850,6 +879,13 @@ class Media3MusicService : MediaLibraryService() {
                 }
 
                 override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
+                    val lastEffect = lastEffectPlaybackParams
+                    if (lastEffect == playbackParameters) {
+                        lastEffectPlaybackParams = null
+                    } else {
+                        userPlaybackSpeed = playbackParameters.speed
+                        userPlaybackPitch = playbackParameters.pitch
+                    }
                     val changed = MusicOffloadState.changesPlayback(playbackParameters.speed, playbackParameters.pitch)
                     updateOffload { it.copy(playbackChanged = changed) }
                 }

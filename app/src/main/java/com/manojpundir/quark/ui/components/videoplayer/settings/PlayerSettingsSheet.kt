@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.manojpundir.quark.R
+import com.manojpundir.quark.data.audio.eq.EqAudioEffect
 import com.manojpundir.quark.data.local.DEFAULT_SPHERICAL_DRAG_SPEED
 import com.manojpundir.quark.player.EnhancedPlayerState
 import com.manojpundir.quark.player.QualityOption
@@ -84,6 +85,8 @@ fun SettingsMenuDialog(
     streamSizes: Map<String, Long> = emptyMap(),
     onStreamOnline: (() -> Unit)? = null,
     onSheetProgressChange: (Float) -> Unit = {},
+    selectedAudioEffect: EqAudioEffect? = null,
+    onAudioEffectSelected: ((EqAudioEffect) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val sheetState = rememberQuarkBottomSheetState()
@@ -98,6 +101,7 @@ fun SettingsMenuDialog(
             PlayerSettingsPage.Subtitles -> stringResource(R.string.filter_subtitles)
             PlayerSettingsPage.SubtitleStyle -> stringResource(R.string.subtitle_style)
             PlayerSettingsPage.Equalizer -> stringResource(R.string.equalizer)
+            PlayerSettingsPage.Effects -> stringResource(R.string.audio_effects_effects)
             PlayerSettingsPage.SphericalDragSpeed -> stringResource(R.string.player_settings_spherical_drag_speed)
         }
     val backPage =
@@ -189,6 +193,7 @@ fun SettingsMenuDialog(
                         sphericalMotionEnabled = sphericalMotionEnabled,
                         onSphericalMotionToggle = onSphericalMotionToggle,
                         sphericalDragSpeed = sphericalDragSpeed,
+                        selectedAudioEffect = selectedAudioEffect,
                         onSaveFrame =
                             onSaveFrame?.let { save -> { sheetState.dismiss(save) } },
                     )
@@ -253,6 +258,20 @@ fun SettingsMenuDialog(
                     )
                 }
 
+                PlayerSettingsPage.Effects -> {
+                    if (onAudioEffectSelected != null) {
+                        PlayerSettingsEffectsPage(
+                            selectedEffect = selectedAudioEffect ?: EqAudioEffect.OFF,
+                            onEffectSelected = onAudioEffectSelected,
+                            modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
+                        )
+                    } else {
+                        PlayerSettingsEffectsPanel(
+                            modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
+                        )
+                    }
+                }
+
                 PlayerSettingsPage.Subtitles -> {
                     PlayerSettingsSubtitlesPage(
                         availableSubtitles = playerState.availableSubtitles,
@@ -296,6 +315,7 @@ enum class PlayerSettingsPage {
     Subtitles,
     SubtitleStyle,
     Equalizer,
+    Effects,
     SphericalDragSpeed,
 }
 

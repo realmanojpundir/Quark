@@ -2,12 +2,12 @@ package com.manojpundir.quark.ui.screens.update
 
 import android.content.Intent
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,9 +35,9 @@ internal fun launchOpensContent(
 ): Boolean = hasData || action == Intent.ACTION_VIEW || action == Intent.ACTION_SEND || action == Intent.ACTION_SEND_MULTIPLE
 
 /**
- * Runs the launch update check once per activity, and opens the update page while a newer version is out that
- * is neither skipped nor downloading or downloaded, unless the user turned the page off at launch. The flag lives in saved state, so a restored activity is not
- * treated as a new launch.
+ * Runs the launch update check once per activity, and shows the update dialog while a newer version is out that
+ * is neither skipped nor downloading or downloaded, unless the user turned the launch prompt off. The flag lives
+ * in saved state, so a restored activity is not treated as a new launch.
  */
 @HiltViewModel
 class UpdateLaunchViewModel
@@ -80,22 +80,26 @@ class UpdateLaunchViewModel
         }
     }
 
-/** Checks for an update once onboarding is done, and opens the update page when there is one to show. */
+/** Checks for an update once onboarding is done, and displays the update dialog when a newer version is available. */
 @Composable
 fun UpdateLaunchEffect(
     needsOnboarding: Boolean?,
     onOpenUpdate: () -> Unit,
 ) {
-    val activity = LocalContext.current as? ComponentActivity ?: return
+    val activity = LocalActivity.current as? ComponentActivity ?: return
     val viewModel: UpdateLaunchViewModel = hiltViewModel(activity)
     val openUpdate by viewModel.openUpdate.collectAsStateWithLifecycle()
     // Read once: incoming-intent handling strips extras later, but the launch's action and data stay.
     val openedForContent = remember(activity) { launchOpensContent(activity.intent?.action, activity.intent?.data != null) }
     LaunchedEffect(needsOnboarding) { if (needsOnboarding == false) viewModel.check(openedForContent) }
-    LaunchedEffect(openUpdate) {
-        if (openUpdate) {
-            viewModel.consumeOpenUpdate()
-            onOpenUpdate()
-        }
+    if (openUpdate) {
+        UpdateAvailableDialog(
+            onDismiss = viewModel::consumeOpenUpdate,
+            onOpenFullDetails = {
+                viewModel.consumeOpenUpdate()
+                onOpenUpdate()
+            },
+            viewModel = hiltViewModel(activity),
+        )
     }
 }
