@@ -1,19 +1,13 @@
 <div align="center">
 
-  <a href="https://github.com/realmanojpundir/Quark/releases/latest">
-    <img src="Assets/header.jpg" alt="Quark — Video, Music, Shorts &amp; DJ Studio" width="100%">
-  </a>
+  <a href="https://github.com/realmanojpundir/Quark/releases/latest"><img src="Assets/header.jpg" alt="Quark — Video, Music, Shorts &amp; DJ Studio" width="100%"></a>
 
   <br><br>
 
   <p>
-    <a href="https://github.com/realmanojpundir/Quark/releases/latest/download/app-github-universal-release.apk">
-      <img alt="Download Latest APK" src="https://img.shields.io/badge/DOWNLOAD_APK-LATEST_UNIVERSAL-E50914?style=for-the-badge&logo=android&logoColor=white">
-    </a>
+    <a href="https://github.com/realmanojpundir/Quark/releases/latest/download/app-github-universal-release.apk"><img alt="Download Latest APK" src="https://img.shields.io/badge/DOWNLOAD_APK-LATEST_UNIVERSAL-E50914?style=for-the-badge&logo=android&logoColor=white"></a>
     &nbsp;
-    <a href="https://github.com/realmanojpundir/Quark/releases/latest">
-      <img alt="Latest Release" src="https://img.shields.io/github/v/release/realmanojpundir/Quark?style=for-the-badge&logo=github&logoColor=white&label=LATEST%20RELEASE&color=181717&labelColor=2B2B2B">
-    </a>
+    <a href="https://github.com/realmanojpundir/Quark/releases/latest"><img alt="Latest Release" src="https://img.shields.io/github/v/release/realmanojpundir/Quark?style=for-the-badge&logo=github&logoColor=white&label=LATEST%20RELEASE&color=181717&labelColor=2B2B2B"></a>
   </p>
 
   <p>
