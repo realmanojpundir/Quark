@@ -29,7 +29,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -58,11 +57,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -70,7 +68,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.manojpundir.quark.R
 import com.manojpundir.quark.data.model.Video
@@ -98,9 +95,9 @@ internal fun MasterCrossfaderConsoleCard(
         modifier = modifier,
         colors =
             CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             ),
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.large,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
@@ -118,14 +115,14 @@ internal fun MasterCrossfaderConsoleCard(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier =
                         Modifier
-                            .clip(RoundedCornerShape(6.dp))
+                            .clip(MaterialTheme.shapes.extraSmall)
                             .clickable { onToggleMasterMute() }
                             .padding(horizontal = 4.dp, vertical = 2.dp),
                 ) {
                     Icon(
                         imageVector = if (isMasterMuted) Icons.Default.VolumeOff else Icons.Default.VolumeUp,
                         contentDescription = stringResource(R.string.dj_mute_master),
-                        tint = if (isMasterMuted) DjStudioColors.ConsoleRed else MaterialTheme.colorScheme.primary,
+                        tint = if (isMasterMuted) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp),
                     )
                     Spacer(modifier = Modifier.width(6.dp))
@@ -133,7 +130,7 @@ internal fun MasterCrossfaderConsoleCard(
                         text = stringResource(R.string.dj_master),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = if (isMasterMuted) DjStudioColors.ConsoleRed else MaterialTheme.colorScheme.onSurface,
+                        color = if (isMasterMuted) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                     )
                 }
 
@@ -157,13 +154,7 @@ internal fun MasterCrossfaderConsoleCard(
             ProHorizontalSlider(
                 value = masterVolume,
                 onValueChange = onMasterVolumeChange,
-                activeBrush =
-                    Brush.horizontalGradient(
-                        listOf(
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-                            MaterialTheme.colorScheme.primary,
-                        ),
-                    ),
+                activeBrush = SolidColor(MaterialTheme.colorScheme.primary),
             )
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -202,7 +193,7 @@ internal fun MasterCrossfaderConsoleCard(
                                         } else {
                                             stringResource(R.string.dj_automix_off)
                                         },
-                                    fontSize = 10.sp,
+                                    style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                 )
                             },
@@ -211,7 +202,7 @@ internal fun MasterCrossfaderConsoleCard(
                                     selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                     selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                 ),
-                            shape = RoundedCornerShape(8.dp),
+                            shape = MaterialTheme.shapes.small,
                             modifier = Modifier.height(24.dp),
                         )
 
@@ -220,12 +211,12 @@ internal fun MasterCrossfaderConsoleCard(
                             enabled = !isAutoCrossfading,
                             colors =
                                 ButtonDefaults.buttonColors(
-                                    containerColor = DjStudioColors.AutoFadeButton,
-                                    contentColor = DjStudioColors.ConsoleBlack,
+                                    containerColor = MaterialTheme.colorScheme.tertiary,
+                                    contentColor = MaterialTheme.colorScheme.onTertiary,
                                 ),
                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
                             modifier = Modifier.height(24.dp),
-                            shape = RoundedCornerShape(8.dp),
+                            shape = MaterialTheme.shapes.small,
                         ) {
                             Text(
                                 text =
@@ -234,7 +225,7 @@ internal fun MasterCrossfaderConsoleCard(
                                     } else {
                                         stringResource(R.string.dj_auto_fade)
                                     },
-                                fontSize = 10.sp,
+                                style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                             )
                         }
@@ -278,9 +269,9 @@ internal fun PresetsAndFxCard(
         modifier = modifier,
         colors =
             CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             ),
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.large,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
@@ -291,7 +282,11 @@ internal fun PresetsAndFxCard(
                     .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(stringResource(R.string.dj_eq_presets), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text(
+                text = stringResource(R.string.dj_eq_presets),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+            )
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth(),
@@ -300,15 +295,25 @@ internal fun PresetsAndFxCard(
                     FilterChip(
                         selected = selectedEqPreset == preset.name,
                         onClick = { onApplyEqPreset(preset.name, preset.bass, preset.mid, preset.treble) },
-                        label = { Text(preset.name, fontSize = 10.5.sp, fontWeight = FontWeight.Bold) },
-                        shape = RoundedCornerShape(8.dp),
+                        label = {
+                            Text(
+                                text = preset.name,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        },
+                        shape = MaterialTheme.shapes.small,
                     )
                 }
             }
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
 
-            Text(stringResource(R.string.dj_trending_presets), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text(
+                text = stringResource(R.string.dj_trending_presets),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+            )
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth(),
@@ -317,8 +322,14 @@ internal fun PresetsAndFxCard(
                     FilterChip(
                         selected = selectedTrendingPreset == preset,
                         onClick = { onApplyTrendingPreset(preset) },
-                        label = { Text(preset, fontSize = 10.5.sp, fontWeight = FontWeight.Bold) },
-                        shape = RoundedCornerShape(8.dp),
+                        label = {
+                            Text(
+                                text = preset,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        },
+                        shape = MaterialTheme.shapes.small,
                     )
                 }
             }
@@ -343,24 +354,21 @@ internal fun PresetsAndFxCard(
                     )
                     Text(
                         text = stringResource(R.string.dj_fx_vol, (fxVolume * 100).toInt()),
-                        fontSize = 10.sp,
+                        style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
                     )
                     ProHorizontalSlider(
                         value = fxVolume,
                         onValueChange = onFxVolumeChange,
-                        activeBrush =
-                            Brush.horizontalGradient(
-                                listOf(DjStudioColors.FxVolumeStart, DjStudioColors.FxVolumeEnd),
-                            ),
+                        activeBrush = SolidColor(MaterialTheme.colorScheme.tertiary),
                         modifier = Modifier.weight(1f),
                     )
                 }
 
                 Button(
                     onClick = onAddCustomFx,
-                    shape = RoundedCornerShape(8.dp),
+                    shape = MaterialTheme.shapes.small,
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                     modifier = Modifier.height(28.dp),
                 ) {
@@ -370,7 +378,11 @@ internal fun PresetsAndFxCard(
                         modifier = Modifier.size(14.dp),
                     )
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(stringResource(R.string.dj_upload_fx), fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = stringResource(R.string.dj_upload_fx),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
                 }
             }
 
@@ -380,13 +392,13 @@ internal fun PresetsAndFxCard(
                         Modifier
                             .fillMaxWidth()
                             .height(56.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)),
+                            .clip(MaterialTheme.shapes.small)
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = stringResource(R.string.dj_no_custom_fx),
-                        fontSize = 10.sp,
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -407,7 +419,7 @@ internal fun PresetsAndFxCard(
                                         Modifier
                                             .weight(1f)
                                             .height(44.dp),
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = MaterialTheme.shapes.small,
                                     colors =
                                         CardDefaults.cardColors(
                                             containerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -452,7 +464,7 @@ internal fun PresetsAndFxCard(
                                             )
                                             Text(
                                                 text = customFx.name,
-                                                fontSize = 9.sp,
+                                                style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
                                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                                 maxLines = 1,
@@ -512,10 +524,10 @@ internal fun DeckQueueCard(
         modifier = modifier,
         colors =
             CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             ),
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.3f)),
+        shape = MaterialTheme.shapes.large,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
             modifier = Modifier.padding(10.dp),
@@ -552,7 +564,7 @@ internal fun DeckQueueCard(
                 )
                 Surface(
                     color = accentColor.copy(alpha = 0.2f),
-                    shape = RoundedCornerShape(6.dp),
+                    shape = MaterialTheme.shapes.extraSmall,
                 ) {
                     Text(
                         text = stringResource(R.string.dj_tracks_count, queue.size),
@@ -576,7 +588,6 @@ internal fun DeckQueueCard(
                         text = stringResource(R.string.dj_queue_empty_multiline),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 11.sp,
                     )
                 }
             } else {
@@ -591,28 +602,22 @@ internal fun DeckQueueCard(
                         val isCurrent = index == currentIndex
                         val isDownloading = isTrackDownloading(video.id)
                         val currentAlpha = if (isDownloading) blinkAlpha else 1.0f
-                        val playingLightColor =
-                            if (accentColor == DjStudioColors.Deck1Accent) {
-                                DjStudioColors.Deck1PlayingText
-                            } else {
-                                DjStudioColors.Deck2PlayingText
-                            }
                         Row(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(MaterialTheme.shapes.small)
                                     .background(
                                         if (isCurrent) {
-                                            accentColor.copy(alpha = 0.28f)
+                                            accentColor.copy(alpha = 0.22f)
                                         } else {
-                                            MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)
+                                            MaterialTheme.colorScheme.surfaceContainerHigh
                                         },
                                     ).combinedClickable(
                                         onClick = { onPlayTrack(index) },
                                         onLongClick = { onLongClickTrack(index) },
                                     ).padding(6.dp)
-                                    .alpha(currentAlpha),
+                                    .graphicsLayer { alpha = currentAlpha },
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             AsyncImage(
@@ -622,7 +627,7 @@ internal fun DeckQueueCard(
                                 modifier =
                                     Modifier
                                         .size(32.dp)
-                                        .clip(RoundedCornerShape(6.dp)),
+                                        .clip(MaterialTheme.shapes.extraSmall),
                             )
 
                             Spacer(modifier = Modifier.width(8.dp))
@@ -634,19 +639,13 @@ internal fun DeckQueueCard(
                                     fontWeight = if (isCurrent) FontWeight.ExtraBold else FontWeight.Normal,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
-                                    color =
-                                        if (isCurrent) {
-                                            playingLightColor
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
-                                        },
+                                    color = MaterialTheme.colorScheme.onSurface,
                                 )
                                 if (video.channelName.isNotBlank()) {
                                     Text(
                                         text = video.channelName,
                                         style = MaterialTheme.typography.labelSmall,
-                                        fontSize = 9.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                     )

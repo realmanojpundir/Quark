@@ -36,11 +36,14 @@ Please do not disclose the issue publicly until a fix has shipped.
 Verify a downloaded release APK with the Android SDK build tools:
 
 ```bash
-apksigner verify --print-certs quark-github-release.apk
+apksigner verify --print-certs app-github-universal-release.apk
 ```
 
-> **Note:** Update this section with your official release keystore SHA-256
-> certificate fingerprint before publishing signed public releases.
+Official release certificate SHA-256 fingerprint:
 
-Only trust APKs published through official Quark release channels by
-[Manoj Pundir](https://github.com/realmanojpundir).
+```text
+1255650574ae598b843d7c12515621bd80faba99075681fa712496c370d2d843
+```
+
+Only trust APKs signed with this fingerprint and published through official Quark
+release channels by [Manoj Pundir](https://github.com/realmanojpundir).

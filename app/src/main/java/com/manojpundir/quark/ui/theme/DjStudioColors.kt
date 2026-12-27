@@ -14,8 +14,6 @@ object DjStudioColors {
     val LedWarning = Color(0xFFFF9100)
     val LedClip = Color(0xFFFF1744)
     val AutoFadeButton = Color(0xFFFF9800)
-    val FxVolumeStart = Color(0xFFFF9800)
-    val FxVolumeEnd = Color(0xFFFF5722)
     val ConsoleBlack = Color.Black
     val ConsoleWhite = Color.White
     val ConsoleDarkGray = Color.DarkGray

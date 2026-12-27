@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,11 +26,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -39,7 +38,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -50,17 +48,18 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.manojpundir.quark.R
+import com.manojpundir.quark.ui.components.layout.LocalQuarkBottomInsets
+import com.manojpundir.quark.ui.components.layout.floatAboveBottomChrome
+import com.manojpundir.quark.ui.components.shared.QuarkAlertDialog
 import com.manojpundir.quark.ui.theme.DjStudioColors
 import kotlinx.coroutines.launch
 
@@ -69,8 +68,7 @@ fun DjStudioScreen(
     onBackClick: () -> Unit,
     viewModel: DjStudioViewModel = hiltViewModel(),
 ) {
-    MaterialTheme(colorScheme = darkColorScheme()) {
-        var showTrackPickerSheet by remember { mutableStateOf(false) }
+    var showTrackPickerSheet by remember { mutableStateOf(false) }
         var showExitConfirmationDialog by remember { mutableStateOf(false) }
         val pagerState = rememberPagerState(initialPage = 1, pageCount = { 3 })
         val coroutineScope = rememberCoroutineScope()
@@ -147,36 +145,41 @@ fun DjStudioScreen(
             showExitConfirmationDialog = true
         }
 
+        val bottomInsets = LocalQuarkBottomInsets.current
+
         Scaffold(
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentWindowInsets = WindowInsets(0.dp),
+            snackbarHost = {
+                SnackbarHost(
+                    hostState = snackbarHostState,
+                    modifier = Modifier.floatAboveBottomChrome(bottomInsets),
+                )
+            },
         ) { innerPadding ->
             Box(
                 modifier =
                     Modifier
                         .fillMaxSize()
                         .padding(innerPadding)
-                        .background(
-                            Brush.verticalGradient(
-                                colors =
-                                    listOf(
-                                        MaterialTheme.colorScheme.surface,
-                                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                    ),
-                            ),
-                        ),
+                        .background(MaterialTheme.colorScheme.surface),
             ) {
                 Column(
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 4.dp),
+                            .padding(
+                                start = 4.dp,
+                                end = 4.dp,
+                                bottom = 4.dp + bottomInsets.contentBottom,
+                            ),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Row(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .height(30.dp)
+                                .height(36.dp)
                                 .padding(horizontal = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center,
@@ -190,11 +193,8 @@ fun DjStudioScreen(
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = stringResource(R.string.dj_studio_title),
-                            style =
-                                MaterialTheme.typography.titleMedium.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = (-0.5).sp,
-                                ),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                     }
@@ -402,7 +402,7 @@ fun DjStudioScreen(
         }
 
         if (showExitConfirmationDialog) {
-            AlertDialog(
+            QuarkAlertDialog(
                 onDismissRequest = { showExitConfirmationDialog = false },
                 icon = {
                     Icon(
@@ -434,8 +434,9 @@ fun DjStudioScreen(
                         colors =
                             ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.error,
+                                contentColor = MaterialTheme.colorScheme.onError,
                             ),
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                     ) {
                         Text(stringResource(R.string.dj_exit_confirm), fontWeight = FontWeight.Bold)
                     }
@@ -443,12 +444,11 @@ fun DjStudioScreen(
                 dismissButton = {
                     OutlinedButton(
                         onClick = { showExitConfirmationDialog = false },
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                     ) {
                         Text(stringResource(R.string.dj_exit_cancel), fontWeight = FontWeight.Bold)
                     }
                 },
-                shape = RoundedCornerShape(20.dp),
             )
         }
 
@@ -520,7 +520,6 @@ fun DjStudioScreen(
                 onDismiss = { selectedTrackForOptions = null },
             )
         }
-    }
 }
 
 private tailrec fun Context.findActivity(): Activity? =

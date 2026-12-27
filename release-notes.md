@@ -1,41 +1,34 @@
-# Quark v1.0.1
+# Quark v1.0.2
 
-**Release date:** 2026-12-26
+**Release date:** 2026-12-27
 **Status:** Stable
 
 Enjoying Quark? Support development via **UPI**: realmanojpundir@okhdfcbank (Manoj Kumar) — also available with a built-in scannable QR code in **Settings → Support & Donations**.
 
 ## Highlights
 
-- Added **9 live Real-Time Audio Effects** in Player Settings → Effects that work seamlessly across both video and music playback
-- Wired up the **in-app GitHub updater** for the GitHub flavor so Quark detects new releases and matches the right APK for your device automatically
-- Added a new Material 3 Expressive **Update Available dialog** on launch with direct Upgrade (download, verify, and install in-place), Skip, and full changelog view
-- Fixed release tag and APK matching for v- prefixed tags (such as v-1.0.0 and v-1.0.1) and Quark split/universal APK filenames
+- Refreshed **DJ Studio** with full **Material 3** styling so it now follows your active light and dark app theme instead of forcing dark mode
+- Improved **edge-to-edge bottom spacing** in DJ Studio so console controls and snackbars stay clear of the navigation bar and bottom chrome
+- Improved **contrast and readability** across deck tabs, beat indicators, BPM badges, queue rows, and track picker buttons
+- Replaced decorative gradients and the standalone exit dialog with consistent Material 3 surfaces, shapes, typography tokens, and the shared app alert dialog
+- Moved turntable rotation and downloading-row alpha animations to `graphicsLayer` so they update in the draw phase instead of layout/composition
 
-## Real-Time Audio Effects
+## DJ Studio Improvements
 
-Open **Player Settings → Effects** to audition presets live without closing the sheet. Transitions glide smoothly to avoid clicks, and effects work even when the Equalizer is turned off.
+- **Theme & Surface Consistency** — Removed the forced dark color scheme so DJ Studio matches your chosen light or dark Quark theme, with cards, chips, meters, sliders, and bottom sheets updated to standard Material 3 surface containers, neutral borders, shapes, and typography
+- **Edge-to-Edge & Layout** — Added proper bottom inset spacing for the DJ console and snackbar host, plus a slightly taller header bar for cleaner vertical alignment
+- **Readability & Contrast** — Selected deck tabs and active beat indicators now automatically pick high-contrast light or dark text based on the deck accent color; muted master state, queue rows, and track picker buttons now use theme-aware colors
+- **Consistent Exit Confirmation** — Switched the exit confirmation prompt to the shared Quark alert dialog with standard destructive button styling
+- **Cleaner Rendering** — Removed unused decorative gradients and unused color tokens, and updated turntable spin and downloading-track pulse effects to animate via `graphicsLayer`
 
-- **Club** — Tight sub-bass and kick punch with a clean mid-range
-- **Open-Air** — Controls low-mid boom and lifts vocals and highs for open spaces
-- **Folk** — Brings vocals and instruments forward while cutting boom and harsh highs
-- **Lounge** — Full and warm even at low volume without harsh treble, with gentle loudness leveling
-- **Lo-fi** — Warm vintage tone with soft highs, gentle wow/flutter tape wobble, and vinyl texture
-- **Slow + Reverb** — Slower tempo (0.85x) and lowered pitch (0.94x) with a long, deep stereo reverb; turning it off restores your original speed and pitch automatically
-- **Wash Out** — DJ-style rising reverb and high-pass sweep; turning it off triggers a clean bass-drop release
-- **Flanger** — Jet-plane swooshing stereo quadrature modulation
-- **Echo** — Warm stereo ping-pong echo repeats
+## Build & Tooling
 
-## In-App Updater
-
-- Connected the GitHub flavor updater to the Quark GitHub Releases API (latest stable and nightly channels) and repository link for issue references in release notes
-- Added a compact **Update Available dialog** shown on launch when a newer version is available, featuring in-place download progress, verification, install, and Skip controls
-- Added overflow actions for **Not now**, **View full details**, **Open on GitHub**, and **Don't open at launch**
-- Fixed APK asset selection to pick the matching GitHub split APK for your device ABI (arm64-v8a, armeabi-v7a, x86_64, x86) or universal APK while always excluding FOSS and nightly builds
-- Improved version normalization so tags like v-1.0.1 compare cleanly with dotted versions like 1.0.1
+- Tuned local Gradle and Kotlin compiler daemon settings (increased heap with G1GC and capped workers to 1) to reduce memory contention during builds
 
 ## Also Included in Quark
 
+- **Real-Time Audio Effects** — 9 live presets (Club, Open-Air, Folk, Lounge, Lo-fi, Slow + Reverb, Wash Out, Flanger, Echo) in Player Settings → Effects across both video and music playback
+- **In-App Updater** — GitHub flavor release checks, Material 3 Expressive Update Available dialog, ABI-matched APK selection, in-place download/verify/install, Skip, and changelog view
 - **DJ Studio** — Dual-deck turntable mixer with crossfader, Automix, Auto-Fade, BPM sync, Cue A/B, beat jumps, EQ & trending presets, Sound FX pads with custom uploads, and YouTube + local .mp3/.m4a mixing
 - **Smart Home Feed** — On-device recommendations, category chips, Grid/List layouts, Continue Watching, and Autoplay on Home enabled by default with safety checks
 - **Video Player** — Smooth Media3 playback with background play, PiP, audio-only mode, SponsorBlock, DeArrow, Return YouTube Dislike, chapters, transcripts, comments, live chat, notes, and Sleep Timer in player Settings

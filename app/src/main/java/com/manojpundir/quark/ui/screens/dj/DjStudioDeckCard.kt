@@ -52,7 +52,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -60,6 +59,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -199,10 +199,10 @@ internal fun DiskDeckCard(
         modifier = modifier,
         colors =
             CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             ),
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.5f)),
+        shape = MaterialTheme.shapes.large,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
             modifier = Modifier.padding(top = 2.dp, bottom = 10.dp, start = 8.dp, end = 8.dp),
@@ -234,13 +234,16 @@ internal fun DiskDeckCard(
                             DECK_TAB_PITCH -> abs(pitch - 1.0f) > 0.01f
                             else -> false
                         }
+                    val selectedContentColor =
+                        if (accentColor.luminance() > 0.5f) DjStudioColors.ConsoleBlack else DjStudioColors.ConsoleWhite
                     val textColor =
                         if (isModified) {
-                            DjStudioColors.ConsoleYellow.copy(alpha = if (isSelected) 1.0f else blinkAlpha)
+                            (if (isSelected) selectedContentColor else DjStudioColors.CueBAccent)
+                                .copy(alpha = if (isSelected) 1.0f else blinkAlpha)
                         } else if (isSelected) {
-                            DjStudioColors.ConsoleBlack
+                            selectedContentColor
                         } else {
-                            DjStudioColors.ConsoleWhite
+                            MaterialTheme.colorScheme.onSurface
                         }
 
                     Surface(
@@ -258,8 +261,8 @@ internal fun DiskDeckCard(
                                 activeDeckTab = tabKey
                             }
                         },
-                        color = if (isSelected) accentColor else DjStudioColors.ConsoleBlack.copy(alpha = 0.5f),
-                        shape = RoundedCornerShape(6.dp),
+                        color = if (isSelected) accentColor else MaterialTheme.colorScheme.surfaceContainerHigh,
+                        shape = MaterialTheme.shapes.extraSmall,
                         modifier = Modifier.height(24.dp),
                     ) {
                         Box(
@@ -268,7 +271,7 @@ internal fun DiskDeckCard(
                         ) {
                             Text(
                                 text = tabLabel,
-                                fontSize = 9.sp,
+                                style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = textColor,
                             )
@@ -332,9 +335,7 @@ internal fun DiskDeckCard(
                             .background(DjStudioColors.ConsoleBlack)
                             .border(
                                 4.dp,
-                                Brush.sweepGradient(
-                                    listOf(turntableBorderColor, DjStudioColors.ConsoleDarkGray, turntableBorderColor),
-                                ),
+                                turntableBorderColor,
                                 CircleShape,
                             ).pointerInput(duration) {
                                 detectTapGestures(
@@ -375,7 +376,7 @@ internal fun DiskDeckCard(
                             modifier =
                                 Modifier
                                     .fillMaxSize()
-                                    .rotate(if (isPlaying) rotationAngle else 0f),
+                                    .graphicsLayer { rotationZ = if (isPlaying) rotationAngle else 0f },
                         )
                     }
 
@@ -439,16 +440,16 @@ internal fun DiskDeckCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Surface(
-                    color = DjStudioColors.ConsoleBlack.copy(alpha = 0.6f),
-                    shape = RoundedCornerShape(4.dp),
-                    border = BorderStroke(1.dp, DjStudioColors.BpmBadge.copy(alpha = 0.5f)),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    shape = MaterialTheme.shapes.extraSmall,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
                     Text(
                         text = stringResource(R.string.dj_bpm_label, bpm),
                         modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
                         fontSize = 9.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = DjStudioColors.BpmBadge,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
 
@@ -460,8 +461,8 @@ internal fun DiskDeckCard(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier =
                         Modifier
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(DjStudioColors.ConsoleBlack.copy(alpha = 0.6f))
+                            .clip(MaterialTheme.shapes.extraSmall)
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                             .padding(horizontal = 3.dp, vertical = 2.dp),
                 ) {
                     (1..4).forEach { beat ->
@@ -486,7 +487,12 @@ internal fun DiskDeckCard(
                                 fontWeight = FontWeight.ExtraBold,
                                 textAlign = TextAlign.Center,
                                 style = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false)),
-                                color = if (isActive) DjStudioColors.ConsoleBlack else accentColor.copy(alpha = 0.7f),
+                                color =
+                                    if (isActive) {
+                                        if (accentColor.luminance() > 0.5f) DjStudioColors.ConsoleBlack else DjStudioColors.ConsoleWhite
+                                    } else {
+                                        accentColor.copy(alpha = 0.7f)
+                                    },
                             )
                         }
                     }
@@ -494,8 +500,8 @@ internal fun DiskDeckCard(
 
                 Surface(
                     onClick = onSyncDeck,
-                    color = accentColor.copy(alpha = 0.25f),
-                    shape = RoundedCornerShape(4.dp),
+                    color = accentColor.copy(alpha = 0.18f),
+                    shape = MaterialTheme.shapes.extraSmall,
                     border = BorderStroke(1.dp, accentColor),
                 ) {
                     Row(
@@ -594,8 +600,8 @@ internal fun DiskDeckCard(
                         Modifier
                             .weight(1f)
                             .height(30.dp)
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .clip(MaterialTheme.shapes.extraSmall)
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                             .clickable { onBeatJump(-4) },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -612,8 +618,8 @@ internal fun DiskDeckCard(
                         Modifier
                             .weight(1f)
                             .height(30.dp)
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .clip(MaterialTheme.shapes.extraSmall)
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                             .clickable { onBeatJump(4) },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -636,8 +642,8 @@ internal fun DiskDeckCard(
                             lastClickA = now
                         }
                     },
-                    shape = RoundedCornerShape(6.dp),
-                    color = if (cueA != null) accentColor.copy(alpha = 0.35f) else MaterialTheme.colorScheme.surface,
+                    shape = MaterialTheme.shapes.extraSmall,
+                    color = if (cueA != null) accentColor.copy(alpha = 0.22f) else MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, if (cueA != null) accentColor else MaterialTheme.colorScheme.outlineVariant),
                     modifier =
                         Modifier
@@ -665,8 +671,8 @@ internal fun DiskDeckCard(
                             lastClickB = now
                         }
                     },
-                    shape = RoundedCornerShape(6.dp),
-                    color = if (cueB != null) DjStudioColors.CueBAccent.copy(alpha = 0.35f) else MaterialTheme.colorScheme.surface,
+                    shape = MaterialTheme.shapes.extraSmall,
+                    color = if (cueB != null) DjStudioColors.CueBAccent.copy(alpha = 0.22f) else MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, if (cueB != null) DjStudioColors.CueBAccent else MaterialTheme.colorScheme.outlineVariant),
                     modifier =
                         Modifier
@@ -688,8 +694,8 @@ internal fun DiskDeckCard(
                         Modifier
                             .weight(1f)
                             .height(30.dp)
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .clip(MaterialTheme.shapes.extraSmall)
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                             .clickable { onPitchSpinDown() },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -706,8 +712,8 @@ internal fun DiskDeckCard(
                         Modifier
                             .weight(1f)
                             .height(30.dp)
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .clip(MaterialTheme.shapes.extraSmall)
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                             .clickable { onPitchSpinUp() },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -757,15 +763,16 @@ internal fun WaveformSeekBar(
 
     val progress = if (duration > 0L) (currentPosition.toFloat() / duration.toFloat()).coerceIn(0f, 1f) else 0f
     val peakGlow = peakLevel.coerceIn(0f, 1.0f)
+    val gridColor = MaterialTheme.colorScheme.onSurface
 
     Box(
         modifier =
             modifier
                 .fillMaxWidth()
                 .height(30.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(DjStudioColors.ConsoleBlack.copy(alpha = 0.65f))
-                .border(1.dp, DjStudioColors.ConsoleWhite.copy(alpha = 0.15f), RoundedCornerShape(6.dp))
+                .clip(MaterialTheme.shapes.extraSmall)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.extraSmall)
                 .pointerInput(duration) {
                     detectTapGestures { offset ->
                         if (duration > 0L) {
@@ -792,7 +799,7 @@ internal fun WaveformSeekBar(
                 val gx = g * (width / gridCount)
                 val isMajorBeat = (g % 4 == 0)
                 drawLine(
-                    color = DjStudioColors.ConsoleWhite.copy(alpha = if (isMajorBeat) 0.30f else 0.12f),
+                    color = gridColor.copy(alpha = if (isMajorBeat) 0.25f else 0.10f),
                     start = Offset(gx, 0f),
                     end = Offset(gx, height),
                     strokeWidth = if (isMajorBeat) 1.5f else 0.75f,
@@ -867,8 +874,8 @@ internal fun PilotLedIndicator(
         horizontalArrangement = Arrangement.SpaceBetween,
         modifier =
             modifier
-                .clip(RoundedCornerShape(4.dp))
-                .background(DjStudioColors.ConsoleBlack.copy(alpha = 0.55f))
+                .clip(MaterialTheme.shapes.extraSmall)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                 .padding(horizontal = 4.dp, vertical = 3.dp),
     ) {
         segmentColors.forEachIndexed { idx, segmentColor ->
@@ -911,8 +918,8 @@ internal fun VerticalPilotLedIndicator(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier =
             modifier
-                .clip(RoundedCornerShape(6.dp))
-                .background(DjStudioColors.ConsoleBlack.copy(alpha = 0.8f))
+                .clip(MaterialTheme.shapes.extraSmall)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                 .padding(horizontal = 3.dp, vertical = 4.dp),
     ) {
         segmentColors.reversed().forEachIndexed { reversedIdx, segmentColor ->
@@ -946,9 +953,9 @@ internal fun VerticalVolumeSlider(
             modifier
                 .width(22.dp)
                 .height(115.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(DjStudioColors.ConsoleBlack.copy(alpha = 0.75f))
-                .border(1.dp, accentColor.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
+                .clip(MaterialTheme.shapes.small)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small)
                 .pointerInput(Unit) {
                     detectTapGestures { offset ->
                         currentOnValChange((1.0f - (offset.y / size.height)).coerceIn(0f, 1f))
@@ -970,7 +977,7 @@ internal fun VerticalVolumeSlider(
                     .width(5.dp)
                     .fillMaxHeight(0.85f)
                     .clip(CircleShape)
-                    .background(DjStudioColors.ConsoleDarkGray.copy(alpha = 0.6f)),
+                    .background(MaterialTheme.colorScheme.outlineVariant),
             contentAlignment = Alignment.BottomCenter,
         ) {
             Box(
@@ -979,11 +986,7 @@ internal fun VerticalVolumeSlider(
                         .width(5.dp)
                         .fillMaxHeight(value.coerceIn(0f, 1f))
                         .clip(CircleShape)
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(accentColor.copy(alpha = 0.5f), accentColor),
-                            ),
-                        ),
+                        .background(accentColor),
             )
         }
 
@@ -1038,9 +1041,9 @@ internal fun ProHorizontalSlider(
             modifier
                 .fillMaxWidth()
                 .height(28.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(DjStudioColors.ConsoleBlack.copy(alpha = 0.7f))
-                .border(1.dp, DjStudioColors.ConsoleWhite.copy(alpha = 0.2f), RoundedCornerShape(8.dp))
+                .clip(MaterialTheme.shapes.small)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small)
                 .pointerInput(Unit) {
                     detectTapGestures { offset ->
                         currentOnValChange((offset.x / size.width).coerceIn(0f, 1f))

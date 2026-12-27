@@ -52,7 +52,7 @@
 </div>
 
 > **Tip:** Both links above always point to the newest stable release automatically — no outdated links after future updates.  
-> **Current direct tag link (`v-1.0.1`):** [`app-github-universal-release.apk`](https://github.com/realmanojpundir/Quark/releases/download/v-1.0.1/app-github-universal-release.apk)
+> **Current direct tag link (`v-1.0.2`):** [`app-github-universal-release.apk`](https://github.com/realmanojpundir/Quark/releases/download/v-1.0.2/app-github-universal-release.apk)
 
 <details>
 <summary><b>How to install on Android</b></summary>
@@ -80,7 +80,7 @@
 | **Privacy &amp; Control** | **Deep Quark Mode** (pause learning &amp; search history), **Quark Recap**, multiple profiles, device sync, Play on remote control, app lock, digital wellbeing limits, and full backup/restore. |
 | **Android TV &amp; Widgets** | Material 3 Android TV experience and customizable home screen widgets. |
 
-> **What's new in v1.0.1:** Live real-time **Audio Effects** (Player Settings → Effects) across both video and music playback, plus a working GitHub **in-app updater** with a Material 3 Expressive **Update Available dialog**. See [`release-notes.md`](release-notes.md) for full release notes.
+> **What's new in v1.0.2:** Full **Material 3** polish for **DJ Studio** with active light/dark theme support, improved edge-to-edge bottom spacing, better text and control contrast, consistent exit dialog chrome, and draw-phase `graphicsLayer` animations. See [`release-notes.md`](release-notes.md) for full release notes.
 
 ---
 

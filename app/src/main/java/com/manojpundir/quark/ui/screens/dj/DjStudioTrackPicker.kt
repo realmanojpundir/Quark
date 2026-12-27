@@ -21,7 +21,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowDropUp
@@ -66,7 +65,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.manojpundir.quark.R
 import com.manojpundir.quark.data.model.Video
@@ -114,9 +112,9 @@ internal fun MainTrackPickerCard(
         modifier = modifier,
         colors =
             CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             ),
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.large,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
@@ -154,7 +152,7 @@ internal fun MainTrackPickerCard(
                                     if (!isLocalMode) {
                                         MaterialTheme.colorScheme.primary
                                     } else {
-                                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                                        MaterialTheme.colorScheme.surfaceContainerHigh
                                     },
                                 contentColor =
                                     if (!isLocalMode) {
@@ -165,9 +163,13 @@ internal fun MainTrackPickerCard(
                             ),
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                         modifier = Modifier.height(28.dp),
-                        shape = RoundedCornerShape(8.dp),
+                        shape = MaterialTheme.shapes.small,
                     ) {
-                        Text(stringResource(R.string.dj_source_youtube), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = stringResource(R.string.dj_source_youtube),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                        )
                     }
 
                     Button(
@@ -178,7 +180,7 @@ internal fun MainTrackPickerCard(
                                     if (isLocalMode) {
                                         MaterialTheme.colorScheme.primary
                                     } else {
-                                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                                        MaterialTheme.colorScheme.surfaceContainerHigh
                                     },
                                 contentColor =
                                     if (isLocalMode) {
@@ -189,9 +191,13 @@ internal fun MainTrackPickerCard(
                             ),
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                         modifier = Modifier.height(28.dp),
-                        shape = RoundedCornerShape(8.dp),
+                        shape = MaterialTheme.shapes.small,
                     ) {
-                        Text(stringResource(R.string.dj_source_local), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = stringResource(R.string.dj_source_local),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                        )
                     }
 
                     if (isLocalMode) {
@@ -225,7 +231,7 @@ internal fun MainTrackPickerCard(
                     },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.medium,
                 )
             } else {
                 OutlinedTextField(
@@ -242,7 +248,7 @@ internal fun MainTrackPickerCard(
                     },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.medium,
                 )
             }
 
@@ -268,7 +274,7 @@ internal fun MainTrackPickerCard(
                         Text(
                             text = stringResource(R.string.dj_no_tracks_found),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 12.sp,
+                            style = MaterialTheme.typography.bodySmall,
                         )
                     }
                 } else {
@@ -347,7 +353,7 @@ internal fun MainTrackPickerCard(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center,
                             )
-                            Button(onClick = onRequestPermission, shape = RoundedCornerShape(12.dp)) {
+                            Button(onClick = onRequestPermission, shape = MaterialTheme.shapes.medium) {
                                 Icon(Icons.Default.Security, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(stringResource(R.string.dj_grant_permission_scan), fontWeight = FontWeight.Bold)
@@ -369,7 +375,7 @@ internal fun MainTrackPickerCard(
                             CircularProgressIndicator()
                             Text(
                                 text = stringResource(R.string.dj_scanning_local),
-                                fontSize = 12.sp,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
@@ -401,11 +407,15 @@ internal fun MainTrackPickerCard(
                                         stringResource(R.string.dj_no_matching_local)
                                     },
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 12.sp,
+                                style = MaterialTheme.typography.bodySmall,
                                 textAlign = TextAlign.Center,
                             )
-                            Button(onClick = onScanDevice, shape = RoundedCornerShape(10.dp)) {
-                                Text(stringResource(R.string.dj_scan_storage_now), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Button(onClick = onScanDevice, shape = MaterialTheme.shapes.small) {
+                                Text(
+                                    text = stringResource(R.string.dj_scan_storage_now),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                )
                             }
                         }
                     }
@@ -447,9 +457,9 @@ internal fun TrackRowItem(
         modifier = Modifier.fillMaxWidth(),
         colors =
             CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
             ),
-        shape = RoundedCornerShape(12.dp),
+        shape = MaterialTheme.shapes.medium,
     ) {
         Row(
             modifier =
@@ -462,7 +472,7 @@ internal fun TrackRowItem(
                 modifier =
                     Modifier
                         .size(48.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(MaterialTheme.shapes.small)
                         .clickable(onClick = onPlayToPausedDeck),
                 contentAlignment = Alignment.Center,
             ) {
@@ -537,18 +547,18 @@ internal fun TrackRowItem(
                                 },
                             contentColor =
                                 if (inDisk1) {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                    MaterialTheme.colorScheme.onSurface
                                 } else {
                                     DjStudioColors.ConsoleBlack
                                 },
                         ),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                     modifier = Modifier.height(28.dp),
-                    shape = RoundedCornerShape(6.dp),
+                    shape = MaterialTheme.shapes.extraSmall,
                 ) {
                     Text(
                         text = if (inDisk1) stringResource(R.string.dj_d1_added) else stringResource(R.string.dj_d1_add),
-                        fontSize = 11.sp,
+                        style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                     )
                 }
@@ -565,18 +575,18 @@ internal fun TrackRowItem(
                                 },
                             contentColor =
                                 if (inDisk2) {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                    MaterialTheme.colorScheme.onSurface
                                 } else {
                                     DjStudioColors.ConsoleWhite
                                 },
                         ),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                     modifier = Modifier.height(28.dp),
-                    shape = RoundedCornerShape(6.dp),
+                    shape = MaterialTheme.shapes.extraSmall,
                 ) {
                     Text(
                         text = if (inDisk2) stringResource(R.string.dj_d2_added) else stringResource(R.string.dj_d2_add),
-                        fontSize = 11.sp,
+                        style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                     )
                 }
@@ -631,7 +641,7 @@ internal fun MainTrackPickerBottomSheet(
                 },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = MaterialTheme.shapes.medium,
             )
 
             if (isLoading) {
@@ -718,7 +728,7 @@ internal fun TrackOptionsMenuBottomSheet(
                     modifier =
                         Modifier
                             .size(44.dp)
-                            .clip(RoundedCornerShape(8.dp)),
+                            .clip(MaterialTheme.shapes.small),
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Column(modifier = Modifier.weight(1f)) {
@@ -750,7 +760,7 @@ internal fun TrackOptionsMenuBottomSheet(
                 },
                 modifier =
                     Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(MaterialTheme.shapes.small)
                         .clickable {
                             onPlay()
                             onDismiss()
@@ -769,7 +779,7 @@ internal fun TrackOptionsMenuBottomSheet(
                     },
                     modifier =
                         Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(MaterialTheme.shapes.small)
                             .clickable {
                                 onMoveUp()
                                 onDismiss()
@@ -789,7 +799,7 @@ internal fun TrackOptionsMenuBottomSheet(
                     },
                     modifier =
                         Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(MaterialTheme.shapes.small)
                             .clickable {
                                 onMoveDown()
                                 onDismiss()
@@ -814,7 +824,7 @@ internal fun TrackOptionsMenuBottomSheet(
                 },
                 modifier =
                     Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(MaterialTheme.shapes.small)
                         .clickable {
                             onSendToOtherDeck()
                             onDismiss()
@@ -834,7 +844,7 @@ internal fun TrackOptionsMenuBottomSheet(
                     },
                     modifier =
                         Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(MaterialTheme.shapes.small)
                             .clickable {
                                 onDownloadAudio()
                                 onDismiss()
@@ -859,7 +869,7 @@ internal fun TrackOptionsMenuBottomSheet(
                 },
                 modifier =
                     Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(MaterialTheme.shapes.small)
                         .clickable {
                             onDelete()
                             onDismiss()
