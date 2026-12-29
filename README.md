@@ -52,7 +52,7 @@
 </div>
 
 > **Tip:** Both links above always point to the newest stable release automatically — no outdated links after future updates.  
-> **Current direct tag link (`v-1.0.3`):** [`Quark-release-universal.apk`](https://github.com/realmanojpundir/Quark/releases/download/v-1.0.3/Quark-release-universal.apk)
+> **Current direct tag link (`v1.0.3`):** [`Quark-release-universal.apk`](https://github.com/realmanojpundir/Quark/releases/download/v1.0.3/Quark-release-universal.apk)
 
 <details>
 <summary><b>How to install on Android</b></summary>
