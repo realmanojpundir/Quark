@@ -213,7 +213,7 @@ fun QuarkSearchField(
     val echoes = remember { QueryEchoFilter() }
     val currentOnQueryChange by rememberUpdatedState(onQueryChange)
 
-    // drop(1) discards snapshotFlow's replay of the text the field was seeded with, so the caller
+    // drop(1) discards snapshotQuark's replay of the text the field was seeded with, so the caller
     // only ever hears about real edits and no surface re-fires its query work on first composition.
     LaunchedEffect(state) {
         snapshotFlow { state.text.toString() }
@@ -307,7 +307,11 @@ private fun PlatformTextInputMethodRequest.withoutPersonalizedLearning() =
 private fun ReleaseFocusWhenKeyboardCloses() {
     val imeVisible = WindowInsets.isImeVisible
     val focusManager = LocalFocusManager.current
-    LaunchedEffect(imeVisible) { if (!imeVisible) focusManager.clearFocus() }
+    var wasVisible by remember { mutableStateOf(imeVisible) }
+    LaunchedEffect(imeVisible) {
+        if (wasVisible && !imeVisible) focusManager.clearFocus()
+        wasVisible = imeVisible
+    }
 }
 
 private val PillHeight = 40.dp

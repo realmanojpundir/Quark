@@ -220,7 +220,7 @@ class SearchViewModel
         val gridMode: Flow<Boolean> = preferences.searchIsGridMode
         val shortsChipEnabled: Flow<Boolean> = preferences.effectiveSearchShortsChip
         val feedColumns: Flow<HomeFeedColumns> = preferences.homeFeedColumns
-        val DeepQuark: Flow<DeepQuarkState> =
+        val deepQuark: Flow<DeepQuarkState> =
             combine(
                 preferences.DeepQuarkOnSearch,
                 preferences.DeepQuarkActive,

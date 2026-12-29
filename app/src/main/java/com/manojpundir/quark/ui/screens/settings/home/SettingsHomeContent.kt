@@ -25,7 +25,7 @@ import com.manojpundir.quark.ui.screens.settings.index.HomeIndex
 internal data class SettingsHomeState(
     val selected: SettingsDestination?,
     val persona: QuarkPersona?,
-    val DeepQuark: DeepQuarkState,
+    val deepQuark: DeepQuarkState,
     /** Shown on the update row while a check the user started is running; null when idle. */
     val updateCheckingLabel: String?,
     /** Attached to the [selected] page's row, so a host can return focus to it. */
@@ -70,11 +70,11 @@ internal fun SettingsListScope.homeContent(
     // TV Home has no logo to long-press.
     val DeepQuarkHint = R.string.deep_quark_long_press_hint.takeUnless { onTv }
     group(key = "home.engine", header = R.string.settings_quark_engine_header, footer = DeepQuarkHint) {
-        row(HomeIndex.DeepQuark.key) { shape ->
+        row(HomeIndex.deepQuark.key) { shape ->
             QuarkSwitchRow(
-                title = stringResource(HomeIndex.DeepQuark.title),
-                supportingText = DeepQuarkStatus(state.DeepQuark) ?: stringResource(R.string.deep_quark_mode_subtitle),
-                checked = state.DeepQuark.active,
+                title = stringResource(HomeIndex.deepQuark.title),
+                supportingText = DeepQuarkStatus(state.deepQuark) ?: stringResource(R.string.deep_quark_mode_subtitle),
+                checked = state.deepQuark.active,
                 onCheckedChange = actions.onDeepQuarkChange,
                 leadingIcon = HomeRowIcons.DeepQuark,
                 shape = shape,
@@ -83,7 +83,7 @@ internal fun SettingsListScope.homeContent(
         row(HomeIndex.DeepQuarkDuration.key) { shape ->
             QuarkNavRow(
                 title = stringResource(HomeIndex.DeepQuarkDuration.title),
-                supportingText = DeepQuarkDurationLabel(state.DeepQuark.expireHours),
+                supportingText = DeepQuarkDurationLabel(state.deepQuark.expireHours),
                 onClick = actions.onDurationClick,
                 leadingIcon = HomeRowIcons.DeepQuarkDuration,
                 shape = shape,
@@ -91,19 +91,19 @@ internal fun SettingsListScope.homeContent(
         }
         switch(
             HomeIndex.DeepQuarkHistory,
-            checked = state.DeepQuark.saveToHistory,
+            checked = state.deepQuark.saveToHistory,
             onCheckedChange = actions.onSaveHistoryChange,
             icon = HomeRowIcons.DeepQuarkHistory,
         )
         switch(
             HomeIndex.DeepQuarkScrobble,
-            checked = state.DeepQuark.scrobble,
+            checked = state.deepQuark.scrobble,
             onCheckedChange = actions.onScrobbleChange,
             icon = HomeRowIcons.DeepQuarkScrobble,
         )
         switch(
             HomeIndex.DeepQuarkOnSearch,
-            checked = state.DeepQuark.showOnSearch,
+            checked = state.deepQuark.showOnSearch,
             onCheckedChange = actions.onShowOnSearchChange,
             icon = HomeRowIcons.DeepQuarkOnSearch,
         )

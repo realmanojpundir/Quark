@@ -60,7 +60,7 @@ class SettingsHomeViewModel
             savedState[KEY_QUERY] = value
         }
 
-        val DeepQuark: StateFlow<DeepQuarkState> =
+        val deepQuark: StateFlow<DeepQuarkState> =
             combine(
                 playerPreferences.DeepQuarkActive,
                 playerPreferences.DeepQuarkActivatedAt,

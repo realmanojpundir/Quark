@@ -17,6 +17,7 @@ import com.manojpundir.quark.data.local.DEFAULT_VIDEO_VOLUME_NORMALIZATION
 import com.manojpundir.quark.data.local.PlayerPreferences
 import com.manojpundir.quark.data.model.ShortVideo
 import com.manojpundir.quark.player.audio.LoudnessGain
+import com.manojpundir.quark.player.datasource.ServerFallbackDataSource
 import com.manojpundir.quark.player.datasource.YouTubeHttpDataSource
 import com.manojpundir.quark.player.renderer.SpeedHold
 import com.manojpundir.quark.player.stream.ResolvedCaption
@@ -162,7 +163,7 @@ class ShortsPlayerPool private constructor() {
 
         val appContext = context.applicationContext
         Log.d(TAG, "Initializing 3-player pool for Shorts")
-        dataSourceFactory = DefaultDataSource.Factory(appContext, YouTubeHttpDataSource.Factory())
+        dataSourceFactory = DefaultDataSource.Factory(appContext, ServerFallbackDataSource.Factory(YouTubeHttpDataSource.Factory()))
         sharedCache.attach(appContext)
         val preferences = PlayerPreferences(appContext)
         preferenceObservers.start(

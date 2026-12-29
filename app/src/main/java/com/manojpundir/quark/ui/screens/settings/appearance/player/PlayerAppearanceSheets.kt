@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.manojpundir.quark.R
+import com.manojpundir.quark.data.local.FullscreenPictureSize
 import com.manojpundir.quark.data.local.GestureOverlayStyle
 import com.manojpundir.quark.data.local.ImmersiveBehindArt
 import com.manojpundir.quark.data.local.LyricsAnimationStyle
@@ -39,6 +40,7 @@ internal enum class PreviewSheet {
     ARTWORK_SOURCES,
     LYRICS_COLOUR,
     BEHIND_ART,
+    PICTURE_SIZE,
 }
 
 /** The Player appearance sheet [sheet] names, each reading its current choice from [viewModel]. */
@@ -182,6 +184,20 @@ internal fun PlayerAppearanceSheets(
                     },
                 selected = behind,
                 onSelect = viewModel::setImmersiveBehindArt,
+                onDismiss = onDismiss,
+            )
+        }
+
+        PreviewSheet.PICTURE_SIZE -> {
+            val size by viewModel.fullscreenPictureSize.collectAsStateWithLifecycle()
+            QuarkChoiceDialog(
+                title = stringResource(R.string.player_fullscreen_picture_size_title),
+                options =
+                    FullscreenPictureSize.entries.map {
+                        QuarkChoice(it, stringResource(pictureSizeLabel(it)), stringResource(pictureSizeDetail(it)))
+                    },
+                selected = size,
+                onSelect = viewModel::setFullscreenPictureSize,
                 onDismiss = onDismiss,
             )
         }

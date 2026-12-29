@@ -5,6 +5,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import com.manojpundir.quark.data.local.SubscriptionRepository
 import com.manojpundir.quark.data.local.ViewHistory
 import com.manojpundir.quark.data.localmedia.LocalMediaIds
 import com.manojpundir.quark.data.localmedia.LocalSubtitles
@@ -12,7 +13,6 @@ import com.manojpundir.quark.data.recommendation.QuarkNeuroEngine
 import com.manojpundir.quark.data.video.OfflineSubtitleStore
 import com.manojpundir.quark.data.video.VideoDownloadManager
 import com.manojpundir.quark.player.EnhancedPlayerManager
-import com.manojpundir.quark.player.FeedExclusionsSource
 import com.manojpundir.quark.player.LocalCaptionSource
 import com.manojpundir.quark.player.LocalCaptions
 import com.manojpundir.quark.player.LocalCopySource
@@ -21,6 +21,7 @@ import com.manojpundir.quark.player.ResumePositionSource
 import com.manojpundir.quark.player.WatchedSuggestions
 import com.manojpundir.quark.player.WatchedSuggestionsSource
 import com.manojpundir.quark.player.dlna.StreamProxyServer
+import com.manojpundir.quark.player.followedChannelsExclusions
 import com.manojpundir.quark.player.shorts.ShortsPlayerPool
 import com.manojpundir.quark.utils.PerformanceDispatcher
 import kotlinx.coroutines.CoroutineDispatcher
@@ -46,6 +47,7 @@ object PlayerManagerModule {
     fun provideEnhancedPlayerManager(
         videoDownloadManager: VideoDownloadManager,
         neuroEngine: Lazy<QuarkNeuroEngine>,
+        subscriptionRepository: Lazy<SubscriptionRepository>,
         localSubtitles: Lazy<LocalSubtitles>,
         offlineSubtitleStore: Lazy<OfflineSubtitleStore>,
         watchedSuggestions: Lazy<WatchedSuggestions>,
@@ -63,7 +65,11 @@ object PlayerManagerModule {
                         if (LocalMediaIds.isLocal(videoId)) subtitles.beside(path) else offlineSubtitleStore.get().load(videoId)
                     LocalCaptions(own + subtitles.picked(videoId), subtitles.offsetMs(videoId))
                 }
-            it.feedExclusionsSource = FeedExclusionsSource { neuroEngine.get().feedExclusions() }
+            it.feedExclusionsSource =
+                followedChannelsExclusions(
+                    exclusions = { neuroEngine.get().feedExclusions() },
+                    subscribed = { subscriptionRepository.get().getAllSubscriptionIds() },
+                )
             it.watchedSuggestionsSource = WatchedSuggestionsSource { videos -> watchedSuggestions.get().watchedAmong(videos) }
             it.resumePositionSource =
                 ResumePositionSource { videoId ->

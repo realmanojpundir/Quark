@@ -37,7 +37,7 @@ private val LoadingHeight = 240.dp
 
 private enum class ResetKind { VIDEO, MUSIC }
 
-/** How Quark sees the viewer, with the levers that change it. */
+/** How Flow sees the viewer, with the levers that change it. */
 @Composable
 internal fun TasteScreen(
     onBack: (() -> Unit)?,
@@ -47,7 +47,8 @@ internal fun TasteScreen(
     viewModel: TasteViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val DeepQuark by viewModel.DeepQuark.collectAsStateWithLifecycle()
+    val deepQuark by viewModel.deepQuark.collectAsStateWithLifecycle()
+    val narrow by viewModel.narrowTaste.collectAsStateWithLifecycle()
     val operation by viewModel.operation.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -92,7 +93,7 @@ internal fun TasteScreen(
             ?.takeIf { it.isNotEmpty() }
             ?.let { stringResource(R.string.taste_starter_searches_detail, it.joinToString(", ")) }
     val pausedLabel = stringResource(R.string.taste_learning_paused)
-    val pausedStatus = DeepQuarkStatus(DeepQuark)
+    val pausedStatus = DeepQuarkStatus(deepQuark)
 
     val canPickFile = rememberDocumentPickerAvailable()
     val actions =
@@ -103,6 +104,9 @@ internal fun TasteScreen(
                 onBlockChannel = viewModel::blockChannel,
                 onForgetChannel = viewModel::forgetChannel,
                 onClearChannelMemory = viewModel::clearChannelMemory,
+                onNarrowTaste = viewModel::setNarrowTaste,
+                onOpenInterests = { onNavigate(SettingsTarget(SettingsDestination.INTERESTS)) },
+                onOpenGroup = { id -> onNavigate(SettingsTarget(SettingsDestination.INTERESTS, tab = InterestGroupRef.encode(id))) },
                 onOpenHidden = { onNavigate(SettingsTarget(SettingsDestination.HIDDEN_CONTENT)) },
                 onOpenFavouriteArtists = { onNavigate(SettingsTarget(SettingsDestination.FAVOURITE_ARTISTS)) },
                 onOpenDiscoverChannels = { onNavigate(SettingsTarget(SettingsDestination.DISCOVER_CHANNELS)) },
@@ -126,7 +130,7 @@ internal fun TasteScreen(
             item("taste.loading") { QuarkLoadingIndicator(Modifier.fillMaxWidth().height(LoadingHeight)) }
         } else {
             pausedStatus?.let { learningPaused(pausedLabel, it) }
-            tasteContent(state, hiddenLabel, noQueriesLabel, startersLabel, actions)
+            tasteContent(state, hiddenLabel, noQueriesLabel, startersLabel, narrow, actions)
         }
     }
 

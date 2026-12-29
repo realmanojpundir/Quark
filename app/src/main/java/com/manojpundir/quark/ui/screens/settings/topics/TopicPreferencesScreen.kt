@@ -22,6 +22,7 @@ import com.manojpundir.quark.data.recommendation.NeuroTopicCatalog
 import com.manojpundir.quark.ui.components.settings.SettingsPage
 import com.manojpundir.quark.ui.components.settings.SettingsTabs
 import com.manojpundir.quark.ui.components.settings.notice
+import com.manojpundir.quark.ui.components.shared.QuarkConfirmDialog
 import com.manojpundir.quark.ui.components.shared.QuarkConnectedToggleGroup
 import com.manojpundir.quark.ui.components.shared.QuarkPillChip
 import com.manojpundir.quark.ui.components.shared.QuarkPillSection
@@ -46,9 +47,20 @@ internal fun TopicPreferencesScreen(
 ) {
     val interests by viewModel.interests.collectAsStateWithLifecycle()
     val blocked by viewModel.blocked.collectAsStateWithLifecycle()
+    val blockedPick by viewModel.blockedPick.collectAsStateWithLifecycle()
     var selectedTab by rememberSaveable { mutableStateOf(tab ?: SettingsTabs.TOPICS_INTERESTS) }
     val suggestions = stringArrayResource(R.array.settings_block_suggestions).toList()
     val customInterests = interests.filterNot { it in viewModel.catalogueTopics }.sorted()
+
+    blockedPick?.let { topic ->
+        QuarkConfirmDialog(
+            title = stringResource(R.string.topic_blocked_pick_title, topic),
+            text = stringResource(R.string.topic_blocked_pick_text),
+            confirmLabel = stringResource(R.string.topic_blocked_pick_confirm),
+            onConfirm = viewModel::pickBlocked,
+            onDismiss = viewModel::dismissBlockedPick,
+        )
+    }
 
     SettingsPage(
         title = stringResource(R.string.settings_topics_title),

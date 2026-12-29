@@ -77,7 +77,7 @@ object QuarkDiagnostics {
         buildString {
             val ts = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.US))
             appendLine("=".repeat(60))
-            appendLine("QUARK DIAGNOSTICS REPORT")
+            appendLine("FLOW DIAGNOSTICS REPORT")
             appendLine("Generated: $ts")
             appendLine("=".repeat(60))
             appendLine()

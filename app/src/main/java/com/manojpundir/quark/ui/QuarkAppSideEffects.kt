@@ -9,6 +9,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavHostController
 import com.manojpundir.quark.data.subscriptions.refreshSubscriptionsAtStartup
 import com.manojpundir.quark.player.DeepQuarkManager
@@ -18,6 +20,9 @@ import com.manojpundir.quark.service.MusicServiceState
 import com.manojpundir.quark.ui.components.layout.navigation.QuarkTab
 import com.manojpundir.quark.ui.screens.music.sharedMusicPlayerViewModel
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 
 /** App-wide effects with no UI of their own: preference propagation and the global snackbar feeds. */
 @Composable
@@ -36,10 +41,15 @@ internal fun QuarkAppSideEffects(
         SleepTimerManager.updatePreferredCloseAppOnExpiry(sleepTimerCloseAppOnExpiry)
     }
 
-    LaunchedEffect(subscriptionRefreshOnStartup) {
-        if (subscriptionRefreshOnStartup) {
-            refreshSubscriptionsAtStartup(context.applicationContext)
-        }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(subscriptionRefreshOnStartup, lifecycle) {
+        if (!subscriptionRefreshOnStartup) return@LaunchedEffect
+        // Not repeatOnLifecycle: leaving the app must not cut off a refresh that is under way.
+        lifecycle.currentStateFlow
+            .map { it.isAtLeast(Lifecycle.State.STARTED) }
+            .distinctUntilChanged()
+            .filter { it }
+            .collect { refreshSubscriptionsAtStartup(context.applicationContext) }
     }
 
     LaunchedEffect(snackbarHostState) {

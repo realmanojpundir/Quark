@@ -12,6 +12,7 @@ import com.manojpundir.quark.R
 import com.manojpundir.quark.data.local.AudioBarTap
 import com.manojpundir.quark.data.local.ControlsShowDelay
 import com.manojpundir.quark.data.local.CrossfadeCurve
+import com.manojpundir.quark.data.local.NotificationButtonPair
 import com.manojpundir.quark.data.local.PinchZoomMode
 import com.manojpundir.quark.data.local.PlayerSheetSpeed
 import com.manojpundir.quark.data.local.SPEED_SWIPE_STEPS
@@ -120,6 +121,30 @@ internal fun PlaybackDialogs(
                 options = SeekBarDrag.entries.map { QuarkChoice(it, seekBarDragLabel(it), seekBarDragDetail(it)) },
                 selected = drag,
                 onSelect = viewModel::setSeekBarDrag,
+                onDismiss = onDismiss,
+            )
+        }
+
+        PlaybackDialog.VIDEO_NOTIFICATION_BUTTONS -> {
+            val buttons by viewModel.videoNotificationButtons.collectAsStateWithLifecycle()
+            QuarkChoiceDialog(
+                title = stringResource(R.string.settings_video_notification_buttons_title),
+                description = stringResource(R.string.settings_notification_buttons_dialog_body),
+                options = NotificationButtonPair.forVideo.map { QuarkChoice(it, notificationButtonsLabel(it)) },
+                selected = buttons,
+                onSelect = viewModel::setVideoNotificationButtons,
+                onDismiss = onDismiss,
+            )
+        }
+
+        PlaybackDialog.MUSIC_NOTIFICATION_BUTTONS -> {
+            val buttons by viewModel.musicNotificationButtons.collectAsStateWithLifecycle()
+            QuarkChoiceDialog(
+                title = stringResource(R.string.settings_music_notification_buttons_title),
+                description = stringResource(R.string.settings_notification_buttons_dialog_body),
+                options = NotificationButtonPair.entries.map { QuarkChoice(it, notificationButtonsLabel(it)) },
+                selected = buttons,
+                onSelect = viewModel::setMusicNotificationButtons,
                 onDismiss = onDismiss,
             )
         }

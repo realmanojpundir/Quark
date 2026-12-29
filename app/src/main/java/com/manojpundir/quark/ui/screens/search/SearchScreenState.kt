@@ -71,7 +71,7 @@ class SearchScreenState(
     val isGridMode: Boolean get() = gridModeState.value
     val shortsChipEnabled: Boolean get() = shortsChipState.value
     val feedColumns: HomeFeedColumns get() = feedColumnsState.value
-    val DeepQuark: DeepQuarkState get() = DeepQuarkState.value
+    val deepQuark: DeepQuarkState get() = DeepQuarkState.value
 
     val query: String
         get() = textFieldState.text.toString()
@@ -153,7 +153,7 @@ fun rememberSearchState(
     val gridMode = viewModel.gridMode.collectAsStateWithLifecycle(false)
     val shortsChip = viewModel.shortsChipEnabled.collectAsStateWithLifecycle(true)
     val feedColumns = viewModel.feedColumns.collectAsStateWithLifecycle(HomeFeedColumns.AUTO)
-    val DeepQuark = viewModel.DeepQuark.collectAsStateWithLifecycle(DeepQuarkState())
+    val deepQuark = viewModel.deepQuark.collectAsStateWithLifecycle(DeepQuarkState())
     val active by rememberUpdatedState(suggestionsActive)
     val removeHistoryItem = rememberSearchHistoryRemoval(viewModel::deleteHistoryItem, viewModel::restoreHistoryItem)
 
@@ -175,7 +175,7 @@ fun rememberSearchState(
                 gridModeState = gridMode,
                 shortsChipState = shortsChip,
                 feedColumnsState = feedColumns,
-                DeepQuarkState = DeepQuark,
+                DeepQuarkState = deepQuark,
                 setDeepQuark = { DeepQuarkManager.setEnabled(context, it) },
                 fetchSuggestions = viewModel::getSearchSuggestions,
                 onDeleteHistoryItem = removeHistoryItem,

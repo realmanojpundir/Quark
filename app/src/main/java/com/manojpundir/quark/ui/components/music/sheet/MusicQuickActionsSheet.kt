@@ -6,11 +6,13 @@ import androidx.compose.material.icons.automirrored.outlined.PlaylistPlay
 import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.outlined.Album
+import androidx.compose.material.icons.outlined.Animation
 import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Cast
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.GraphicEq
+import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.JoinInner
 import androidx.compose.material.icons.outlined.QueuePlayNext
@@ -27,6 +29,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.manojpundir.quark.R
@@ -56,7 +59,7 @@ import com.manojpundir.quark.utils.YouTubeLink
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
-private enum class SongMenuPage { Actions, Artists, Details, Save }
+private enum class SongMenuPage { Actions, Artists, Credits, Details, Save }
 
 /** The player's "Pause crossfade" row; [paused] while crossfade is off until the app restarts. */
 @Immutable
@@ -65,9 +68,16 @@ class CrossfadePauseRow(
     val onToggle: () -> Unit,
 )
 
+/** The player's "Animated artwork" row, with this song's current [choice]. */
+@Immutable
+class AnimatedArtworkRow(
+    val choice: String,
+    val onClick: () -> Unit,
+)
+
 /**
- * A song's menu. [onAudioEffectsClick], [onSleepTimerClick], [crossfadePause] and [onCastClick] are
- * the player's own, so their rows appear only when the player passes them.
+ * A song's menu. [onAudioEffectsClick], [onSleepTimerClick], [crossfadePause], [onCastClick] and
+ * [animatedArtwork] are the player's own, so their rows appear only when the player passes them.
  */
 @Composable
 fun MusicQuickActionsSheet(
@@ -77,6 +87,7 @@ fun MusicQuickActionsSheet(
     onSleepTimerClick: (() -> Unit)? = null,
     crossfadePause: CrossfadePauseRow? = null,
     onCastClick: (() -> Unit)? = null,
+    animatedArtwork: AnimatedArtworkRow? = null,
     viewModel: MusicPlayerViewModel = sharedMusicPlayerViewModel(),
     quickActions: QuickActionsViewModel = sharedQuickActionsViewModel(),
 ) {
@@ -115,6 +126,11 @@ fun MusicQuickActionsSheet(
                 )
             }
 
+            SongMenuPage.Credits -> {
+                QuickActionsPageHeader(title = stringResource(R.string.song_credits), onBack = toActions, onClose = close)
+                SongCreditsPage(videoId = track.videoId)
+            }
+
             SongMenuPage.Artists -> {
                 MusicArtistsPage(artists = artists, avatars = avatars, onBack = toActions, onClose = close)
             }
@@ -138,7 +154,7 @@ fun MusicQuickActionsSheet(
                             track,
                             viewModel,
                             quickActions,
-                            PlayerRows(onAudioEffectsClick, onSleepTimerClick, crossfadePause, onCastClick),
+                            PlayerRows(onAudioEffectsClick, onSleepTimerClick, crossfadePause, onCastClick, animatedArtwork),
                             close,
                         ),
                 )
@@ -162,14 +178,12 @@ fun MusicQuickActionsSheet(
                 QuickActionsGroup(
                     title = stringResource(R.string.more_header),
                     rows =
-                        listOf(
-                            QuickActionRow("details") { shape ->
-                                QuarkNavRow(
-                                    title = stringResource(R.string.details_metadata),
-                                    leadingIcon = Icons.Outlined.Info,
-                                    onClick = { page = SongMenuPage.Details },
-                                    shape = shape,
-                                )
+                        listOfNotNull(
+                            pageRow("credits", Icons.Outlined.Groups, stringResource(R.string.song_credits)) {
+                                page = SongMenuPage.Credits
+                            }.takeUnless { track.isVideoSong },
+                            pageRow("details", Icons.Outlined.Info, stringResource(R.string.details_metadata)) {
+                                page = SongMenuPage.Details
                             },
                         ),
                 )
@@ -177,6 +191,17 @@ fun MusicQuickActionsSheet(
         }
     }
 }
+
+/** A row that opens another page of the menu. */
+private fun pageRow(
+    key: String,
+    icon: ImageVector,
+    title: String,
+    onClick: () -> Unit,
+): QuickActionRow =
+    QuickActionRow(key) { shape ->
+        QuarkNavRow(title = title, leadingIcon = icon, onClick = onClick, shape = shape)
+    }
 
 @Composable
 private fun SongPrimaryActions(
@@ -227,6 +252,7 @@ private class PlayerRows(
     val onSleepTimerClick: (() -> Unit)?,
     val crossfadePause: CrossfadePauseRow?,
     val onCastClick: (() -> Unit)?,
+    val animatedArtwork: AnimatedArtworkRow?,
 )
 
 @Composable
@@ -302,6 +328,19 @@ private fun playbackRows(
             add(
                 actionRow("sleep_timer", Icons.Outlined.Bedtime, stringResource(R.string.sleep_timer)) {
                     open()
+                    onDismiss()
+                },
+            )
+        }
+        player.animatedArtwork?.let { row ->
+            add(
+                actionRow(
+                    "animated_artwork",
+                    Icons.Outlined.Animation,
+                    stringResource(R.string.player_appearance_animated_artwork_title),
+                    row.choice,
+                ) {
+                    row.onClick()
                     onDismiss()
                 },
             )

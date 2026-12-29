@@ -1,13 +1,17 @@
 package com.manojpundir.quark.ui.screens.music
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.manojpundir.quark.R
 import com.manojpundir.quark.data.music.model.MusicPlaylist
 import com.manojpundir.quark.data.music.model.MusicTrack
@@ -16,10 +20,17 @@ import com.manojpundir.quark.ui.components.music.header.MusicSectionAction
 import com.manojpundir.quark.ui.components.music.item.MusicTrackItem
 import com.manojpundir.quark.ui.components.music.item.MusicVideoCard
 import com.manojpundir.quark.ui.components.music.section.MusicShelf
+import com.manojpundir.quark.ui.components.music.section.MusicTrackShelf
 import com.manojpundir.quark.ui.components.shared.QuarkSegmentedGap
+import com.manojpundir.quark.ui.components.shared.quarkLaneItemWidth
 import com.manojpundir.quark.ui.components.shared.quarkSegmentShape
 import com.manojpundir.quark.ui.theme.Dimensions
 import com.manojpundir.quark.utils.formatViewCount
+
+private val PopularRowMaxWidth = 400.dp
+private val PopularRowPeek = 40.dp
+private val PopularRowHeight = 72.dp
+private const val POPULAR_ROWS = 4
 
 internal fun LazyListScope.segmentedTracks(
     id: String,
@@ -43,6 +54,39 @@ internal fun LazyListScope.segmentedTracks(
                 Modifier
                     .padding(horizontal = Dimensions.ContentPaddingHorizontal)
                     .padding(bottom = QuarkSegmentedGap),
+        )
+    }
+}
+
+/** Popular songs in columns of four that swipe sideways, so twenty take no more of the page than four. */
+@Composable
+internal fun ArtistPopularSongs(
+    tracks: List<MusicTrack>,
+    downloadedTrackIds: Set<String>,
+    onTrackClick: (MusicTrack) -> Unit,
+    onTrackMenu: (MusicTrack) -> Unit,
+) {
+    val rowWidth = quarkLaneItemWidth(maxWidth = PopularRowMaxWidth, peek = PopularRowPeek)
+    val numbered = remember(tracks) { tracks.withIndex().toList() }
+    MusicTrackShelf(
+        title = null,
+        items = numbered,
+        key = { (_, track) -> "popular:${track.videoId}" },
+        rows = minOf(POPULAR_ROWS, tracks.size),
+        rowHeight = PopularRowHeight,
+        modifier = Modifier.padding(bottom = Dimensions.ContentPaddingVertical),
+    ) { (index, track), shape ->
+        MusicTrackItem(
+            track = track,
+            index = index + 1,
+            showPlayCount = true,
+            shape = shape,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            isDownloaded = track.videoId in downloadedTrackIds,
+            onClick = { onTrackClick(track) },
+            onLongClick = { onTrackMenu(track) },
+            onMenuClick = { onTrackMenu(track) },
+            modifier = Modifier.width(rowWidth).fillMaxHeight(),
         )
     }
 }

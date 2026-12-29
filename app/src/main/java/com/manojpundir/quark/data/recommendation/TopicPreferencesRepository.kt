@@ -20,6 +20,8 @@ class TopicPreferencesRepository
 
         suspend fun blockedTopics(): Set<String> = QuarkNeuroEngine.getBlockedTopics()
 
+        suspend fun isBlocked(topic: String): Boolean = QuarkNeuroEngine.isTopicBlocked(topic)
+
         suspend fun addPreferred(topic: String) = QuarkNeuroEngine.addPreferredTopic(context, topic)
 
         suspend fun removePreferred(topic: String) = QuarkNeuroEngine.removePreferredTopic(context, topic)

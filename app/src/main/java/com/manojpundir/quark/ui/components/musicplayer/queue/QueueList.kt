@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.manojpundir.quark.R
 import com.manojpundir.quark.data.music.model.MusicTrack
+import com.manojpundir.quark.innertube.pages.RadioFilter
 import com.manojpundir.quark.player.RepeatMode
 import com.manojpundir.quark.ui.components.layout.QuarkBottomInsets
 import com.manojpundir.quark.ui.components.layout.LocalQuarkBottomInsets
@@ -79,6 +80,7 @@ internal class QueueActions(
     val onAddRadioToQueue: (MusicTrack) -> Unit,
     val onRemoveRadioTracks: (List<MusicTrack>) -> Unit,
     val onToggleEndlessRadio: (Boolean) -> Unit,
+    val onPickRadioFilter: (RadioFilter) -> Unit,
     val onShuffleQueue: () -> Unit,
     val onCycleRepeat: () -> Unit,
     val onRemoveTracks: (List<Int>) -> Unit,
@@ -107,6 +109,7 @@ internal fun QueueList(
     clearNavigationBar: Boolean = true,
     selection: QueueSelection = remember { QueueSelection() },
     selectEntry: Boolean = false,
+    radioFilters: List<RadioFilter> = emptyList(),
 ) {
     val listState = rememberLazyListState()
     val haptics = LocalHapticFeedback.current
@@ -297,6 +300,7 @@ internal fun QueueList(
 
                 queueRadioSection(
                     radioTracks = radioTracks,
+                    filters = radioFilters,
                     isPlaying = isPlaying,
                     isRadioLoading = isRadioLoading,
                     endlessRadioEnabled = endlessRadioEnabled,

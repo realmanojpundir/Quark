@@ -1,6 +1,7 @@
 package com.manojpundir.quark.player.stream
 
 import android.util.Log
+import com.manojpundir.quark.data.local.MusicAudioQuality
 import com.manojpundir.quark.player.state.AudioTrackOption
 import com.manojpundir.quark.player.state.SubtitleOption
 import com.manojpundir.quark.player.state.SubtitleOrigin
@@ -32,13 +33,16 @@ object StreamProcessor {
                     .thenByDescending { it.bitrate },
             ).also { Log.d(TAG, "Processed ${streams.size} video streams -> ${it.size} unique") }
 
-    fun processAudioStreams(streams: List<AudioStream>): List<AudioStream> =
+    fun processAudioStreams(
+        streams: List<AudioStream>,
+        quality: MusicAudioQuality = MusicAudioQuality.HIGH,
+    ): List<AudioStream> =
         streams
             .sortedByDescending { it.averageBitrate }
             .groupBy { stream -> extractTrackLanguageKey(stream) }
             .dropUntaggedGroupWhenTracksAreKnown()
             .map { (_, group) ->
-                group.first()
+                group.first().takeIf { quality == MusicAudioQuality.HIGH } ?: VideoAudioQuality.pick(group, quality) ?: group.first()
             }.sortedBy { stream -> audioTrackDisplayName(stream).orEmpty() }
             .also { Log.d(TAG, "Processed ${streams.size} audio streams -> ${it.size} unique tracks") }
 

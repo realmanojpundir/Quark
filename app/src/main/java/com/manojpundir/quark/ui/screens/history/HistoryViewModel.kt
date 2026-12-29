@@ -28,6 +28,7 @@ import com.manojpundir.quark.data.repository.YouTubeRepository
 import com.manojpundir.quark.data.shorts.ShortsContentFilter
 import com.manojpundir.quark.data.shorts.queue.ShortsQueueHandoff
 import com.manojpundir.quark.data.shorts.queue.ShortsQueueSource
+import com.manojpundir.quark.data.video.RecentVideoQueues
 import com.manojpundir.quark.utils.PerformanceDispatcher
 import com.manojpundir.quark.utils.ThumbnailUrlResolver
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -84,6 +85,7 @@ class HistoryViewModel
         private val shortsContentFilter: ShortsContentFilter,
         private val shortsQueueHandoff: ShortsQueueHandoff,
         private val musicPlaylists: PlaylistRepository,
+        private val recentQueues: RecentVideoQueues,
         hiddenContent: HiddenContentStore,
         playerPreferences: PlayerPreferences,
         savedStateHandle: SavedStateHandle,
@@ -330,6 +332,7 @@ class HistoryViewModel
             viewModelScope.launch {
                 viewHistory.clearAllHistory()
                 musicPlaylists.clearHistory()
+                recentQueues.clear()
             }
         }
 

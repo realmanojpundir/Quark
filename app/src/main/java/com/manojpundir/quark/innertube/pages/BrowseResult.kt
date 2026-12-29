@@ -1,5 +1,8 @@
 package com.manojpundir.quark.innertube.pages
 
+import com.manojpundir.quark.innertube.models.BrowseEndpoint
+import com.manojpundir.quark.innertube.models.MusicTwoRowItemRenderer
+import com.manojpundir.quark.innertube.models.SectionListRenderer
 import com.manojpundir.quark.innertube.models.YTItem
 import com.manojpundir.quark.innertube.models.filterExplicit
 import com.manojpundir.quark.innertube.models.filterVideoSongs
@@ -11,7 +14,53 @@ data class BrowseResult(
     data class Item(
         val title: String?,
         val items: List<YTItem>,
-    )
+        val moreEndpoint: BrowseEndpoint? = null,
+    ) {
+        companion object {
+            fun from(content: SectionListRenderer.Content): Item? {
+                content.gridRenderer?.let { grid ->
+                    return Item(
+                        title =
+                            grid.header
+                                ?.gridHeaderRenderer
+                                ?.title
+                                ?.runs
+                                ?.firstOrNull()
+                                ?.text,
+                        items = grid.items.mapNotNull { it.musicTwoRowItemRenderer?.let(::card) },
+                    )
+                }
+                val shelf = content.musicCarouselShelfRenderer ?: return null
+                val header = shelf.header?.musicCarouselShelfBasicHeaderRenderer
+                return Item(
+                    title =
+                        header
+                            ?.title
+                            ?.runs
+                            ?.firstOrNull()
+                            ?.text,
+                    items =
+                        shelf.contents.mapNotNull { item ->
+                            item.musicResponsiveListItemRenderer?.let(RelatedPage::fromMusicResponsiveListItemRenderer)
+                                ?: item.musicTwoRowItemRenderer?.let(::card)
+                        },
+                    moreEndpoint =
+                        header
+                            ?.moreContentButton
+                            ?.buttonRenderer
+                            ?.navigationEndpoint
+                            ?.browseEndpoint,
+                )
+            }
+
+            private fun card(renderer: MusicTwoRowItemRenderer): YTItem? =
+                if (renderer.isSong) {
+                    HomePage.Section.fromMusicTwoRowItemRenderer(renderer)
+                } else {
+                    RelatedPage.fromMusicTwoRowItemRenderer(renderer)
+                }
+        }
+    }
 
     fun filterExplicit(enabled: Boolean = true) =
         if (enabled) {

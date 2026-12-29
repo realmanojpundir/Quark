@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher art trimmed to a circle, because HyperOS draws splash icons without the circular mask. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.8333"
+        android:scaleY="0.8333">
+        <path
+            android:fillColor="@color/icon_bg_telly"
+            android:pathData="M54,18a36,36 0 1,0 0,72a36,36 0 1,0 0,-72Z" />
+        <path
+            android:strokeColor="#FFE9D2"
+            android:strokeWidth="2.6"
+            android:strokeLineCap="round"
+            android:pathData="M45,25.5L54,37L64,24.5" />
+        <path
+            android:strokeColor="#FFE9D2"
+            android:strokeWidth="3.4"
+            android:strokeLineCap="round"
+            android:pathData="M37,72L33.5,81M71,72L74.5,81" />
+        <path
+            android:fillColor="#FFA62B"
+            android:pathData="M34,36h40a8,8 0 0,1 8,8v22a8,8 0 0,1 -8,8h-40a8,8 0 0,1 -8,-8v-22a8,8 0 0,1 8,-8Z" />
+        <path
+            android:fillColor="#FFF4E3"
+            android:pathData="M37,41h23a6,6 0 0,1 6,6v16a6,6 0 0,1 -6,6h-23a6,6 0 0,1 -6,-6v-16a6,6 0 0,1 6,-6Z" />
+        <path
+            android:strokeColor="#E0001B"
+            android:strokeWidth="1.75"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M44.59,59.27L44.43,57.95L44.32,56.59L44.28,55.20L44.31,53.81L44.39,52.44L44.54,51.10L44.74,49.82L45.00,48.63L45.32,47.52L45.68,46.53L46.08,45.66L46.52,44.93L46.99,44.36L47.48,43.94L47.99,43.68L48.50,43.60L49.01,43.68L49.52,43.94L50.01,44.36L50.48,44.93L50.92,45.66L51.32,46.53L51.68,47.52L52.00,48.63L52.26,49.82L52.46,51.10L52.61,52.44L52.69,53.81L52.72,55.20L52.68,56.59L52.57,57.95L52.41,59.27L52.19,60.53L51.91,61.70L51.58,62.77L51.21,63.73L50.80,64.56L50.35,65.25L49.87,65.78L49.38,66.15L48.87,66.36L48.35,66.39L47.84,66.26L47.34,65.96M42.63,48.56L43.72,48.74L44.88,49.01L46.09,49.38L47.34,49.83L48.60,50.36L49.87,50.96L51.11,51.62L52.32,52.34L53.47,53.09L54.54,53.88L55.51,54.68L56.38,55.48L57.13,56.28L57.75,57.06L58.23,57.81L58.56,58.52L58.73,59.17L58.75,59.75L58.61,60.27L58.31,60.70L57.87,61.05L57.28,61.30L56.56,61.46L55.71,61.52L54.76,61.48L53.71,61.34L52.58,61.10L51.38,60.77L50.15,60.35L48.88,59.85L47.62,59.28L46.36,58.64L45.14,57.94L43.97,57.20L42.87,56.43L41.85,55.63L40.94,54.83L40.14,54.02L39.47,53.23L38.94,52.47L38.55,51.75L38.32,51.08L38.24,50.46L38.32,49.92M51.18,58.34L49.93,59.01L48.67,59.61L47.40,60.15L46.15,60.60L44.94,60.97L43.78,61.25L42.69,61.43L41.69,61.51L40.79,61.50L40.02,61.38L39.37,61.17L38.86,60.86L38.50,60.47L38.30,59.99L38.24,59.43L38.35,58.81L38.61,58.12L39.02,57.39L39.58,56.63L40.27,55.83L41.09,55.03L42.03,54.22L43.06,53.43L44.17,52.66L45.35,51.93L46.58,51.24L47.84,50.61L49.11,50.05L50.37,49.56L51.60,49.16L52.78,48.85L53.90,48.63L54.94,48.51L55.87,48.48L56.70,48.56L57.40,48.74L57.96,49.01L58.38,49.37L58.64,49.82L58.76,50.35L58.71,50.95L58.51,51.61L58.15,52.32L57.65,53.08" />
+        <path
+            android:fillColor="#E0001B"
+            android:pathData="M44.23,63.47a1.45,1.45 0 1,0 2.90,0a1.45,1.45 0 1,0 -2.90,0ZM38.27,48.70a1.45,1.45 0 1,0 2.90,0a1.45,1.45 0 1,0 -2.90,0ZM53.52,55.78a1.45,1.45 0 1,0 2.90,0a1.45,1.45 0 1,0 -2.90,0ZM50.83,55.67Q52.07,55.00 50.83,54.33L48.15,52.88Q46.92,52.21 46.92,53.55L46.92,56.45Q46.92,57.79 48.15,57.12Z" />
+        <path
+            android:fillColor="#8A3B12"
+            android:pathData="M70.6,47a3.4,3.4 0 1,0 6.8,0a3.4,3.4 0 1,0 -6.8,0ZM70.6,56.5a3.4,3.4 0 1,0 6.8,0a3.4,3.4 0 1,0 -6.8,0Z" />
+        <path
+            android:strokeColor="#8A3B12"
+            android:strokeWidth="1.6"
+            android:strokeLineCap="round"
+            android:pathData="M71,63.5h6M71,67h6" />
+    </group>
+</vector>

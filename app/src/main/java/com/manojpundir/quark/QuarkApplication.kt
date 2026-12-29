@@ -17,6 +17,7 @@ import com.manojpundir.quark.data.local.SubscriptionRepository
 import com.manojpundir.quark.data.music.MusicCache
 import com.manojpundir.quark.data.profile.ActiveProfile
 import com.manojpundir.quark.data.profile.PendingSlice
+import com.manojpundir.quark.data.profile.PendingWatchLater
 import com.manojpundir.quark.data.profile.PostSwitchWork
 import com.manojpundir.quark.data.profile.ProfileFiles
 import com.manojpundir.quark.data.profile.ProfileSlices
@@ -107,6 +108,9 @@ class QuarkApplication :
 
     @Inject
     lateinit var profileSlices: dagger.Lazy<ProfileSlices>
+
+    @Inject
+    lateinit var pendingWatchLater: PendingWatchLater
 
     @Inject
     lateinit var closeApp: dagger.Lazy<CloseApp>
@@ -221,6 +225,7 @@ class QuarkApplication :
         }
         LinkedCatchUp.start(CoroutineScope(SupervisorJob() + Dispatchers.IO)) {
             PendingSlice.await()
+            pendingWatchLater.apply()
             if (syncAtStart(linkedProfiles.get().catchingUp(), linkedSync.get().lastRunUnfinished())) linkedSync.get().syncNow()
         }
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {

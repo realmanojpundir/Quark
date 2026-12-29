@@ -17,7 +17,7 @@ internal object HomeIndex {
             section = R.string.settings_quark_engine_header,
             destination = home,
         )
-    val DeepQuark =
+    val deepQuark =
         SettingEntry(
             key = "home.deep_quark",
             title = R.string.deep_quark_mode_title,
@@ -27,14 +27,14 @@ internal object HomeIndex {
         )
     val DeepQuarkDuration =
         SettingEntry(
-            key = "home.deep_quark_duration",
+            key = "home.deep_flow_duration",
             title = R.string.deep_quark_expire_duration_title,
             section = R.string.settings_quark_engine_header,
             destination = home,
         )
     val DeepQuarkHistory =
         SettingEntry(
-            key = "home.deep_quark_history",
+            key = "home.deep_flow_history",
             title = R.string.deep_quark_save_history_title,
             summary = R.string.deep_quark_save_history_subtitle,
             section = R.string.settings_quark_engine_header,
@@ -42,7 +42,7 @@ internal object HomeIndex {
         )
     val DeepQuarkScrobble =
         SettingEntry(
-            key = "home.deep_quark_scrobble",
+            key = "home.deep_flow_scrobble",
             title = R.string.deep_quark_scrobble_title,
             summary = R.string.deep_quark_scrobble_subtitle,
             section = R.string.settings_quark_engine_header,
@@ -50,7 +50,7 @@ internal object HomeIndex {
         )
     val DeepQuarkOnSearch =
         SettingEntry(
-            key = "home.deep_quark_on_search",
+            key = "home.deep_flow_on_search",
             title = R.string.deep_quark_on_search_title,
             summary = R.string.deep_quark_on_search_subtitle,
             section = R.string.settings_quark_engine_header,
@@ -75,5 +75,5 @@ internal object HomeIndex {
         )
 
     /** The persona card is found through Your taste's own destination entry, not listed twice. */
-    val all = listOf(DeepQuark, DeepQuarkDuration, DeepQuarkHistory, DeepQuarkScrobble, DeepQuarkOnSearch, checkForUpdates, support)
+    val all = listOf(deepQuark, DeepQuarkDuration, DeepQuarkHistory, DeepQuarkScrobble, DeepQuarkOnSearch, checkForUpdates, support)
 }

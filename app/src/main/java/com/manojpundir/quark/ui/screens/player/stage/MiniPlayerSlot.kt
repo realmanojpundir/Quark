@@ -19,6 +19,7 @@ import com.manojpundir.quark.R
 import com.manojpundir.quark.player.EnhancedPlayerManager
 import com.manojpundir.quark.ui.components.videoplayer.MiniPlayerControls
 import com.manojpundir.quark.ui.components.videoplayer.MiniPlayerCountdown
+import com.manojpundir.quark.ui.screens.player.state.hasVisibleQueue
 import com.manojpundir.quark.ui.theme.PlayerScrim
 import com.manojpundir.quark.ui.theme.PlayerScrimContent
 
@@ -29,6 +30,7 @@ internal fun MiniPlayerSlot(
     miniPlayerShowSkipControls: Boolean,
     miniPlayerShowNextPrevControls: Boolean,
     onClose: () -> Unit,
+    onOpenQueue: (() -> Unit)? = null,
 ) {
     val screenState = session.screenState
     val playerState = session.playerState
@@ -80,6 +82,11 @@ internal fun MiniPlayerSlot(
                 playerViewModel.playPrevious()
             },
             onClose = onClose,
+            // A restored video shows its Continue watching label there instead.
+            onOpenQueue =
+                onOpenQueue?.takeIf {
+                    !playerUiState.isRestoredSession && hasVisibleQueue(playerState.queueTitle, playerState.queueSize)
+                },
         )
         if (playerUiState.isRestoredSession) {
             Text(

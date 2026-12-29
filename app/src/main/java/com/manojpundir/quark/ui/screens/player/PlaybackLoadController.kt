@@ -193,6 +193,7 @@ internal class PlaybackLoadController(
         autoDownload.onLoadStarted(videoId, loadToken)
 
         val load = LoadContext(videoId, loadToken, viewerChose = !playerManager.startedByItself(videoId))
+        collaborators.watchSessions.onLoadStarted(videoId, load.viewerChose)
         val sessionApplier = collaborators.sessionApplier
         activeLoadJob =
             scope.launch(networkDispatcher) {
@@ -299,7 +300,8 @@ internal class PlaybackLoadController(
 
     private fun refreshFeedExclusions() {
         scope.launch(ioDispatcher) {
-            runCatching { QuarkNeuroEngine.getInstance(context).feedExclusions() }.onSuccess { exclusions = it }
+            runCatching { playerManager.feedExclusionsSource?.current() ?: QuarkNeuroEngine.getInstance(context).feedExclusions() }
+                .onSuccess { exclusions = it }
         }
     }
 }

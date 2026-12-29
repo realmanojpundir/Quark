@@ -167,7 +167,7 @@ fun SearchScreen(
                     },
                 focusRequester = focusRequester,
                 onFieldFocused = state::startTyping,
-                privateKeyboard = state.DeepQuark.active,
+                privateKeyboard = state.deepQuark.active,
                 actions =
                     if (showResults) {
                         {
@@ -199,7 +199,7 @@ fun SearchScreen(
                     onFill = state.textFieldState::setTextAndPlaceCursorAtEnd,
                     onDeleteHistoryItem = state::deleteHistoryItem,
                     onClearHistory = state::clearHistory,
-                    DeepQuark = state.DeepQuark,
+                    deepQuark = state.deepQuark,
                     onDeepQuarkChange = state::setDeepQuarkEnabled,
                 )
                 return@Column

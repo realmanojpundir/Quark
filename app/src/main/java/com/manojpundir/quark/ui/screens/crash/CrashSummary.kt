@@ -13,7 +13,7 @@ private const val CONTEXT_STEPS = 5
 private const val HEAP_STEP = " heap: heap "
 private const val MAX_URL_HOLDINGS_CHARS = 200
 private const val STEPS_HEADER = "State/Cache Updates Before Crash"
-private const val UNKNOWN_STEPS = "Not known. Quark crashed during normal use; the stack trace is under Logs."
+private const val UNKNOWN_STEPS = "Not known. Flow crashed during normal use; the stack trace is under Logs."
 private const val EXPECTED = "Quark keeps running."
 private const val TOP_FRAMES = 6
 private const val OUTER_FRAMES = 2
@@ -222,7 +222,7 @@ fun CrashSummary.issueUrl(): String {
             device?.let { "device" to it },
             "steps" to UNKNOWN_STEPS,
             "expected" to EXPECTED,
-            "actual" to "Quark crashed with $error".take(MAX_URL_ACTUAL_CHARS),
+            "actual" to "Flow crashed with $error".take(MAX_URL_ACTUAL_CHARS),
             crashContext()?.let { "context" to it },
             "logs" to log,
         )

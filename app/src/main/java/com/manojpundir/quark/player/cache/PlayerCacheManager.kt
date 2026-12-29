@@ -17,6 +17,8 @@ import com.manojpundir.quark.player.datasource.FakeStreamWall
 import com.manojpundir.quark.player.datasource.FakeStreamWallDataSource
 import com.manojpundir.quark.player.datasource.RefusedStreamRetryDataSource
 import com.manojpundir.quark.player.datasource.RefusedStreamSwapper
+import com.manojpundir.quark.player.datasource.ServerFallbackDataSource
+import com.manojpundir.quark.player.datasource.StreamHostFallback
 import com.manojpundir.quark.player.datasource.StreamSwapTable
 import com.manojpundir.quark.player.datasource.YouTubeHttpDataSource
 import com.manojpundir.quark.player.error.StreamDenialKind
@@ -111,10 +113,18 @@ class PlayerCacheManager(
         val progressiveHttpFactory = YouTubeHttpDataSource.Factory()
         val hlsHttpFactory = YouTubeHttpDataSource.Factory()
 
+        // Shared by both, so audio and video skip a server either of them could not reach.
+        val servers = ServerFallbackDataSource.State(StreamHostFallback.shared)
         val fakeWall = if (BuildConfig.DEBUG) FakeStreamWall.forDebugBuild(context) else null
         val liveDashUpstream = DefaultDataSource.Factory(context, dashHttpFactory).setTransferListener(LiveTrafficMeter)
-        val dashUpstream = DefaultDataSource.Factory(context, fakeWall.around(dashHttpFactory)).swappingRefusals()
-        val progressiveUpstream = DefaultDataSource.Factory(context, fakeWall.around(progressiveHttpFactory)).swappingRefusals()
+        val dashUpstream =
+            DefaultDataSource
+                .Factory(context, ServerFallbackDataSource.Factory(fakeWall.around(dashHttpFactory), servers))
+                .swappingRefusals()
+        val progressiveUpstream =
+            DefaultDataSource
+                .Factory(context, ServerFallbackDataSource.Factory(fakeWall.around(progressiveHttpFactory), servers))
+                .swappingRefusals()
         val hlsUpstream = DefaultDataSource.Factory(context, hlsHttpFactory)
         val liveHlsUpstream = DefaultDataSource.Factory(context, YouTubeHttpDataSource.Factory()).setTransferListener(LiveTrafficMeter)
         sharedLiveDashDataSourceFactory = liveDashUpstream

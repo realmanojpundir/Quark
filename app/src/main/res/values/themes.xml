@@ -191,6 +191,191 @@
     <style name="Theme.Quark.Starting.Black.Expressive.Pill">
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_expressive_pill</item>
     </style>
+
+    <!-- Art launcher icon splash themes -->
+    <style name="Theme.Quark.Starting.Art.Clapper" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_clapper</item>
+        <item name="postSplashScreenTheme">@style/Theme.Quark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Art.ClapperDark" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_clapper_dark</item>
+        <item name="postSplashScreenTheme">@style/Theme.Quark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Art.Neon" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_neon</item>
+        <item name="postSplashScreenTheme">@style/Theme.Quark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Art.Aurora" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_aurora</item>
+        <item name="postSplashScreenTheme">@style/Theme.Quark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Art.Mallow" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_mallow</item>
+        <item name="postSplashScreenTheme">@style/Theme.Quark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Art.Wafer" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_wafer</item>
+        <item name="postSplashScreenTheme">@style/Theme.Quark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Art.Baklava" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_baklava</item>
+        <item name="postSplashScreenTheme">@style/Theme.Quark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Art.Gummy" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_gummy</item>
+        <item name="postSplashScreenTheme">@style/Theme.Quark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Art.Donut" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_donut</item>
+        <item name="postSplashScreenTheme">@style/Theme.Quark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Art.CandyCane" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_cane</item>
+        <item name="postSplashScreenTheme">@style/Theme.Quark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Art.Telly" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_telly</item>
+        <item name="postSplashScreenTheme">@style/Theme.Quark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Art.Mixtape" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_mixtape</item>
+        <item name="postSplashScreenTheme">@style/Theme.Quark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Art.Bauhaus" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_bauhaus</item>
+        <item name="postSplashScreenTheme">@style/Theme.Quark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Art.Tide" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_tide</item>
+        <item name="postSplashScreenTheme">@style/Theme.Quark</item>
+    </style>
+
+    <style name="Theme.Quark.Starting.Light.Art.Clapper" parent="Theme.Quark.Starting.Art.Clapper">
+        <item name="windowSplashScreenBackground">@color/splash_background_light</item>
+    </style>
+    <style name="Theme.Quark.Starting.Light.Art.ClapperDark" parent="Theme.Quark.Starting.Art.ClapperDark">
+        <item name="windowSplashScreenBackground">@color/splash_background_light</item>
+    </style>
+    <style name="Theme.Quark.Starting.Light.Art.Neon" parent="Theme.Quark.Starting.Art.Neon">
+        <item name="windowSplashScreenBackground">@color/splash_background_light</item>
+    </style>
+    <style name="Theme.Quark.Starting.Light.Art.Aurora" parent="Theme.Quark.Starting.Art.Aurora">
+        <item name="windowSplashScreenBackground">@color/splash_background_light</item>
+    </style>
+    <style name="Theme.Quark.Starting.Light.Art.Mallow" parent="Theme.Quark.Starting.Art.Mallow">
+        <item name="windowSplashScreenBackground">@color/splash_background_light</item>
+    </style>
+    <style name="Theme.Quark.Starting.Light.Art.Wafer" parent="Theme.Quark.Starting.Art.Wafer">
+        <item name="windowSplashScreenBackground">@color/splash_background_light</item>
+    </style>
+    <style name="Theme.Quark.Starting.Light.Art.Baklava" parent="Theme.Quark.Starting.Art.Baklava">
+        <item name="windowSplashScreenBackground">@color/splash_background_light</item>
+    </style>
+    <style name="Theme.Quark.Starting.Light.Art.Gummy" parent="Theme.Quark.Starting.Art.Gummy">
+        <item name="windowSplashScreenBackground">@color/splash_background_light</item>
+    </style>
+    <style name="Theme.Quark.Starting.Light.Art.Donut" parent="Theme.Quark.Starting.Art.Donut">
+        <item name="windowSplashScreenBackground">@color/splash_background_light</item>
+    </style>
+    <style name="Theme.Quark.Starting.Light.Art.CandyCane" parent="Theme.Quark.Starting.Art.CandyCane">
+        <item name="windowSplashScreenBackground">@color/splash_background_light</item>
+    </style>
+    <style name="Theme.Quark.Starting.Light.Art.Telly" parent="Theme.Quark.Starting.Art.Telly">
+        <item name="windowSplashScreenBackground">@color/splash_background_light</item>
+    </style>
+    <style name="Theme.Quark.Starting.Light.Art.Mixtape" parent="Theme.Quark.Starting.Art.Mixtape">
+        <item name="windowSplashScreenBackground">@color/splash_background_light</item>
+    </style>
+    <style name="Theme.Quark.Starting.Light.Art.Bauhaus" parent="Theme.Quark.Starting.Art.Bauhaus">
+        <item name="windowSplashScreenBackground">@color/splash_background_light</item>
+    </style>
+    <style name="Theme.Quark.Starting.Light.Art.Tide" parent="Theme.Quark.Starting.Art.Tide">
+        <item name="windowSplashScreenBackground">@color/splash_background_light</item>
+    </style>
+    <style name="Theme.Quark.Starting.Dark.Art.Clapper" parent="Theme.Quark.Starting.Art.Clapper">
+        <item name="windowSplashScreenBackground">@color/splash_background_dark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Dark.Art.ClapperDark" parent="Theme.Quark.Starting.Art.ClapperDark">
+        <item name="windowSplashScreenBackground">@color/splash_background_dark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Dark.Art.Neon" parent="Theme.Quark.Starting.Art.Neon">
+        <item name="windowSplashScreenBackground">@color/splash_background_dark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Dark.Art.Aurora" parent="Theme.Quark.Starting.Art.Aurora">
+        <item name="windowSplashScreenBackground">@color/splash_background_dark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Dark.Art.Mallow" parent="Theme.Quark.Starting.Art.Mallow">
+        <item name="windowSplashScreenBackground">@color/splash_background_dark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Dark.Art.Wafer" parent="Theme.Quark.Starting.Art.Wafer">
+        <item name="windowSplashScreenBackground">@color/splash_background_dark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Dark.Art.Baklava" parent="Theme.Quark.Starting.Art.Baklava">
+        <item name="windowSplashScreenBackground">@color/splash_background_dark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Dark.Art.Gummy" parent="Theme.Quark.Starting.Art.Gummy">
+        <item name="windowSplashScreenBackground">@color/splash_background_dark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Dark.Art.Donut" parent="Theme.Quark.Starting.Art.Donut">
+        <item name="windowSplashScreenBackground">@color/splash_background_dark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Dark.Art.CandyCane" parent="Theme.Quark.Starting.Art.CandyCane">
+        <item name="windowSplashScreenBackground">@color/splash_background_dark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Dark.Art.Telly" parent="Theme.Quark.Starting.Art.Telly">
+        <item name="windowSplashScreenBackground">@color/splash_background_dark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Dark.Art.Mixtape" parent="Theme.Quark.Starting.Art.Mixtape">
+        <item name="windowSplashScreenBackground">@color/splash_background_dark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Dark.Art.Bauhaus" parent="Theme.Quark.Starting.Art.Bauhaus">
+        <item name="windowSplashScreenBackground">@color/splash_background_dark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Dark.Art.Tide" parent="Theme.Quark.Starting.Art.Tide">
+        <item name="windowSplashScreenBackground">@color/splash_background_dark</item>
+    </style>
+    <style name="Theme.Quark.Starting.Black.Art.Clapper" parent="Theme.Quark.Starting.Art.Clapper">
+        <item name="windowSplashScreenBackground">@color/splash_background_black</item>
+    </style>
+    <style name="Theme.Quark.Starting.Black.Art.ClapperDark" parent="Theme.Quark.Starting.Art.ClapperDark">
+        <item name="windowSplashScreenBackground">@color/splash_background_black</item>
+    </style>
+    <style name="Theme.Quark.Starting.Black.Art.Neon" parent="Theme.Quark.Starting.Art.Neon">
+        <item name="windowSplashScreenBackground">@color/splash_background_black</item>
+    </style>
+    <style name="Theme.Quark.Starting.Black.Art.Aurora" parent="Theme.Quark.Starting.Art.Aurora">
+        <item name="windowSplashScreenBackground">@color/splash_background_black</item>
+    </style>
+    <style name="Theme.Quark.Starting.Black.Art.Mallow" parent="Theme.Quark.Starting.Art.Mallow">
+        <item name="windowSplashScreenBackground">@color/splash_background_black</item>
+    </style>
+    <style name="Theme.Quark.Starting.Black.Art.Wafer" parent="Theme.Quark.Starting.Art.Wafer">
+        <item name="windowSplashScreenBackground">@color/splash_background_black</item>
+    </style>
+    <style name="Theme.Quark.Starting.Black.Art.Baklava" parent="Theme.Quark.Starting.Art.Baklava">
+        <item name="windowSplashScreenBackground">@color/splash_background_black</item>
+    </style>
+    <style name="Theme.Quark.Starting.Black.Art.Gummy" parent="Theme.Quark.Starting.Art.Gummy">
+        <item name="windowSplashScreenBackground">@color/splash_background_black</item>
+    </style>
+    <style name="Theme.Quark.Starting.Black.Art.Donut" parent="Theme.Quark.Starting.Art.Donut">
+        <item name="windowSplashScreenBackground">@color/splash_background_black</item>
+    </style>
+    <style name="Theme.Quark.Starting.Black.Art.CandyCane" parent="Theme.Quark.Starting.Art.CandyCane">
+        <item name="windowSplashScreenBackground">@color/splash_background_black</item>
+    </style>
+    <style name="Theme.Quark.Starting.Black.Art.Telly" parent="Theme.Quark.Starting.Art.Telly">
+        <item name="windowSplashScreenBackground">@color/splash_background_black</item>
+    </style>
+    <style name="Theme.Quark.Starting.Black.Art.Mixtape" parent="Theme.Quark.Starting.Art.Mixtape">
+        <item name="windowSplashScreenBackground">@color/splash_background_black</item>
+    </style>
+    <style name="Theme.Quark.Starting.Black.Art.Bauhaus" parent="Theme.Quark.Starting.Art.Bauhaus">
+        <item name="windowSplashScreenBackground">@color/splash_background_black</item>
+    </style>
+    <style name="Theme.Quark.Starting.Black.Art.Tide" parent="Theme.Quark.Starting.Art.Tide">
+        <item name="windowSplashScreenBackground">@color/splash_background_black</item>
+    </style>
 </resources>
 
 

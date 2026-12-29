@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.manojpundir.quark.R
 import com.manojpundir.quark.data.local.HomeFeedColumns
@@ -105,6 +106,12 @@ fun TvSearchScreen(
     // As on the phone: a query edited over finished results goes back to those results first.
     BackHandler(enabled = kind != MediaKind.Music && state.isTyping && uiState.query.isNotBlank()) { state.stopTyping() }
 
+    val musicState by musicViewModel.uiState.collectAsStateWithLifecycle()
+    BackHandler(enabled = kind == MediaKind.Music && musicState.isSearching && musicState.isTyping) {
+        musicViewModel.returnToResults()
+        text.setTextAndPlaceCursorAtEnd(musicViewModel.query.value)
+    }
+
     fun submit() {
         softwareKeyboard?.hide()
         val query = text.text.toString()
@@ -145,7 +152,7 @@ fun TvSearchScreen(
                     placeholder = stringResource(R.string.search_videos_channels_placeholder),
                     onSearch = { submit() },
                     modifier = Modifier.weight(1f),
-                    privateKeyboard = state.DeepQuark.active,
+                    privateKeyboard = state.deepQuark.active,
                 )
                 if (voiceSearchAvailable) {
                     IconButton(onClick = { launchVoiceSearch(context.getString(R.string.search_voice_prompt), voiceLauncher::launch) }) {
@@ -171,8 +178,11 @@ fun TvSearchScreen(
                     onMoodsSeeAll = onOpenMoods,
                     onStartRadio = onStartRadio,
                     onPlayWatchPlaylist = onPlayWatchPlaylist,
-                    dismissSearchInput = {},
-                    onSuggestionPicked = {},
+                    dismissSearchInput = {
+                        val searched = musicViewModel.query.value
+                        if (searched != text.text.toString()) text.setTextAndPlaceCursorAtEnd(searched)
+                    },
+                    onFillSuggestion = text::setTextAndPlaceCursorAtEnd,
                 )
             } else if (uiState.query.isBlank() || state.isTyping) {
                 SearchSuggestionsPanel(

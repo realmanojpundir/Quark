@@ -1,6 +1,7 @@
 package com.manojpundir.quark.ui.screens.music
 
 import com.manojpundir.quark.data.local.PlayerPreferences
+import com.manojpundir.quark.innertube.pages.RadioFilter
 import com.manojpundir.quark.player.EnhancedMusicPlayerManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,6 +19,7 @@ internal class MusicRadioSwitch(
     private val uiState: MutableStateFlow<MusicPlayerUiState>,
     private val playerPreferences: PlayerPreferences,
     private val stationActive: StateFlow<Boolean> = EnhancedMusicPlayerManager.radioStationActive,
+    private val filters: StateFlow<List<RadioFilter>> = EnhancedMusicPlayerManager.radioTuning.filters,
     private val endStation: () -> Unit = { EnhancedMusicPlayerManager.setRadioStationActive(false) },
 ) {
     fun observe() {
@@ -25,6 +27,7 @@ internal class MusicRadioSwitch(
             combine(playerPreferences.musicEndlessRadioEnabled, stationActive) { enabled, station -> enabled || station }
                 .collect { on -> uiState.update { it.copy(endlessRadioEnabled = on) } }
         }
+        scope.launch { filters.collect { offered -> uiState.update { it.copy(radioFilters = offered) } } }
     }
 
     fun set(enabled: Boolean) {

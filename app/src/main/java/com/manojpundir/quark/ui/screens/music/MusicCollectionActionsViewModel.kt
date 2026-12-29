@@ -9,6 +9,7 @@ import com.manojpundir.quark.data.music.YouTubeMusicService
 import com.manojpundir.quark.data.music.model.MusicTrack
 import com.manojpundir.quark.data.music.model.PlaylistDetails
 import com.manojpundir.quark.ui.components.music.sheet.MusicCollectionActionItem
+import com.manojpundir.quark.ui.screens.music.collection.withEveryPage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -49,7 +50,7 @@ class MusicCollectionActionsViewModel
             viewModelScope.launch {
                 runAction(announce) {
                     if (save) {
-                        playlistRepository.saveMusicCollection(fetch(item) ?: error("No tracks for ${item.id}"))
+                        playlistRepository.saveMusicCollection(fetch(item)?.withEveryPage() ?: error("No tracks for ${item.id}"))
                     } else {
                         playlistRepository.unsaveExternalPlaylist(item.id)
                     }

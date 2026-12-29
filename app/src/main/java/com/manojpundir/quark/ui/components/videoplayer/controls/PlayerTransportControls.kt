@@ -8,7 +8,6 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
@@ -39,7 +38,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.manojpundir.quark.R
-import com.manojpundir.quark.ui.components.shared.QuarkSpinner
+import com.manojpundir.quark.ui.components.shared.QuarkLoadingIndicator
 import com.manojpundir.quark.ui.components.shared.pressScale
 import com.manojpundir.quark.ui.theme.PlayerScrimAffordance
 import com.manojpundir.quark.ui.theme.PlayerScrimContent
@@ -50,7 +49,6 @@ private enum class TransportIcon { Buffering, Replay, Pause, Play }
 private val PlayPauseButtonSize = 62.dp
 private val PlayPauseIconSize = 54.dp
 private val BufferingIndicatorSlot = 48.dp
-private val BufferingSpinnerSize = 36.dp
 private val SkipButtonSize = 48.dp
 private val SkipIconSize = 36.dp
 
@@ -162,15 +160,7 @@ internal fun PlayerTransportControls(
                     label = "transportIcon",
                 ) { icon ->
                     if (icon == TransportIcon.Buffering) {
-                        Box(
-                            modifier = Modifier.size(BufferingIndicatorSlot),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            QuarkSpinner(
-                                modifier = Modifier.size(BufferingSpinnerSize),
-                                color = PlayerScrimContent,
-                            )
-                        }
+                        QuarkLoadingIndicator(modifier = Modifier.size(BufferingIndicatorSlot))
                     } else {
                         Icon(
                             imageVector =

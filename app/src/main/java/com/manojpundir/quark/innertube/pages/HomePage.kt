@@ -15,6 +15,7 @@ import com.manojpundir.quark.innertube.models.YTItem
 import com.manojpundir.quark.innertube.models.filterExplicit
 import com.manojpundir.quark.innertube.models.filterVideoSongs
 import com.manojpundir.quark.innertube.models.oddElements
+import com.manojpundir.quark.innertube.models.splitBySeparator
 
 data class HomePage(
     val chips: List<Chip>?,
@@ -175,12 +176,7 @@ data class HomePage(
                                     id = it.navigationEndpoint?.browseEndpoint?.browseId ?: return null,
                                 )
                             }
-                        val viewCountText =
-                            subtitleRuns
-                                .find {
-                                    it.text.endsWith("views", ignoreCase = true) ||
-                                        it.text.endsWith("view", ignoreCase = true)
-                                }?.text
+                        val viewCountText = subtitleRuns.splitBySeparator().countText()
 
                         SongItem(
                             id = renderer.navigationEndpoint.watchEndpoint?.videoId ?: return null,

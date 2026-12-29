@@ -44,7 +44,7 @@ object SyncCollection {
     const val PLAYLISTS = "playlists"
     const val LIKES = "likes"
     const val SETTINGS = "settings"
-    const val QUARK_NEURO_BRAIN = "flow_neuro_brain"
+    const val QUARK_NEURO_BRAIN = "quark_neuro_brain"
     const val MUSIC_BRAIN = "music_brain"
 
     /** The user's own notes on channels and videos. */

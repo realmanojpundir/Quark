@@ -625,9 +625,11 @@ class InnerTube {
         continuation: String? = null,
         setLogin: Boolean = false,
         formData: BrowseBody.FormData? = null,
+        fieldMask: String? = null,
     ) = withRetry {
         httpClient.post("browse") {
             ytClient(client, setLogin = setLogin || useLoginForBrowse)
+            fieldMask?.let { header("X-Goog-FieldMask", it) }
             setBody(
                 BrowseBody(
                     context =
@@ -790,7 +792,7 @@ class InnerTube {
      * accepts the Timed filter without a login; Android answers it with HTTP 400 and the web has no
      * Timed order at all. The web section's token works here as it is. The comments and their times
      * are all in the entity mutations; asking for those alone takes about 0.7 s and 18 KB, against
-     * 15 s and 600 KB for the server-drawn rows Quark doesn't read.
+     * 15 s and 600 KB for the server-drawn rows Flow doesn't read.
      */
     suspend fun timedComments(continuation: String) =
         withRetry {
@@ -884,6 +886,22 @@ class InnerTube {
                 GetQueueBody(
                     context = client.toContext(locale, visitorData, null),
                     videoIds = videoIds,
+                    playlistId = playlistId,
+                ),
+            )
+        }
+    }
+
+    suspend fun playlistSongList(
+        client: YouTubeClient,
+        playlistId: String,
+    ) = withRetry {
+        httpClient.post("get_playlist_filter_search_metadata") {
+            ytClient(client)
+            setBody(
+                GetQueueBody(
+                    context = client.toContext(locale, visitorData, null),
+                    videoIds = null,
                     playlistId = playlistId,
                 ),
             )

@@ -9,7 +9,10 @@ import com.manojpundir.quark.data.model.Video
 import com.manojpundir.quark.data.model.VideoCollaborator
 import com.manojpundir.quark.data.model.needsCollaboratorResolution
 import com.manojpundir.quark.innertube.YouTube
+import com.manojpundir.quark.innertube.models.YouTubeClient
+import com.manojpundir.quark.innertube.models.YouTubeLocale
 import com.manojpundir.quark.innertube.models.response.PaidPromotionLabel
+import com.manojpundir.quark.innertube.models.response.PlayerResponse
 import com.manojpundir.quark.innertube.models.response.VideoChapter
 import com.manojpundir.quark.innertube.models.response.VideoChaptersParser
 import com.manojpundir.quark.innertube.models.response.VideoHeatmap
@@ -414,10 +417,20 @@ class YouTubeRepository
                         return@coroutineScope null
                     }
                     VideoSummaryMapper
-                        .toVideo(videoId, player, watch.await()) { resolveUploadTimestamp(null, it) }
+                        .toVideo(videoId, player.orAskedAgain(videoId), watch.await()) { resolveUploadTimestamp(null, it) }
                         ?.also { video -> video.category?.let { videoCategoryCache.remember(videoId, it) } }
                 }
             }
+
+        /**
+         * The mobile web client is now and then answered without the details of a public video, so the Android client is asked,
+         * which carries its title, channel and length too. ERROR means the video is gone, for every client.
+         */
+        private suspend fun PlayerResponse.orAskedAgain(videoId: String): PlayerResponse {
+            if (videoDetails != null || playabilityStatus.status == "ERROR") return this
+            val again = YouTube.player(videoId, client = YouTubeClient.ANDROID, localeOverride = YouTubeLocale.EXTRACTION)
+            return again.getOrNull() ?: this
+        }
 
         /** The channel's header (id, name, avatar, description, keywords), best-effort. */
         suspend fun getChannelInfo(channelIdOrUrl: String): ChannelHeader? =
@@ -654,12 +667,13 @@ class YouTubeRepository
                     ?: CommentsPageResult.EMPTY
             }
 
+        /** Null when the page could not be read. */
         suspend fun getVideoCommentReplies(
             videoId: String,
             continuation: String,
-        ): CommentsPageResult =
+        ): CommentsPageResult? =
             withContext(Dispatchers.IO) {
-                val page = YouTube.commentReplies(continuation, videoId).getOrNull() ?: return@withContext CommentsPageResult.EMPTY
+                val page = YouTube.commentReplies(continuation, videoId).getOrNull() ?: return@withContext null
                 CommentsPageResult(comments = page.comments, continuation = page.continuation)
             }
 

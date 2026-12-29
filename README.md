@@ -52,7 +52,7 @@
 </div>
 
 > **Tip:** Both links above always point to the newest stable release automatically — no outdated links after future updates.  
-> **Current direct tag link (`v-1.0.2`):** [`app-github-universal-release.apk`](https://github.com/realmanojpundir/Quark/releases/download/v-1.0.2/app-github-universal-release.apk)
+> **Current direct tag link (`v-1.0.3`):** [`app-github-universal-release.apk`](https://github.com/realmanojpundir/Quark/releases/download/v-1.0.3/app-github-universal-release.apk)
 
 <details>
 <summary><b>How to install on Android</b></summary>
@@ -80,7 +80,7 @@
 | **Privacy &amp; Control** | **Deep Quark Mode** (pause learning &amp; search history), **Quark Recap**, multiple profiles, device sync, Play on remote control, app lock, digital wellbeing limits, and full backup/restore. |
 | **Android TV &amp; Widgets** | Material 3 Android TV experience and customizable home screen widgets. |
 
-> **What's new in v1.0.2:** Full **Material 3** polish for **DJ Studio** with active light/dark theme support, improved edge-to-edge bottom spacing, better text and control contrast, consistent exit dialog chrome, and draw-phase `graphicsLayer` animations. See [`release-notes.md`](release-notes.md) for full release notes.
+> **What's new in v1.0.3:** Major upstream sync with **Merge Playlists**, **Save Video Queue**, **Open Queue from Feed**, **Video Audio Quality**, **Fullscreen Picture Size**, **Song Credits**, **Animated Artwork Picker & Search**, **Endless Radio Filters**, **Artist Top 20 Popular Songs**, **Your Taste (All interests + title learning)**, **14 new Quark Atom-Play art app icons** (31 launcher icons total), improved playback/server fallback, and restored classic circular buffering spinner & clean player top bar. See [`release-notes.md`](release-notes.md) for full release notes.
 
 ---
 
@@ -122,7 +122,7 @@ Quark ships with a dedicated **DJ Studio** right inside the app:
 - **Real-Time Audio Effects** inside **Player Settings → Effects** with 9 live presets (`Club`, `Open-Air`, `Folk`, `Lounge`, `Lo-fi`, `Slow + Reverb`, `Wash Out`, `Flanger`, `Echo`) — works across both video and music playback with smooth transitions, a DJ bass-drop release for `Wash Out`, and non-destructive speed/pitch restore for `Slow + Reverb`.
 - Clean **classic circular spinner** on both the player overlay and Home pull-to-refresh (toggleable anytime in **Settings → Appearance → Style**).
 - Streamlined top bar on normal and fullscreen modes; **Sleep Timer** remains accessible inside the player Settings sheet and audio control card.
-- Offline downloads with audio track choice, dedicated **Library**, **Playlists**, and **Watch History** screens.
+- Offline downloads with audio track choice, dedicated **Library**, **Playlists** (with **Merge Playlists** & undo), **Save Video Queue**, and **Watch History** (with playlist/queue restore).
 
 </details>
 
@@ -130,7 +130,7 @@ Quark ships with a dedicated **DJ Studio** right inside the app:
 <summary><b>Appearance, Sync &amp; Wellbeing</b></summary>
 <br>
 
-- Material 3 dynamic theming, light/dark modes, custom themes, fonts, and haptics.
+- Material 3 dynamic theming, light/dark modes, custom themes, fonts, haptics, and **31 Quark-branded launcher icons** (including 14 new Quark Atom-Play art themes with Android 13+ monochrome support).
 - Multi-profile support, device sync, remote playback (**Play on**), and backup/restore (including NewPipe subscription/history/playlist formats).
 - App lock and digital wellbeing tools (daily watch time limits &amp; break reminders).
 - **In-app GitHub updater** (`github` flavor) with launch Update Available dialog, in-place download/verify/install, Skip, and *Don't open at launch* controls.

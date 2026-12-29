@@ -4,8 +4,8 @@
  * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  *
  * This recommendation algorithm (QuarkNeuroEngine) is the intellectual property
- * of the Quark project. Any use of this code in other projects must
- * explicitly credit "Quark Android Client" and link back to the original repository.
+ * of the Flow project. Any use of this code in other projects must
+ * explicitly credit "Flow Android Client" and link back to the original repository.
  */
 
 package com.manojpundir.quark.data.recommendation
@@ -27,6 +27,15 @@ internal object NeuroEvidence {
     const val TOP_TOPICS = 5
 
     private const val MAX_WEIGHT = 0.999999
+
+    /**
+     * How much of a skip an abandoned view counts as. One the viewer picked is a whole one. One the player
+     * started by itself was nobody's choice, so it grows with the share played up to where a watch begins.
+     */
+    fun skipShare(
+        percentWatched: Float,
+        viewerChose: Boolean,
+    ): Double = if (viewerChose) 1.0 else (percentWatched / NeuroSubjects.WATCHED_SHARE).toDouble().coerceIn(0.0, 1.0)
 
     /** The weight [evidence] (1 = a full watch of a video on that topic alone) stands for on [horizon]. */
     fun weightOf(

@@ -26,14 +26,17 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.manojpundir.quark.R
 import com.manojpundir.quark.innertube.models.AlbumItem
 import com.manojpundir.quark.innertube.models.ArtistItem
+import com.manojpundir.quark.innertube.models.BrowseEndpoint
 import com.manojpundir.quark.innertube.models.PlaylistItem
 import com.manojpundir.quark.innertube.models.SongItem
 import com.manojpundir.quark.ui.components.currentGridThumbnailHeight
 import com.manojpundir.quark.ui.components.layout.quarkBottomContentPadding
 import com.manojpundir.quark.ui.components.layout.topbar.QuarkTopBar
+import com.manojpundir.quark.ui.components.music.header.MusicSectionAction
 import com.manojpundir.quark.ui.components.music.item.MusicCollectionCard
 import com.manojpundir.quark.ui.components.music.item.MusicItemDensity
 import com.manojpundir.quark.ui.components.music.item.MusicTrackItem
+import com.manojpundir.quark.ui.components.music.item.MusicVideoCard
 import com.manojpundir.quark.ui.components.music.section.MusicShelf
 import com.manojpundir.quark.ui.components.music.section.MusicTrackShelf
 import com.manojpundir.quark.ui.components.shared.QuarkEmptyState
@@ -57,6 +60,7 @@ fun YouTubeBrowseScreen(
     onAlbumClick: (String) -> Unit,
     onArtistClick: (String) -> Unit,
     onPlaylistClick: (String) -> Unit,
+    onMoreClick: (BrowseEndpoint) -> Unit,
     viewModel: YouTubeBrowseViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -123,14 +127,33 @@ fun YouTubeBrowseScreen(
                         uiState.sections.forEachIndexed { index, section ->
                             if (section.items.isEmpty()) return@forEachIndexed
                             val sectionKey = "${index}_${section.title?.hashCode() ?: 0}"
+                            val more = section.moreEndpoint?.let { MusicSectionAction.SeeAll { onMoreClick(it) } }
 
-                            if (section.items.all { it is SongItem }) {
+                            if (section.items.all { it is SongItem && it.isVideoSong }) {
+                                item(key = "videos_$sectionKey") {
+                                    MusicShelf(
+                                        title = section.title,
+                                        items = section.items.filterIsInstance<SongItem>(),
+                                        key = { it.stableLazyKey("browse_videos_$sectionKey") },
+                                        action = more,
+                                    ) { video ->
+                                        MusicVideoCard(
+                                            title = video.title,
+                                            subtitle = video.artists.joinToString { it.name },
+                                            thumbnailUrl = video.thumbnail,
+                                            mediaId = video.id,
+                                            onClick = { onSongClick(video) },
+                                        )
+                                    }
+                                }
+                            } else if (section.items.all { it is SongItem }) {
                                 item(key = "songs_$sectionKey") {
                                     val rowWidth = quarkLaneItemWidth(maxWidth = BrowseRowMaxWidth, peek = BrowseRowPeek)
                                     MusicTrackShelf(
                                         title = section.title,
                                         items = section.items.filterIsInstance<SongItem>(),
                                         key = { it.stableLazyKey("browse_grid_$sectionKey") },
+                                        action = more,
                                     ) { song, shape ->
                                         MusicTrackItem(
                                             track = convertSongToMusicTrack(song),
@@ -151,6 +174,7 @@ fun YouTubeBrowseScreen(
                                         title = section.title,
                                         items = section.items,
                                         key = { it.stableLazyKey("browse_row_$sectionKey") },
+                                        action = more,
                                     ) { item ->
                                         when (item) {
                                             is SongItem -> {

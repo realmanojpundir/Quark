@@ -27,6 +27,7 @@ import com.manojpundir.quark.player.audio.eq.EqualizerAudioProcessor
 import com.manojpundir.quark.player.cache.StreamIdentityCacheKeyFactory
 import com.manojpundir.quark.player.config.PlayerConfig
 import com.manojpundir.quark.player.config.VideoSizeCap
+import com.manojpundir.quark.player.datasource.ServerFallbackDataSource
 import com.manojpundir.quark.player.datasource.YouTubeHttpDataSource
 import com.manojpundir.quark.player.factory.LoadControlFactory
 import com.manojpundir.quark.player.renderer.CustomRenderersFactory
@@ -47,8 +48,9 @@ internal object ShortsPlayerFactory {
             .Factory()
             .setCache(cache)
             .setCacheKeyFactory(StreamIdentityCacheKeyFactory)
-            .setUpstreamDataSourceFactory(DefaultDataSource.Factory(appContext, YouTubeHttpDataSource.Factory()))
-            .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+            .setUpstreamDataSourceFactory(
+                DefaultDataSource.Factory(appContext, ServerFallbackDataSource.Factory(YouTubeHttpDataSource.Factory())),
+            ).setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
 
     fun mediaSession(
         context: Context,

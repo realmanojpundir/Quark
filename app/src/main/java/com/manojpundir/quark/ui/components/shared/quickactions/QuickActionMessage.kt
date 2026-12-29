@@ -5,19 +5,21 @@ import com.manojpundir.quark.data.engagement.FeedbackUndo
 import com.manojpundir.quark.data.local.LikedVideoInfo
 import com.manojpundir.quark.data.local.VideoHistoryEntry
 import com.manojpundir.quark.data.local.entity.PlaylistVideoCrossRef
+import com.manojpundir.quark.data.local.entity.StoredPlaylist
 import com.manojpundir.quark.data.model.Video
 import com.manojpundir.quark.player.EnhancedMusicPlayerManager
 import com.manojpundir.quark.player.RemovedQueueEntry
 
 /**
  * A confirmation for the app's snackbar: [text] formatted with [arg], or [plainText] already
- * resolved by a screen, and an [undo] when the action has one.
+ * resolved by a screen, and an [undo] when the action has one. [opensQueue] offers the video queue instead.
  */
 data class QuickActionMessage(
     @StringRes val text: Int = 0,
     val arg: String? = null,
     val undo: QuickActionUndo? = null,
     val plainText: String? = null,
+    val opensQueue: Boolean = false,
 )
 
 /** How to put an action back. Each carries the state to restore, not the state that was set. */
@@ -40,6 +42,11 @@ sealed interface QuickActionUndo {
 
     data class PlaylistRemoval(
         val entries: List<PlaylistVideoCrossRef>,
+    ) : QuickActionUndo
+
+    /** Whole playlists deleted after they were merged into a new one. */
+    data class PlaylistDeletion(
+        val playlists: List<StoredPlaylist>,
     ) : QuickActionUndo
 
     /** Likes taken off the Liked videos or Liked music page. */

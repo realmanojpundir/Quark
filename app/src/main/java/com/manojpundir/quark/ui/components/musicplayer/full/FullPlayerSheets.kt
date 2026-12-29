@@ -5,18 +5,21 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.manojpundir.quark.data.local.PlayerRowButton
 import com.manojpundir.quark.data.music.model.MusicArtist
 import com.manojpundir.quark.data.music.model.MusicTrack
+import com.manojpundir.quark.ui.components.music.sheet.AnimatedArtworkRow
 import com.manojpundir.quark.ui.components.music.sheet.CrossfadePauseRow
 import com.manojpundir.quark.ui.components.music.sheet.MusicArtistsSheet
 import com.manojpundir.quark.ui.components.music.sheet.MusicQuickActionsSheet
 import com.manojpundir.quark.ui.components.music.sheet.SaveSongSheet
 import com.manojpundir.quark.ui.components.music.sheet.SaveSongsSheet
 import com.manojpundir.quark.ui.components.musicplayer.sheet.AudioSettingsSheet
+import com.manojpundir.quark.ui.screens.music.AnimatedArtworkViewModel
 import com.manojpundir.quark.ui.screens.music.CrossfadePauseViewModel
 import com.manojpundir.quark.ui.screens.music.MusicCastViewModel
 
@@ -30,6 +33,9 @@ internal class FullPlayerSheetState {
     var sleepTimer by mutableStateOf(false)
     var artists by mutableStateOf(emptyList<MusicArtist>())
     var castPicker by mutableStateOf(false)
+
+    /** The song the sheet was opened for, which it stays on when the next one starts. */
+    var animatedArtwork by mutableStateOf<MusicTrack?>(null)
 
     /** Opens what an action row button that isn't a toggle stands for. */
     fun open(button: PlayerRowButton) {
@@ -59,6 +65,7 @@ internal fun FullPlayerSheets(
     state: FullPlayerSheetState,
     currentTrack: MusicTrack?,
     isPlayerSheetExpanded: Boolean,
+    artworkViewModel: AnimatedArtworkViewModel,
 ) {
     if (state.save && currentTrack != null) {
         SaveSongSheet(
@@ -79,6 +86,9 @@ internal fun FullPlayerSheets(
         val crossfadeOn by crossfade.crossfadeOn.collectAsStateWithLifecycle()
         val crossfadePaused by crossfade.paused.collectAsStateWithLifecycle()
         val cast: MusicCastViewModel = hiltViewModel()
+        val artworkOn by artworkViewModel.isEnabled.collectAsStateWithLifecycle()
+        val artworkChoice by remember(currentTrack.videoId) { artworkViewModel.choiceFor(currentTrack.videoId) }
+            .collectAsStateWithLifecycle(null)
         MusicQuickActionsSheet(
             track = currentTrack,
             onDismiss = { state.moreOptions = false },
@@ -86,6 +96,16 @@ internal fun FullPlayerSheets(
             onSleepTimerClick = { state.sleepTimer = true },
             crossfadePause = if (crossfadeOn) CrossfadePauseRow(crossfadePaused, crossfade::toggle) else null,
             onCastClick = cast::openPicker,
+            animatedArtwork =
+                if (artworkOn) AnimatedArtworkRow(artworkChoiceLabel(artworkChoice)) { state.animatedArtwork = currentTrack } else null,
+        )
+    }
+
+    state.animatedArtwork?.let { track ->
+        AnimatedArtworkSheet(
+            track = track,
+            viewModel = artworkViewModel,
+            onDismiss = { state.animatedArtwork = null },
         )
     }
 

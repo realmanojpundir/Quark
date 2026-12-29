@@ -3,6 +3,7 @@ package com.manojpundir.quark.ui.screens.music
 import android.app.Activity
 import android.speech.RecognizerIntent
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
@@ -34,6 +35,7 @@ import com.manojpundir.quark.data.music.model.MusicArtist
 import com.manojpundir.quark.data.music.model.MusicTrack
 import com.manojpundir.quark.innertube.models.SongItem
 import com.manojpundir.quark.innertube.pages.MoodAndGenres
+import com.manojpundir.quark.innertube.pages.parseYouTubeViewCount
 import com.manojpundir.quark.ui.components.layout.navigation.LocalMediaNavigator
 import com.manojpundir.quark.ui.components.music.search.MusicSearchBar
 import com.manojpundir.quark.utils.YouTubeLink
@@ -87,6 +89,12 @@ fun MusicSearchScreen(
         }
     }
 
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    BackHandler(enabled = uiState.isSearching && uiState.isTyping) {
+        focusManager.clearFocus(force = true)
+        viewModel.returnToResults()
+    }
+
     fun dismissSearchInput() {
         keyboardController?.hide()
         focusManager.clearFocus(force = true)
@@ -102,6 +110,7 @@ fun MusicSearchScreen(
                 if (!spokenText.isNullOrBlank()) {
                     viewModel.onQueryChange(spokenText)
                     viewModel.performSearch(spokenText, SearchType.VOICE)
+                    dismissSearchInput()
                 }
             }
         }
@@ -132,7 +141,8 @@ fun MusicSearchScreen(
                     focusManager.clearFocus(force = true)
                 },
                 onBackClick = onBackClick,
-                onClearClick = viewModel::clearSearch,
+                onClearClick = { viewModel.onQueryChange("") },
+                onFieldFocused = viewModel::startTyping,
                 onVoiceSearchClick =
                     if (voiceSearchAvailable) {
                         { launchVoiceSearch(context.getString(R.string.voice_search_prompt), voiceSearchLauncher::launch) }
@@ -164,7 +174,7 @@ fun MusicSearchScreen(
                 onStartRadio = onStartRadio,
                 onPlayWatchPlaylist = onPlayWatchPlaylist,
                 dismissSearchInput = ::dismissSearchInput,
-                onSuggestionPicked = { keyboardController?.hide() },
+                onFillSuggestion = viewModel::onQueryChange,
             )
         }
     }
@@ -178,7 +188,7 @@ internal fun convertSongToMusicTrack(item: SongItem): MusicTrack =
         artist = item.artists.joinToString { it.name },
         thumbnailUrl = item.thumbnail,
         duration = item.duration ?: 0,
-        views = 0, // View count text is a string in SongItem
+        views = parseYouTubeViewCount(item.viewCountText),
         sourceUrl = "https://www.youtube.com/watch?v=${item.id}",
         album = item.album?.name ?: "Unknown Album",
         channelId = item.artists.firstOrNull()?.id ?: "",

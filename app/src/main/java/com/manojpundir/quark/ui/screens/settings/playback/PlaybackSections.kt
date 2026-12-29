@@ -210,6 +210,10 @@ internal fun SettingsListScope.playbackSections(
         switch(PlaybackButtonsIndex.sponsorBlockButton, viewModel.sponsorBlockButton, viewModel::setSponsorBlockButton)
         switch(PlaybackButtonsIndex.nextPrevButtons, viewModel.nextPrevButtons, viewModel::setNextPrevButtons)
         switch(PlaybackButtonsIndex.notificationSeekButtons, viewModel.notificationSeekButtons, viewModel::setNotificationSeekButtons)
+        choice(PlaybackButtonsIndex.videoNotificationButtons, onClick = { openDialog(PlaybackDialog.VIDEO_NOTIFICATION_BUTTONS) }) {
+            val buttons by viewModel.videoNotificationButtons.collectAsStateWithLifecycle()
+            notificationButtonsLabel(buttons)
+        }
     }
     group(key = "playback.pip", header = R.string.settings_section_pip) {
         switch(PlaybackIndex.autoPip, viewModel.autoPip, viewModel::setAutoPip)
@@ -289,6 +293,10 @@ internal fun SettingsListScope.playbackSections(
         }
         switch(PlaybackIndex.musicResume, viewModel.musicResume, viewModel::setMusicResume)
         switch(PlaybackIndex.resumeFromHeadphones, viewModel.resumeFromHeadphones, viewModel::setResumeFromHeadphones)
+        choice(PlaybackIndex.musicNotificationButtons, onClick = { openDialog(PlaybackDialog.MUSIC_NOTIFICATION_BUTTONS) }) {
+            val buttons by viewModel.musicNotificationButtons.collectAsStateWithLifecycle()
+            notificationButtonsLabel(buttons)
+        }
         switch(PlaybackIndex.musicSpeedSwipe, viewModel.musicSpeedSwipe, viewModel::setMusicSpeedSwipe)
         switch(PlaybackIndex.musicVolumeSwipe, viewModel.musicVolumeSwipe, viewModel::setMusicVolumeSwipe)
         switch(PlaybackIndex.musicVideoSwitch, viewModel.musicVideoSwitch, viewModel::setMusicVideoSwitch)

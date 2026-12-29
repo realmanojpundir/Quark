@@ -60,7 +60,7 @@ fun SearchSuggestionsPanel(
     onDeleteHistoryItem: (SearchHistoryItem) -> Unit,
     onClearHistory: () -> Unit,
     modifier: Modifier = Modifier,
-    DeepQuark: DeepQuarkState = DeepQuarkState(),
+    deepQuark: DeepQuarkState = DeepQuarkState(),
     onDeepQuarkChange: (Boolean) -> Unit = {},
     swipeToRemove: Boolean = true,
 ) {
@@ -74,12 +74,12 @@ fun SearchSuggestionsPanel(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = quarkBottomContentPadding()),
     ) {
-        if (DeepQuark.showOnSearch && query.isBlank()) {
+        if (deepQuark.showOnSearch && query.isBlank()) {
             item(key = "deepflow") {
                 QuarkSwitchRow(
                     title = stringResource(R.string.deep_quark_mode_title),
-                    supportingText = DeepQuarkStatus(DeepQuark) ?: stringResource(R.string.deep_quark_mode_subtitle),
-                    checked = DeepQuark.active,
+                    supportingText = DeepQuarkStatus(deepQuark) ?: stringResource(R.string.deep_quark_mode_subtitle),
+                    checked = deepQuark.active,
                     onCheckedChange = onDeepQuarkChange,
                     leadingIcon = Icons.Outlined.VisibilityOff,
                     shape = MaterialTheme.shapes.large,

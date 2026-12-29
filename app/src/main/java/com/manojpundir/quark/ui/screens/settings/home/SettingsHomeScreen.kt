@@ -55,7 +55,7 @@ internal fun SettingsHomeScreen(
     viewModel: SettingsHomeViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
-    val DeepQuark by viewModel.DeepQuark.collectAsStateWithLifecycle()
+    val deepQuark by viewModel.deepQuark.collectAsStateWithLifecycle()
     val persona by viewModel.persona.collectAsStateWithLifecycle()
     val updateCheck by viewModel.updateCheck.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -117,7 +117,7 @@ internal fun SettingsHomeScreen(
                     SettingsHomeState(
                         selected = selected,
                         persona = persona,
-                        DeepQuark = DeepQuark,
+                        deepQuark = deepQuark,
                         updateCheckingLabel = checkingLabel.takeIf { updateCheck == UpdateCheckState.Checking },
                         selectedRowFocus = selectedRowFocus,
                     ),
@@ -142,7 +142,7 @@ internal fun SettingsHomeScreen(
             description = stringResource(R.string.deep_quark_dialog_body),
             icon = Icons.Outlined.Timer,
             options = DeepQuarkDurations.map { QuarkChoice(it, DeepQuarkDurationLabel(it)) },
-            selected = DeepQuark.expireHours,
+            selected = deepQuark.expireHours,
             onSelect = viewModel::setDeepQuarkExpireHours,
             onDismiss = { showDurationDialog = false },
         )

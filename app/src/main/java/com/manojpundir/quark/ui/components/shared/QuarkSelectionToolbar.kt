@@ -23,6 +23,7 @@ import com.manojpundir.quark.ui.components.layout.floatAboveBottomChrome
 class QuarkSelectionAction(
     val icon: ImageVector,
     val label: String,
+    val enabled: Boolean = true,
     val onClick: () -> Unit,
 )
 
@@ -35,7 +36,7 @@ class QuarkSelectionAction(
 @Composable
 fun QuarkSelectionToolbar(
     visible: Boolean,
-    summary: String,
+    summary: String?,
     actions: List<QuarkSelectionAction>,
     modifier: Modifier = Modifier,
 ) {
@@ -63,15 +64,17 @@ fun QuarkSelectionToolbar(
                     .floatAboveBottomChrome(bottomInsets)
                     .padding(bottom = FloatingToolbarDefaults.ScreenOffset),
             leadingContent = {
-                Text(
-                    text = summary,
-                    style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.padding(horizontal = 12.dp),
-                )
+                if (summary != null) {
+                    Text(
+                        text = summary,
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                    )
+                }
             },
         ) {
             actions.forEach { action ->
-                IconButton(onClick = action.onClick) {
+                IconButton(onClick = action.onClick, enabled = action.enabled) {
                     Icon(
                         imageVector = action.icon,
                         contentDescription = action.label,

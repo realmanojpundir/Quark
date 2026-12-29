@@ -1,6 +1,7 @@
 package com.manojpundir.quark.ui.tv.navigation
 
 import android.net.Uri
+import com.manojpundir.quark.innertube.models.BrowseEndpoint
 import com.manojpundir.quark.innertube.pages.MoodAndGenres
 import com.manojpundir.quark.ui.components.settings.SettingsTarget
 import com.manojpundir.quark.ui.components.shared.MediaKind
@@ -57,8 +58,10 @@ object TvRoutes {
     fun musicCollection(collectionId: String): String = "musicCollection/${Uri.encode(collectionId)}"
 
     /** A mood or genre's page, as YouTube Music browses it. */
-    fun musicBrowse(item: MoodAndGenres.Item): String =
-        "youtube_browse/${item.endpoint.browseId}?params=${Uri.encode(item.endpoint.params.orEmpty())}"
+    fun musicBrowse(item: MoodAndGenres.Item): String = musicBrowse(item.endpoint)
+
+    fun musicBrowse(endpoint: BrowseEndpoint): String =
+        "youtube_browse/${endpoint.browseId}?params=${Uri.encode(endpoint.params.orEmpty())}"
 
     /** Everything in one of an artist's sections, the page behind a shelf's "See all". */
     fun artistItems(

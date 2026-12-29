@@ -25,6 +25,7 @@ import com.manojpundir.quark.innertube.models.WatchEndpoint
 import com.manojpundir.quark.innertube.models.WatchEndpoint.WatchEndpointMusicSupportedConfigs.WatchEndpointMusicConfig.Companion.MUSIC_VIDEO_TYPE_ATV
 import com.manojpundir.quark.innertube.models.YouTubeClient
 import com.manojpundir.quark.innertube.models.YouTubeClient.Companion.ANDROID_MUSIC
+import com.manojpundir.quark.innertube.models.YouTubeClient.Companion.ANDROID_MUSIC_PAGES
 import com.manojpundir.quark.innertube.models.YouTubeClient.Companion.WEB
 import com.manojpundir.quark.innertube.models.YouTubeClient.Companion.WEB_REMIX
 import com.manojpundir.quark.innertube.models.YouTubeLocale
@@ -54,7 +55,6 @@ import com.manojpundir.quark.innertube.pages.ArtistItemsPage
 import com.manojpundir.quark.innertube.pages.ArtistPage
 import com.manojpundir.quark.innertube.pages.BrowseResult
 import com.manojpundir.quark.innertube.pages.ChartsPage
-import com.manojpundir.quark.innertube.pages.ExplorePage
 import com.manojpundir.quark.innertube.pages.HistoryPage
 import com.manojpundir.quark.innertube.pages.HomePage
 import com.manojpundir.quark.innertube.pages.LibraryContinuationPage
@@ -64,13 +64,17 @@ import com.manojpundir.quark.innertube.pages.MoodAndGenres
 import com.manojpundir.quark.innertube.pages.NewReleaseAlbumPage
 import com.manojpundir.quark.innertube.pages.NextPage
 import com.manojpundir.quark.innertube.pages.NextResult
+import com.manojpundir.quark.innertube.pages.POPULAR_SONGS_FIELDS
 import com.manojpundir.quark.innertube.pages.PlaylistContinuationPage
 import com.manojpundir.quark.innertube.pages.PlaylistPage
+import com.manojpundir.quark.innertube.pages.PlaylistSongEntry
 import com.manojpundir.quark.innertube.pages.RelatedPage
 import com.manojpundir.quark.innertube.pages.SearchPage
 import com.manojpundir.quark.innertube.pages.SearchResult
 import com.manojpundir.quark.innertube.pages.SearchSuggestionPage
 import com.manojpundir.quark.innertube.pages.SearchSummaryPage
+import com.manojpundir.quark.innertube.pages.SongCredit
+import com.manojpundir.quark.innertube.pages.TIMED_LYRICS_FIELDS
 import com.manojpundir.quark.innertube.pages.TimedLyricLine
 import com.manojpundir.quark.innertube.pages.VideoCommentsPage
 import com.manojpundir.quark.innertube.pages.VideoCommentsPanelHeader
@@ -104,6 +108,9 @@ import com.manojpundir.quark.innertube.pages.explore.trendingVideoChart
 import com.manojpundir.quark.innertube.pages.mixSeedVideoId
 import com.manojpundir.quark.innertube.pages.objectOrNull
 import com.manojpundir.quark.innertube.pages.parseYouTubeViewCount
+import com.manojpundir.quark.innertube.pages.playlistSongEntries
+import com.manojpundir.quark.innertube.pages.popularSongs
+import com.manojpundir.quark.innertube.pages.radioFilters
 import com.manojpundir.quark.innertube.pages.reel.ReelItem
 import com.manojpundir.quark.innertube.pages.reel.ReelLockup
 import com.manojpundir.quark.innertube.pages.reel.ReelParams
@@ -123,8 +130,11 @@ import com.manojpundir.quark.innertube.pages.renderer.toCommunityCommentsPage
 import com.manojpundir.quark.innertube.pages.renderer.toCommunityPostsPage
 import com.manojpundir.quark.innertube.pages.search.SearchResultsPage
 import com.manojpundir.quark.innertube.pages.search.SearchSuggestion
+import com.manojpundir.quark.innertube.pages.search.exactMusicSearchParams
 import com.manojpundir.quark.innertube.pages.search.parseSearchSuggestions
+import com.manojpundir.quark.innertube.pages.search.searchCorrection
 import com.manojpundir.quark.innertube.pages.search.toSearchResultsPage
+import com.manojpundir.quark.innertube.pages.songCredits
 import com.manojpundir.quark.innertube.pages.stringOrNull
 import com.manojpundir.quark.innertube.pages.throwIfRefused
 import com.manojpundir.quark.innertube.pages.timedLyricLines
@@ -261,19 +271,26 @@ object YouTube {
             )
         }
 
-    suspend fun searchSummary(query: String): Result<SearchSummaryPage> =
+    /** [exact] searches the text as typed, without YouTube's spelling correction. */
+    suspend fun searchSummary(
+        query: String,
+        exact: Boolean = false,
+    ): Result<SearchSummaryPage> =
         runCatching {
-            SearchSummaryPage.fromSearchResponse(innerTube.search(currentMusicClient(), query).parsedBody<SearchResponse>())
+            val params = if (exact) exactMusicSearchParams() else null
+            SearchSummaryPage.fromSearchResponse(innerTube.search(currentMusicClient(), query, params).parsedBody<SearchResponse>())
         }
 
     suspend fun search(
         query: String,
         filter: SearchFilter,
+        exact: Boolean = false,
     ): Result<SearchResult> =
         runCatching {
-            val response = innerTube.search(currentMusicClient(), query, filter.value).parsedBody<SearchResponse>()
+            val params = if (exact) exactMusicSearchParams(filter) else filter.value
+            val response = innerTube.search(currentMusicClient(), query, params).parsedBody<SearchResponse>()
             // The results shelf is not always the last section: a "did you mean" or message can follow it.
-            val shelf =
+            val sections =
                 response.contents
                     ?.tabbedSearchResultsRenderer
                     ?.tabs
@@ -282,7 +299,8 @@ object YouTube {
                     ?.content
                     ?.sectionListRenderer
                     ?.contents
-                    ?.firstNotNullOfOrNull { it.musicShelfRenderer }
+                    .orEmpty()
+            val shelf = sections.firstNotNullOfOrNull { it.musicShelfRenderer }
             SearchResult(
                 items =
                     shelf
@@ -290,6 +308,7 @@ object YouTube {
                         ?.getItems()
                         ?.mapNotNull(SearchPage::toYTItem)
                         .orEmpty(),
+                correction = sections.searchCorrection(),
                 continuation = shelf?.continuations?.getContinuation(),
             )
         }
@@ -1288,19 +1307,14 @@ object YouTube {
                                 ?.url!!,
                         explicit = AlbumPage.isExplicit(header),
                     )
+                val songs = if (withSongs) albumSongs(playlistId, albumItem).getOrThrow() else emptyList()
                 return@runCatching AlbumPage(
                     album = albumItem,
-                    songs =
-                        if (withSongs) {
-                            albumSongs(
-                                playlistId,
-                                albumItem,
-                            ).getOrThrow()
-                        } else {
-                            emptyList()
-                        },
+                    songs = songs,
                     otherVersions = AlbumPage.otherVersions(response, albumItem),
                     durationText = AlbumPage.durationText(header),
+                    description = header?.descriptionText,
+                    playCounts = AlbumPage.playCounts(response, songs),
                 )
             }
         }
@@ -1354,11 +1368,7 @@ object YouTube {
                         ?.mapNotNull {
                             AlbumPage.getSong(it, album)
                         }.orEmpty()
-                continuation =
-                    response.continuationContents
-                        ?.musicPlaylistShelfContinuation
-                        ?.continuations
-                        ?.getContinuation()
+                continuation = AlbumPage.songsContinuation(response)
             }
             songs
         }
@@ -1366,6 +1376,15 @@ object YouTube {
     suspend fun artist(browseId: String): Result<ArtistPage> =
         runCatching {
             ArtistPage.fromBrowseResponse(browseId, innerTube.browse(currentMusicClient(), browseId).parsedBody<BrowseResponse>())
+        }
+
+    /** The artist's longer list of popular songs; empty when it does not match [known], the page's own. */
+    suspend fun artistPopularSongs(
+        browseId: String,
+        known: Set<String>,
+    ): Result<List<SongItem>> =
+        runCatching {
+            popularSongs(innerTube.browse(ANDROID_MUSIC_PAGES, browseId, fieldMask = POPULAR_SONGS_FIELDS).parsedBody<JsonObject>(), known)
         }
 
     suspend fun artistItems(endpoint: BrowseEndpoint): Result<ArtistItemsPage> =
@@ -1653,6 +1672,7 @@ object YouTube {
                         ?.sectionListRenderer
                         ?.continuations
                         ?.getContinuation(),
+                description = header.descriptionText,
                 trackCount = PlaylistPage.trackCountFrom(header.secondSubtitle),
             )
         }
@@ -1780,58 +1800,9 @@ object YouTube {
             )
         }
 
-    suspend fun explore(): Result<ExplorePage> =
-        runCatching {
-            val response = innerTube.browse(currentMusicClient(), browseId = "FEmusic_explore").parsedBody<BrowseResponse>()
-            ExplorePage(
-                newReleaseAlbums =
-                    response.contents
-                        ?.singleColumnBrowseResultsRenderer
-                        ?.tabs
-                        ?.firstOrNull()
-                        ?.tabRenderer
-                        ?.content
-                        ?.sectionListRenderer
-                        ?.contents
-                        ?.find {
-                            it.musicCarouselShelfRenderer
-                                ?.header
-                                ?.musicCarouselShelfBasicHeaderRenderer
-                                ?.moreContentButton
-                                ?.buttonRenderer
-                                ?.navigationEndpoint
-                                ?.browseEndpoint
-                                ?.browseId == "FEmusic_new_releases_albums"
-                        }?.musicCarouselShelfRenderer
-                        ?.contents
-                        ?.mapNotNull { it.musicTwoRowItemRenderer }
-                        ?.mapNotNull(NewReleaseAlbumPage::fromMusicTwoRowItemRenderer)
-                        .orEmpty(),
-                moodAndGenres =
-                    response.contents
-                        ?.singleColumnBrowseResultsRenderer
-                        ?.tabs
-                        ?.firstOrNull()
-                        ?.tabRenderer
-                        ?.content
-                        ?.sectionListRenderer
-                        ?.contents
-                        ?.find {
-                            it.musicCarouselShelfRenderer
-                                ?.header
-                                ?.musicCarouselShelfBasicHeaderRenderer
-                                ?.moreContentButton
-                                ?.buttonRenderer
-                                ?.navigationEndpoint
-                                ?.browseEndpoint
-                                ?.browseId == "FEmusic_moods_and_genres"
-                        }?.musicCarouselShelfRenderer
-                        ?.contents
-                        ?.mapNotNull { it.musicNavigationButtonRenderer }
-                        ?.mapNotNull(MoodAndGenres.Companion::fromMusicNavigationButtonRenderer)
-                        .orEmpty(),
-            )
-        }
+    /** Who performed, wrote and produced a song; empty for a music video, which YouTube Music lists none for. */
+    suspend fun songCredits(videoId: String): Result<List<SongCredit>> =
+        runCatching { songCredits(innerTube.browse(currentMusicClient(), browseId = "MPTC$videoId").parsedBody<JsonObject>()) }
 
     suspend fun newReleaseAlbums(): Result<List<AlbumItem>> =
         runCatching {
@@ -1889,45 +1860,8 @@ object YouTube {
                         ?.content
                         ?.sectionListRenderer
                         ?.contents
-                        ?.mapNotNull { content ->
-                            when {
-                                content.gridRenderer != null -> {
-                                    BrowseResult.Item(
-                                        title =
-                                            content.gridRenderer.header
-                                                ?.gridHeaderRenderer
-                                                ?.title
-                                                ?.runs
-                                                ?.firstOrNull()
-                                                ?.text,
-                                        items =
-                                            content.gridRenderer.items
-                                                .mapNotNull(GridRenderer.Item::musicTwoRowItemRenderer)
-                                                .mapNotNull(RelatedPage.Companion::fromMusicTwoRowItemRenderer),
-                                    )
-                                }
-
-                                content.musicCarouselShelfRenderer != null -> {
-                                    BrowseResult.Item(
-                                        title =
-                                            content.musicCarouselShelfRenderer.header
-                                                ?.musicCarouselShelfBasicHeaderRenderer
-                                                ?.title
-                                                ?.runs
-                                                ?.firstOrNull()
-                                                ?.text,
-                                        items =
-                                            content.musicCarouselShelfRenderer.contents
-                                                .mapNotNull(MusicCarouselShelfRenderer.Content::musicTwoRowItemRenderer)
-                                                .mapNotNull(RelatedPage.Companion::fromMusicTwoRowItemRenderer),
-                                    )
-                                }
-
-                                else -> {
-                                    null
-                                }
-                            }
-                        }.orEmpty(),
+                        ?.mapNotNull(BrowseResult.Item::from)
+                        .orEmpty(),
             )
         }
 
@@ -2276,6 +2210,23 @@ object YouTube {
                 .toVideoCategory()
         }
 
+    /**
+     * What YouTube Music holds [videoId] to be, and its length: a search lists a music video that is also
+     * in a podcast as an episode, without either. Only the two fields are asked for.
+     */
+    suspend fun musicVideoFacts(videoId: String): Result<MusicVideoFacts> =
+        runCatching {
+            innerTube
+                .player(
+                    currentMusicClient(),
+                    videoId,
+                    playlistId = null,
+                    signatureTimestamp = null,
+                    fieldMask = MUSIC_VIDEO_FIELDS,
+                ).body<JsonObject>()
+                .toMusicVideoFacts()
+        }
+
     /** [videoId]'s details and microformat, in the app's content language; no streams are needed from it. */
     suspend fun videoSummary(videoId: String): Result<PlayerResponse> =
         runCatching {
@@ -2509,12 +2460,17 @@ object YouTube {
                 relatedEndpoint = relatedBrowseEndpoint,
                 continuation = playlistPanelRenderer.continuations?.getContinuation(),
                 endpoint = endpoint,
+                radioFilters =
+                    radioFilters(
+                        watchNextTabs
+                            ?.firstOrNull()
+                            ?.tabRenderer
+                            ?.content
+                            ?.musicQueueRenderer
+                            ?.subHeaderChipCloud,
+                    ),
             )
         }
-
-    /** The music `/next` response for [videoId] as plain JSON, for the song↔video pairing its queue carries. */
-    suspend fun musicNextJson(videoId: String): Result<JsonObject> =
-        runCatching { innerTube.next(currentMusicClient(), videoId, null, null, null, null).parsedBody<JsonObject>() }
 
     private fun NextResponse.lyricsBrowseEndpoint(): BrowseEndpoint? =
         contents.singleColumnMusicWatchNextResultsRenderer
@@ -2538,7 +2494,11 @@ object YouTube {
 
     suspend fun timedLyrics(endpoint: BrowseEndpoint): Result<List<TimedLyricLine>> =
         runCatching {
-            timedLyricLines(innerTube.browse(ANDROID_MUSIC, endpoint.browseId, endpoint.params).parsedBody<JsonObject>())
+            timedLyricLines(
+                innerTube
+                    .browse(ANDROID_MUSIC, endpoint.browseId, endpoint.params, fieldMask = TIMED_LYRICS_FIELDS)
+                    .parsedBody<JsonObject>(),
+            )
         }
 
     suspend fun lyrics(endpoint: BrowseEndpoint): Result<String?> =
@@ -2559,6 +2519,10 @@ object YouTube {
         runCatching {
             RelatedPage.fromBrowseResponse(innerTube.browse(currentMusicClient(), endpoint.browseId).parsedBody<BrowseResponse>())
         }
+
+    /** Every song of a playlist in one answer, however long it is. */
+    suspend fun playlistSongList(playlistId: String): Result<List<PlaylistSongEntry>> =
+        runCatching { playlistSongEntries(innerTube.playlistSongList(currentMusicClient(), playlistId).parsedBody<JsonObject>()) }
 
     suspend fun queue(
         videoIds: List<String>? = null,
@@ -2685,6 +2649,7 @@ object YouTube {
     const val MAX_GET_QUEUE_SIZE = 1000
 
     private const val VIDEO_CATEGORY_FIELDS = "microformat.playerMicroformatRenderer.category"
+    private const val MUSIC_VIDEO_FIELDS = "videoDetails(musicVideoType,lengthSeconds)"
 
     /**
      * One page of the reel feed: the seedless first page for a null token, else the page a

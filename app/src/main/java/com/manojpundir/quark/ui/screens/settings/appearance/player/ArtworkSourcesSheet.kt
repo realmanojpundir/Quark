@@ -41,6 +41,8 @@ import com.manojpundir.quark.ui.components.shared.QuarkSheetHeader
 import com.manojpundir.quark.ui.components.shared.QuarkSwitch
 import com.manojpundir.quark.ui.components.shared.LocalDpadNavigation
 import com.manojpundir.quark.ui.components.shared.ReorderHandle
+import com.manojpundir.quark.ui.components.shared.artworkSourceDescription
+import com.manojpundir.quark.ui.components.shared.artworkSourceLabel
 import com.manojpundir.quark.ui.components.shared.rememberQuarkSheetState
 import sh.calvin.reorderable.ReorderableColumn
 

@@ -4,8 +4,8 @@
  * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  *
  * This recommendation algorithm (QuarkNeuroEngine) is the intellectual property
- * of the Quark project. Any use of this code in other projects must
- * explicitly credit "Quark Android Client" and link back to the original repository.
+ * of the Flow project. Any use of this code in other projects must
+ * explicitly credit "Flow Android Client" and link back to the original repository.
  */
 
 package com.manojpundir.quark.data.recommendation
@@ -70,6 +70,7 @@ internal object NeuroClusters {
         normalizeLemma: (String) -> String,
         tagAffinities: Map<String, Double> = emptyMap(),
         channelEdges: Map<String, Double> = emptyMap(),
+        contextGroups: List<List<String>> = emptyList(),
     ): List<TopicCluster> {
         // Nodes: strip domain tags, keep the strongest score per base word.
         val scores = HashMap<String, Double>()
@@ -78,6 +79,17 @@ internal object NeuroClusters {
             if (NeuroText.isTopicSized(base)) scores.merge(base, score, ::maxOf)
         }
         if (scores.isEmpty()) return emptyList()
+
+        // Topics already grouped by the titles they were watched in ([NeuroTopicContexts]) keep
+        // that group; the links below only sort out the rest, such as picks never watched.
+        val grouped = contextGroups.map { group -> group.filter { it in scores }.distinct() }.filter { it.isNotEmpty() }
+        val known = scores.toMap()
+        grouped.forEach { group -> group.forEach(scores::remove) }
+
+        fun clusterOf(members: List<String>): TopicCluster {
+            val sorted = members.sortedWith(compareByDescending<String> { known.getValue(it) }.thenBy { it })
+            return TopicCluster(representative = sorted.first(), topics = sorted, mass = members.sumOf { known.getValue(it) })
+        }
 
         val adjacency = HashMap<String, HashMap<String, Double>>()
 
@@ -173,17 +185,9 @@ internal object NeuroClusters {
             iteration++
         }
 
-        return labels.entries
-            .groupBy({ it.value }, { it.key })
-            .values
-            .map { members ->
-                val sorted = members.sortedWith(compareByDescending<String> { scores.getValue(it) }.thenBy { it })
-                TopicCluster(
-                    representative = sorted.first(),
-                    topics = sorted,
-                    mass = members.sumOf { scores.getValue(it) },
-                )
-            }.sortedWith(compareByDescending<TopicCluster> { it.mass }.thenBy { it.representative })
+        return (labels.entries.groupBy({ it.value }, { it.key }).values + grouped)
+            .map(::clusterOf)
+            .sortedWith(compareByDescending<TopicCluster> { it.mass }.thenBy { it.representative })
     }
 
     /**

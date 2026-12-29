@@ -4,6 +4,7 @@ import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.manojpundir.quark.R
 import com.manojpundir.quark.data.local.PlaylistRepository
+import com.manojpundir.quark.data.local.VideoHistoryEntry
 import com.manojpundir.quark.data.local.ViewHistory
 import com.manojpundir.quark.data.local.WatchLaterCleanup
 import com.manojpundir.quark.data.model.Video
@@ -110,29 +111,52 @@ class VideoFeedbackUseCase
 
         /**
          * Records [video] as watched to the end, so every card shows it full. The engine learns only
-         * the part that was played: the action also dismisses videos nobody watched.
+         * the part that was played, and only once: the action also dismisses videos nobody watched, and
+         * a view it already learned from, or will when the view ends ([gradedAtEnd]), is not taught again.
          */
-        suspend fun markWatched(video: Video): FeedbackUndo {
+        suspend fun markWatched(
+            video: Video,
+            gradedAtEnd: Boolean = false,
+        ): FeedbackUndo {
             val history = HistoryBefore(viewHistory.getEntries(listOf(video.id)).firstOrNull())
             val brain =
-                playedFraction(history.entry?.position, history.entry?.duration)?.let { played ->
-                    QuarkNeuroEngine.onVideoInteraction(context, video, InteractionType.WATCHED, percentWatched = played)
-                }
+                playedFraction(history.entry?.position, history.entry?.duration)
+                    ?.takeUnless { gradedAtEnd || QuarkNeuroEngine.hasLearnedWatch(context, video.id) }
+                    ?.let { played -> QuarkNeuroEngine.onVideoInteraction(context, video, InteractionType.WATCHED, percentWatched = played) }
             val durationMs = if (video.duration > 0) video.duration * 1000L else 1000L
-            viewHistory.savePlaybackPosition(
-                videoId = video.id,
-                position = durationMs,
-                duration = durationMs,
-                title = video.title,
-                thumbnailUrl = video.thumbnailUrl.ifEmpty { ThumbnailUrlResolver.buildHighQualityYoutubeThumbnail(video.id) },
-                channelName = video.channelName,
-                channelId = video.channelId,
-                isMusic = false,
-                isShort = video.isShort,
-            )
+            tellPlayer(video.id, marked = true)
+            try {
+                viewHistory.savePlaybackPosition(
+                    videoId = video.id,
+                    position = durationMs,
+                    duration = durationMs,
+                    title = video.title,
+                    thumbnailUrl = video.thumbnailUrl.ifEmpty { ThumbnailUrlResolver.buildHighQualityYoutubeThumbnail(video.id) },
+                    channelName = video.channelName,
+                    channelId = video.channelId,
+                    isMusic = false,
+                    isShort = video.isShort,
+                )
+            } catch (e: Exception) {
+                tellPlayer(video.id, marked = false)
+                throw e
+            }
+            // The row now reads as played to the end, which the engine must not take for a watch when it reads the history again.
+            val noted =
+                !video.isShort &&
+                    runCatching { QuarkNeuroEngine.noteMarkedWatched(context, video.id, shareOf(history.entry), stillPlaying = gradedAtEnd) }
+                        .getOrDefault(false)
             FeedInvalidationBus.emit(FeedInvalidationBus.Event.MarkedWatched(video.id))
             val watchLater = watchLaterCleanup.onFinished(video.id)
-            return FeedbackUndo(video, brain = brain, history = history, watchLater = watchLater, returnsToFeeds = true)
+            return FeedbackUndo(
+                video,
+                brain = brain,
+                history = history,
+                watchLater = watchLater,
+                returnsToFeeds = true,
+                markedWatched = true,
+                markNoted = noted,
+            )
         }
 
         /**
@@ -141,19 +165,36 @@ class VideoFeedbackUseCase
          */
         suspend fun markUnwatched(video: Video): FeedbackUndo {
             val history = HistoryBefore(viewHistory.getEntries(listOf(video.id)).firstOrNull())
+            tellPlayer(video.id, marked = false)
             viewHistory.clearProgress(video.id)
-            return FeedbackUndo(video, history = history)
+            return FeedbackUndo(video, history = history, markedWatched = false)
         }
 
         /** Puts back everything [undo] recorded, newest change first. */
         suspend fun undo(undo: FeedbackUndo) {
             if (undo.watchLater.isNotEmpty()) playlistRepository.restorePlaylistVideos(undo.watchLater)
+            undo.markedWatched?.let { marked -> tellPlayer(undo.video.id, marked = !marked) }
             undo.history?.let { before ->
                 val entry = before.entry
                 if (entry == null) viewHistory.clearVideoHistory(undo.video.id) else viewHistory.restoreEntry(entry)
             }
             undo.ledger?.let(videoStats::onActionUndone)
             undo.brain?.let { QuarkNeuroEngine.revert(context, it) }
+            if (undo.markNoted) QuarkNeuroEngine.forgetMarkedWatched(context, undo.video.id)
             if (undo.returnsToFeeds) FeedInvalidationBus.emit(FeedInvalidationBus.Event.Restored(undo.video))
         }
+
+        private fun shareOf(row: VideoHistoryEntry?): Float =
+            if (row == null ||
+                row.duration <= 0L
+            ) {
+                0f
+            } else {
+                row.position.toFloat() / row.duration
+            }
+
+        private fun tellPlayer(
+            videoId: String,
+            marked: Boolean,
+        ) = FeedInvalidationBus.emit(FeedInvalidationBus.Event.WatchedMark(videoId, marked))
     }

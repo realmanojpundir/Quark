@@ -5,7 +5,7 @@ import com.manojpundir.quark.data.model.Video
 import com.manojpundir.quark.data.model.toVideo
 
 /** A like as a row of the Liked videos page; when it was liked stands in for when it was added. */
-internal fun LikedVideoInfo.toPlaylistVideo(): Video = toVideo().copy(timestamp = 0L, viewCount = 0L, addedAtInPlaylist = likedAt)
+internal fun LikedVideoInfo.toPlaylistVideo(): Video = toVideo().copy(viewCount = 0L, addedAtInPlaylist = likedAt)
 
 /** This like with what YouTube reports for the video, keeping any title or picture it already had. */
 internal fun LikedVideoInfo.withDetailsOf(video: Video): LikedVideoInfo =

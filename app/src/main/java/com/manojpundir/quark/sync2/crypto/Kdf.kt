@@ -4,7 +4,7 @@ import com.manojpundir.quark.sync.crypto.SyncCrypto
 import java.nio.ByteBuffer
 import java.security.MessageDigest
 
-private val PREFIX = "FLOW-SYNC/2 ".toByteArray(Charsets.US_ASCII)
+private val PREFIX = "QUARK-SYNC/2 ".toByteArray(Charsets.US_ASCII)
 private val SEPARATOR = byteArrayOf(0)
 
 /** The protocol prefix for labels used as AAD or signature context. */

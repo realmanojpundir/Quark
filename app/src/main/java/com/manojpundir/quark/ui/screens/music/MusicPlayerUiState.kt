@@ -7,6 +7,7 @@ import com.manojpundir.quark.data.local.LyricsGlow
 import com.manojpundir.quark.data.lyrics.LyricsCandidate
 import com.manojpundir.quark.data.lyrics.LyricsEntry
 import com.manojpundir.quark.data.music.model.MusicTrack
+import com.manojpundir.quark.innertube.pages.RadioFilter
 import com.manojpundir.quark.player.RepeatMode
 
 data class MusicPlayerUiState(
@@ -29,6 +30,7 @@ data class MusicPlayerUiState(
     val playingFrom: String = "",
     val endlessRadioEnabled: Boolean = true,
     val isRadioLoading: Boolean = false,
+    val radioFilters: List<RadioFilter> = emptyList(),
     val downloadedTrackIds: Set<String> = emptySet(),
     val lyricsProviderName: String = "",
     val lyricsSyncOffsetMs: Long = 0L,
@@ -37,7 +39,6 @@ data class MusicPlayerUiState(
     val lyricsShowRomanization: Boolean = true,
     val lyricsAutoRomanize: Boolean = false,
     val lyricsRomanizationOnly: Boolean = false,
-    val lyricsKeepScreenOn: Boolean = false,
     val lyricsBlurOtherLines: Boolean = true,
     val lyricsAnimationStyle: LyricsAnimationStyle = LyricsAnimationStyle.CADENCE,
     val lyricsGlow: LyricsGlow = LyricsGlow.NORMAL,

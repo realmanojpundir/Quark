@@ -96,8 +96,8 @@ class VideoDownloadManager
     ) {
         companion object {
             private const val TAG = "VideoDownloadManager"
-            const val VIDEO_DIR = "Quark"
-            const val AUDIO_DIR = "Quark"
+            const val VIDEO_DIR = "Flow"
+            const val AUDIO_DIR = "Flow"
             private const val STAGING_DIR = "staging"
             private const val INTERNAL_DIR = "downloads"
 
@@ -538,6 +538,7 @@ class VideoDownloadManager
                         duration = dwi.download.duration.toInt(),
                         viewCount = dwi.download.viewCount,
                         uploadDate = "",
+                        timestamp = 0L,
                         description = dwi.download.description,
                         likeCount = dwi.download.likeCount,
                     ),

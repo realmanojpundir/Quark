@@ -153,7 +153,14 @@ internal class HomeLoadMoreSources(
         val seedIds = QuarkNeuroEngine.selectRelatedSeeds(seedInputs, LOAD_MORE_GRAPH_SEEDS, longTermInputs)
         if (seedIds.isEmpty()) return 0
 
-        val graphFetch = feedSources.fetchRelatedGraph(seedInputs + longTermInputs, seedIds, session::cacheFilters)
+        val graphFetch =
+            feedSources.fetchRelatedGraph(
+                seedInputs + longTermInputs,
+                seedIds,
+                session::cacheFilters,
+                userSubs,
+                session.watchedVideoIds.value,
+            )
         val graphCandidates =
             graphFetch.candidates
                 .filterValidGraph()
@@ -161,19 +168,22 @@ internal class HomeLoadMoreSources(
                 .filterRecentHomeSuggestionGraph(now)
         val graphMetadata = graphCandidates.associateBy { it.video.id }
         val graphRanked =
-            QuarkNeuroEngine.shareByInterest(
-                demoteByFit(
-                    applyGraphBoost(
-                        QuarkNeuroEngine.rank(
-                            graphCandidates.map { it.video },
-                            userSubs,
-                            NeuroScoring.LANE_RELEVANCE_FLOOR,
-                            session.snapshotTrace,
+            seedsInTurn(
+                QuarkNeuroEngine.shareByInterest(
+                    demoteByFit(
+                        applyGraphBoost(
+                            QuarkNeuroEngine.rank(
+                                graphCandidates.map { it.video },
+                                userSubs,
+                                NeuroScoring.LANE_RELEVANCE_FLOOR,
+                                session.snapshotTrace,
+                            ),
+                            graphMetadata,
                         ),
-                        graphMetadata,
+                        taste,
                     ),
-                    taste,
                 ),
+                graphMetadata,
             )
         val graphStartIndex = page.size
         addUniquePageVideos(
@@ -226,7 +236,13 @@ internal class HomeLoadMoreSources(
             QuarkNeuroEngine.selectRelatedSeeds(fallbackInputs, LOAD_MORE_FALLBACK_SEEDS, fallbackLongTerm)
         if (fallbackSeeds.isNotEmpty() && isCurrent()) {
             val fallbackFetch =
-                feedSources.fetchRelatedGraph(fallbackInputs + fallbackLongTerm, fallbackSeeds, session::cacheFilters)
+                feedSources.fetchRelatedGraph(
+                    fallbackInputs + fallbackLongTerm,
+                    fallbackSeeds,
+                    session::cacheFilters,
+                    userSubs,
+                    session.watchedVideoIds.value,
+                )
             val fallbackCandidates =
                 fallbackFetch.candidates
                     .filterValidGraph()
@@ -234,19 +250,22 @@ internal class HomeLoadMoreSources(
                     .filterRecentHomeSuggestionGraph(now)
             val fallbackMetadata = fallbackCandidates.associateBy { it.video.id }
             val fallbackRanked =
-                QuarkNeuroEngine.shareByInterest(
-                    demoteByFit(
-                        applyGraphBoost(
-                            QuarkNeuroEngine.rank(
-                                fallbackCandidates.map { it.video },
-                                userSubs,
-                                NeuroScoring.LANE_RELEVANCE_FLOOR,
-                                session.snapshotTrace,
+                seedsInTurn(
+                    QuarkNeuroEngine.shareByInterest(
+                        demoteByFit(
+                            applyGraphBoost(
+                                QuarkNeuroEngine.rank(
+                                    fallbackCandidates.map { it.video },
+                                    userSubs,
+                                    NeuroScoring.LANE_RELEVANCE_FLOOR,
+                                    session.snapshotTrace,
+                                ),
+                                fallbackMetadata,
                             ),
-                            fallbackMetadata,
+                            taste,
                         ),
-                        taste,
                     ),
+                    fallbackMetadata,
                 )
             val fallbackStartIndex = page.size
             addUniquePageVideos(

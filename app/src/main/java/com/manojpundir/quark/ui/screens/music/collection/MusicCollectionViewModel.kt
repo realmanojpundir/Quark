@@ -26,6 +26,7 @@ import com.manojpundir.quark.data.recommendation.music.DailyMixStore
 import com.manojpundir.quark.data.recommendation.music.graph.MusicGraphStore
 import com.manojpundir.quark.data.video.BackgroundDownloadQueuer
 import com.manojpundir.quark.data.video.downloader.collection.DownloadedCollections
+import com.manojpundir.quark.innertube.YouTube
 import com.manojpundir.quark.ui.components.shared.quickactions.QuickActionUndo
 import com.manojpundir.quark.ui.screens.music.MusicViewModel
 import com.manojpundir.quark.ui.screens.music.saveMusicCollection
@@ -52,7 +53,6 @@ import com.manojpundir.quark.data.music.PlaylistRepository as MusicLibrary
 
 private const val REMOTE_TIMEOUT_MS = 12_000L
 private const val TAG = "MusicCollectionVM"
-private const val MAX_PAGES = 60
 private const val SHARING_TIMEOUT_MS = 5_000L
 
 /**
@@ -156,29 +156,36 @@ class MusicCollectionViewModel
             moreJob =
                 viewModelScope.launch(PerformanceDispatcher.networkIO) {
                     _state.update { it.copy(isLoadingMore = true, moreFailed = false) }
-                    val (tracks, next) = YouTubeMusicService.fetchPlaylistContinuation(details.id, token)
+                    val page = YouTubeMusicService.fetchPlaylistContinuation(details.id, token)
                     _state.update { state ->
                         val current = state.details ?: return@update state
-                        if (tracks.isEmpty() && next == null) {
+                        if (page == null) {
                             state.copy(isLoadingMore = false, moreFailed = true)
                         } else {
-                            state.copy(details = current.appending(tracks, next), isLoadingMore = false)
+                            state.copy(details = current.appending(page.first, page.second), isLoadingMore = false)
                         }
                     }
+                    val loaded = _state.value
+                    if (page != null && loaded.isSaved && !loaded.isOwn) loaded.details?.let { storeSavedCopy(it) }
                 }
+        }
+
+        /** Every song's name in one request, so a search covers songs whose page is not loaded yet. */
+        fun loadSongList() {
+            val details = _state.value.details ?: return
+            if (details.continuation == null || _state.value.songList != SongList.NotAsked) return
+            _state.update { it.copy(songList = SongList.Loading) }
+            viewModelScope.launch(PerformanceDispatcher.networkIO) {
+                val songs = withTimeoutOrNull(REMOTE_TIMEOUT_MS) { YouTube.playlistSongList(details.id).getOrNull() }.orEmpty()
+                val list = if (songs.isEmpty()) SongList.Unavailable else SongList.Ready(songs.map { it.toMusicTrack() })
+                _state.update { it.copy(songList = list) }
+            }
         }
 
         /** Every page of a YouTube playlist, for saving, downloading or queueing the whole of it. */
         suspend fun loadAll(): PlaylistDetails? {
             moreJob?.join()
-            var details = _state.value.details ?: return null
-            var pages = 0
-            while (details.continuation != null && pages < MAX_PAGES) {
-                val (tracks, next) = YouTubeMusicService.fetchPlaylistContinuation(details.id, details.continuation.orEmpty())
-                if (tracks.isEmpty() && next == null) break
-                details = details.appending(tracks, next)
-                pages++
-            }
+            val details = _state.value.details?.withEveryPage() ?: return null
             _state.update { it.copy(details = details) }
             return details
         }
@@ -486,9 +493,14 @@ class MusicCollectionViewModel
                     needsFullRefresh(savedIds, remote, lastSyncedAt(), System.currentTimeMillis()) -> loadAll()
                     else -> null
                 }
-            if (complete == null || complete.continuation != null) return
+            if (complete != null) storeSavedCopy(complete)
+        }
+
+        /** Makes the saved songs those of [complete], which has to be the whole playlist. */
+        private suspend fun storeSavedCopy(complete: PlaylistDetails) {
+            if (complete.continuation != null) return
             runCatching {
-                savedCopyRefresh(savedIds, complete)?.let { tracks ->
+                savedCopyRefresh(playlists.getPlaylistVideoIds(collectionId), complete)?.let { tracks ->
                     playlists.syncSavedPlaylistVideos(collectionId, tracks.map { it.toStoredVideo() })
                 }
                 syncState.markSynced(collectionId, System.currentTimeMillis())

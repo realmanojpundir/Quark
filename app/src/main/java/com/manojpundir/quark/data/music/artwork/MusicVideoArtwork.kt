@@ -5,6 +5,7 @@ import com.manojpundir.quark.data.local.PlayerPreferences
 import com.manojpundir.quark.data.music.model.MusicTrack
 import com.manojpundir.quark.data.shorts.ShortsDashManifest
 import com.manojpundir.quark.data.shorts.selectShortVideoFormat
+import com.manojpundir.quark.innertube.MusicVideoFacts
 import com.manojpundir.quark.innertube.YouTube
 import com.manojpundir.quark.innertube.models.SongItem
 import com.manojpundir.quark.player.stream.InnerTubeVideoStreamExtractor
@@ -12,13 +13,11 @@ import com.manojpundir.quark.player.stream.PlaybackLoadResolver
 import com.manojpundir.quark.player.stream.durationMs
 import com.manojpundir.quark.player.stream.playableVideoFormats
 import com.manojpundir.quark.utils.PerformanceDispatcher
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.serialization.json.JsonElement
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -31,9 +30,10 @@ internal data class MusicVideoStream(
 
 /**
  * A song's official music video as its motion artwork, for songs the artwork service has no loop
- * for. A signed-in YouTube Music pairs a song with its video in the song's own `/next` answer; an
- * anonymous one never does, so without a session, or when that answer has no pairing, the video is
- * looked for with one video search and taken only when it is the song's own official video. The
+ * for. YouTube Music's answers no longer pair a song with its video, so the video is
+ * looked for with up to three video searches and taken only when it is the song's own official video. When
+ * none is, the podcast episodes those searches listed under the song's name are asked about, since labels
+ * put their official videos in podcasts too. The
  * pairing, found or not, is kept for the session. The video plays muted and apart from the song, as
  * a few short clips or whole, from one stream with a direct URL no taller than the chosen quality; a
  * video that only plays over SABR is skipped. Its URLs expire, so a resolved stream is reused for a
@@ -41,16 +41,13 @@ internal data class MusicVideoStream(
  */
 @Singleton
 class MusicVideoArtwork internal constructor(
-    private val signedIn: () -> Boolean,
-    private val fetchNext: suspend (String) -> JsonElement,
     private val searchVideos: suspend (String) -> List<SongItem>,
+    private val videoFacts: suspend (videoId: String) -> MusicVideoFacts,
     private val resolveStream: suspend (videoId: String, maxHeight: Int) -> MusicVideoStream?,
     private val now: () -> Long,
 ) {
     @Inject
     constructor(preferences: PlayerPreferences) : this(
-        signedIn = { YouTube.cookie != null },
-        fetchNext = { songId -> withContext(PerformanceDispatcher.networkIO) { YouTube.musicNextJson(songId).getOrThrow() } },
         searchVideos = { query ->
             withContext(PerformanceDispatcher.networkIO) {
                 YouTube
@@ -60,6 +57,7 @@ class MusicVideoArtwork internal constructor(
                     .filterIsInstance<SongItem>()
             }
         },
+        videoFacts = { videoId -> withContext(PerformanceDispatcher.networkIO) { YouTube.musicVideoFacts(videoId).getOrThrow() } },
         resolveStream = { videoId, maxHeight -> resolve(videoId, maxHeight, preferences.videoCodecPriority.first()) },
         now = SystemClock::elapsedRealtime,
     )
@@ -83,16 +81,21 @@ class MusicVideoArtwork internal constructor(
     private val pairings = HashMap<String, Pairing>()
     private val streams = HashMap<StreamKey, Resolved>()
 
+    /** The videos listeners picked themselves, by song, apart from [pairings] so a song set back to its own video finds it. */
+    private val picked = HashMap<String, String>()
+
     /**
-     * [track]'s music video, as [options] ask, or null when it has no official video or none that plays here. Throws
+     * [track]'s music video, or the [pickedVideoId] a listener chose for it, as [options] ask, or null when it has no official video or none that plays here. Throws
      * when no lookup could answer.
      */
     internal suspend fun loopFor(
         track: MusicTrack,
         options: MusicVideoArtworkOptions = MusicVideoArtworkOptions(),
+        pickedVideoId: String? = null,
     ): AnimatedLoop? =
         lock.withLock {
-            val videoId = pairedVideo(track) ?: return@withLock null
+            if (pickedVideoId != null) picked[track.videoId] = pickedVideoId else picked.remove(track.videoId)
+            val videoId = pickedVideoId ?: pairedVideo(track) ?: return@withLock null
             val key = StreamKey(videoId, options.quality.maxHeight)
             val kept = streams[key]?.takeIf { now() - it.atMs < if (it.stream != null) STREAM_REUSE_MS else NO_STREAM_REUSE_MS }
             val stream =
@@ -111,12 +114,15 @@ class MusicVideoArtwork internal constructor(
 
     /** Drops the streams resolved for [songId]'s video, whose URL no longer plays, so the next ask resolves it again. */
     internal suspend fun forgetStream(songId: String) {
-        lock.withLock { pairings[songId]?.videoId?.let(::dropStreams) }
+        lock.withLock { (picked[songId] ?: pairings[songId]?.videoId)?.let(::dropStreams) }
     }
 
     /** Drops everything kept for [songId], so its pairing is asked about again. */
     internal suspend fun forget(songId: String) {
-        lock.withLock { pairings.remove(songId)?.videoId?.let(::dropStreams) }
+        lock.withLock {
+            picked.remove(songId)?.let(::dropStreams)
+            pairings.remove(songId)?.videoId?.let(::dropStreams)
+        }
     }
 
     private fun dropStreams(videoId: String) {
@@ -128,23 +134,17 @@ class MusicVideoArtwork internal constructor(
         pairings[songId]
             ?.takeIf { now() - it.atMs < if (it.videoId != null) FOUND_TTL_MS else MISSING_TTL_MS }
             ?.let { return it.videoId }
-        var pairingFailed = false
-        if (signedIn()) {
-            val paired =
-                try {
-                    MusicVideoCounterpart.officialVideoFor(fetchNext(songId), songId)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    pairingFailed = true
-                    null
-                }
-            if (paired != null) return keep(songId, paired)
+        return keep(songId, searchedVideo(track))
+    }
+
+    private suspend fun searchedVideo(track: MusicTrack): String? {
+        val episodes = LinkedHashSet<String>()
+        for (search in AnimatedArtworkLookup.videoSearches(track)) {
+            val rows = searchVideos(search)
+            MusicVideoMatch.officialVideo(track, rows)?.let { return it }
+            episodes += MusicVideoMatch.episodes(track, rows)
         }
-        val found = MusicVideoMatch.officialVideo(track, searchVideos(AnimatedArtworkLookup.songSearch(track)))
-        // A miss is kept only when every lookup answered: the pairing might yet have one.
-        if (found == null && pairingFailed) return null
-        return keep(songId, found)
+        return episodes.take(MAX_EPISODES_ASKED).firstOrNull { MusicVideoMatch.confirms(track, videoFacts(it)) }
     }
 
     private fun keep(
@@ -158,6 +158,7 @@ class MusicVideoArtwork internal constructor(
 
     private companion object {
         const val MAX_PAIRINGS = 500
+        const val MAX_EPISODES_ASKED = 3
         const val FOUND_TTL_MS = 24L * 60 * 60 * 1000
         const val MISSING_TTL_MS = 6L * 60 * 60 * 1000
 

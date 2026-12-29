@@ -161,7 +161,7 @@ suspend fun markSent(
 
 /**
  * A batch whose header can't be read is a payload error, which discards its object. A record the merges can't
- * read is left out and the rest still apply, as Flow Desktop does: discarding the object stopped every later
+ * read is left out and the rest still apply, as Quark Desktop does: discarding the object stopped every later
  * change from its sender, for good (#2789).
  */
 fun parseBatch(content: ByteArray): IncomingBatch {

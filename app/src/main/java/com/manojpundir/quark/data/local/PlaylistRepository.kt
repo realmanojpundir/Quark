@@ -5,10 +5,12 @@ import com.manojpundir.quark.data.local.dao.PlaylistWithCount
 import com.manojpundir.quark.data.local.dao.VideoDao
 import com.manojpundir.quark.data.local.entity.PlaylistEntity
 import com.manojpundir.quark.data.local.entity.PlaylistVideoCrossRef
+import com.manojpundir.quark.data.local.entity.StoredPlaylist
 import com.manojpundir.quark.data.local.entity.VideoEntity
 import com.manojpundir.quark.data.local.entity.coverUrl
 import com.manojpundir.quark.data.model.PlaylistInfo
 import com.manojpundir.quark.data.model.Video
+import com.manojpundir.quark.data.playlist.watchLaterEntries
 import com.manojpundir.quark.innertube.YouTube
 import com.manojpundir.quark.utils.relativedate.RelativeUploadDateParser
 import kotlinx.coroutines.flow.Flow
@@ -99,7 +101,10 @@ class PlaylistRepository
             return videos.any { it.id == videoId }
         }
 
-        suspend fun addToWatchLater(video: Video) {
+        suspend fun addToWatchLater(
+            video: Video,
+            savedAt: Long = System.currentTimeMillis(),
+        ) {
             try {
                 android.util.Log.d("PlaylistRepository", "Adding video to Watch Later: ${video.id}")
                 ensureFixedPlaylist(WATCH_LATER_ID)
@@ -109,13 +114,12 @@ class PlaylistRepository
                 updateVideoMetadata(video)
 
                 // Add relationship
-                val position = System.currentTimeMillis()
                 android.util.Log.d("PlaylistRepository", "Inserting cross-ref")
                 playlistDao.insertPlaylistVideoCrossRef(
                     PlaylistVideoCrossRef(
                         playlistId = WATCH_LATER_ID,
                         videoId = video.id,
-                        position = -position,
+                        position = -savedAt,
                     ),
                 )
                 android.util.Log.d("PlaylistRepository", "Successfully added to Watch Later")
@@ -123,6 +127,23 @@ class PlaylistRepository
                 android.util.Log.e("PlaylistRepository", "Failed to add to Watch Later", e)
                 throw e
             }
+        }
+
+        /**
+         * Adds [videos] at the top of Watch Later with the first of them first, skipping ones already
+         * there. Returns how many were added.
+         */
+        suspend fun addVideosToWatchLater(
+            videos: List<Video>,
+            savedAt: Long = System.currentTimeMillis(),
+        ): Int {
+            ensureFixedPlaylist(WATCH_LATER_ID)
+            val present = playlistDao.getVideoIdsInPlaylist(WATCH_LATER_ID).toHashSet()
+            val added = videos.filter { present.add(it.id) }
+            if (added.isEmpty()) return 0
+            videoDao.mergeMetadata(added.map(::normalizedEntity))
+            playlistDao.restorePlaylistVideos(watchLaterEntries(added.map(Video::id), savedAt))
+            return added.size
         }
 
         /**
@@ -234,7 +255,7 @@ class PlaylistRepository
 
         /**
          * Adds an imported playlist as the viewer's own, in the given order. Videos already in the
-         * library keep their stored metadata; the file only fills in ones Quark has never seen. Several
+         * library keep their stored metadata; the file only fills in ones Flow has never seen. Several
          * imported at once each take a different [createdAt], which is also the playlist's id.
          */
         suspend fun importPlaylist(
@@ -271,44 +292,39 @@ class PlaylistRepository
             return playlistId
         }
 
-        suspend fun saveExternalVideoPlaylist(
+        /**
+         * Saves a playlist or album the viewer does not own together with its [videos], as one change:
+         * saved in two, it could stay in the library with no songs in it (#2972).
+         */
+        suspend fun saveExternalPlaylist(
             id: String,
             name: String,
             description: String,
             thumbnailUrl: String,
+            isMusic: Boolean,
+            videos: List<Video>,
         ) {
-            val entity =
-                PlaylistEntity(
-                    id = id,
-                    name = name,
-                    description = description,
-                    thumbnailUrl = thumbnailUrl,
-                    isPrivate = false,
-                    createdAt = System.currentTimeMillis(),
-                    isMusic = false,
-                    isUserCreated = false,
-                )
-            playlistDao.insertPlaylist(entity)
-        }
-
-        suspend fun saveExternalMusicPlaylist(
-            id: String,
-            name: String,
-            description: String,
-            thumbnailUrl: String,
-        ) {
-            val entity =
-                PlaylistEntity(
-                    id = id,
-                    name = name,
-                    description = description,
-                    thumbnailUrl = thumbnailUrl,
-                    isPrivate = false,
-                    createdAt = System.currentTimeMillis(),
-                    isMusic = true,
-                    isUserCreated = false,
-                )
-            playlistDao.insertPlaylist(entity)
+            require(videos.isNotEmpty()) { "Nothing to save in $id" }
+            val now = System.currentTimeMillis()
+            val entries = videos.distinctBy { it.id }
+            videoDao.mergeMetadata(entries.map(::normalizedEntity))
+            playlistDao.insertPlaylistWithVideos(
+                playlist =
+                    PlaylistEntity(
+                        id = id,
+                        name = name,
+                        description = description,
+                        thumbnailUrl = entries.first().thumbnailUrl.ifEmpty { thumbnailUrl },
+                        isPrivate = false,
+                        createdAt = now,
+                        isMusic = isMusic,
+                        isUserCreated = false,
+                    ),
+                entries =
+                    entries.mapIndexed { index, video ->
+                        PlaylistVideoCrossRef(playlistId = id, videoId = video.id, position = index.toLong(), addedAt = now)
+                    },
+            )
         }
 
         /** Moves a stored playlist to the music library, or back to the video library. */
@@ -347,6 +363,17 @@ class PlaylistRepository
             covers.delete(playlistId)
         }
 
+        /**
+         * Deletes [playlistIds] and returns what [restorePlaylists] needs to put them back. Their picked
+         * covers stay on disk for that, until the next call finds their playlists gone.
+         */
+        suspend fun takePlaylists(playlistIds: List<String>): List<StoredPlaylist> {
+            covers.deleteAllExcept(playlistDao.getPlaylistIds())
+            return playlistDao.takePlaylists(playlistIds)
+        }
+
+        suspend fun restorePlaylists(playlists: List<StoredPlaylist>) = playlistDao.restorePlaylists(playlists)
+
         /** Sets the cover the viewer chose, a song's image URL; null goes back to the first entry's. */
         suspend fun setCustomCover(
             playlistId: String,
@@ -376,14 +403,15 @@ class PlaylistRepository
         /**
          * Appends [videos] to the end of the playlist, preserving the order they are given in.
          * Positions are a plain ascending ordering key here, unlike the negative "newest first"
-         * timestamps Watch Later and Saved Shorts stamp on their own rows.
+         * timestamps Watch Later and Saved Shorts stamp on their own rows. Returns how many were added;
+         * the rest were in the playlist already.
          */
         suspend fun addVideosToPlaylist(
             targetPlaylistId: String,
             videos: List<Video>,
-        ) {
-            if (videos.isEmpty()) return
-            try {
+        ): Int {
+            if (videos.isEmpty()) return 0
+            return try {
                 videoDao.mergeMetadata(videos.map(::normalizedEntity))
                 playlistDao.appendPlaylistVideos(targetPlaylistId, videos.map { it.id }, videos.first().thumbnailUrl)
             } catch (e: Exception) {
