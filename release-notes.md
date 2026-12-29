@@ -38,6 +38,7 @@ Enjoying Quark? Support development via **UPI**: realmanojpundir@okhdfcbank (Man
 - Genre pages show songs and music videos, with **See all** on mood shelves
 - Diagnostics reports now include video stall/buffer timing logs
 - On Android TV, **Stream client** is now the first option in **Settings → Network**
+- Local release builds now output APKs and mapping files directly to `app/build/outputs/` without creating a duplicate `app/Release/` folder
 
 ## Fixed
 

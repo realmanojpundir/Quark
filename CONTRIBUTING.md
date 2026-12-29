@@ -572,6 +572,9 @@ smoothly without losing local data:
 - **`versionCode` must increase on every release.**
 - **A tag build must never publish unsigned APKs.** `app/build.gradle.kts` falls back to
   `signingConfig = null` when no keystore is present.
+- **Single release output directory.** Release APKs and mapping files are written directly to
+  `app/build/outputs/apk/<flavor>/release/` and `app/build/outputs/mapping/<flavor>Release/`. Do not
+  re-add a duplicate mirror copy to `app/Release/`.
 
 ## 🎯 Areas We Need Help
 

@@ -234,9 +234,14 @@ Always use flavor-prefixed Gradle tasks:
 # Build debug APK (FOSS flavor)
 ./gradlew :app:assembleFossDebug
 
+# Build release APKs (GitHub flavor)
+./gradlew :app:assembleGithubRelease
+
 # Run unit tests
 ./gradlew :app:testGithubDebugUnitTest
 ```
+
+Release APKs and R8 mapping files are written directly to `app/build/outputs/apk/<flavor>/release/` (for example, `app/build/outputs/apk/github/release/Quark-release-universal.apk`) and `app/build/outputs/mapping/<flavor>Release/` — no separate `app/Release/` mirror folder is created.
 
 On Windows PowerShell, use `.\gradlew.bat` instead of `./gradlew`.
 

@@ -1,4 +1,3 @@
-import com.android.build.api.artifact.SingleArtifact
 import com.android.build.api.variant.BuildConfigField
 import com.android.build.api.variant.FilterConfiguration
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -310,31 +309,6 @@ androidComponents {
                     ?.identifier
                     ?: "universal"
             output.outputFileName.set("Quark-release-$abi.apk")
-        }
-    }
-
-    // Keep AGP's default build/outputs intact for CI, and mirror local release outputs into app/Release/<flavor>/release/.
-    // Skip when Android Studio's Generate Signed APK already injects its own destination (ExportApk.ApkPathForQuark.app).
-    val isCiBuild = providers.environmentVariable("CI").isPresent
-    val hasInjectedApkLocation = providers.gradleProperty("android.injected.apk.location").isPresent
-    if (!isCiBuild && !hasInjectedApkLocation) {
-        onVariants(selector().withBuildType("release")) { variant ->
-            val variantTitle = variant.name.replaceFirstChar { it.uppercaseChar() }
-            val flavorDir = variant.flavorName?.takeIf { it.isNotBlank() } ?: variant.name
-            val releaseDestDir = layout.projectDirectory.dir("Release/$flavorDir/release")
-            val apkDir = variant.artifacts.get(SingleArtifact.APK)
-            val mappingFile = variant.artifacts.get(SingleArtifact.OBFUSCATION_MAPPING_FILE)
-            val exportTask =
-                tasks.register<Sync>("export${variantTitle}ToRelease") {
-                    from(apkDir)
-                    from(mappingFile) {
-                        into("mapping")
-                    }
-                    into(releaseDestDir)
-                }
-            tasks.matching { it.name == "assemble$variantTitle" }.configureEach {
-                finalizedBy(exportTask)
-            }
         }
     }
 }
