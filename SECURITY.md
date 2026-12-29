@@ -36,7 +36,7 @@ Please do not disclose the issue publicly until a fix has shipped.
 Verify a downloaded release APK with the Android SDK build tools:
 
 ```bash
-apksigner verify --print-certs app-github-universal-release.apk
+apksigner verify --print-certs Quark-release-universal.apk
 ```
 
 Official release certificate SHA-256 fingerprint:

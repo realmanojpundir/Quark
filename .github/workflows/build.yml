@@ -281,11 +281,11 @@ jobs:
           apks=()
           if [ "${GITHUB_REF#refs/tags/v}" != "$GITHUB_REF" ]; then
             apks+=(
-              app/build/outputs/apk/github/release/app-github-universal-release.apk
-              app/build/outputs/apk/github/release/app-github-arm64-v8a-release.apk
-              app/build/outputs/apk/github/release/app-github-armeabi-v7a-release.apk
-              app/build/outputs/apk/github/release/app-github-x86_64-release.apk
-              app/build/outputs/apk/github/release/app-github-x86-release.apk
+              app/build/outputs/apk/github/release/Quark-release-universal.apk
+              app/build/outputs/apk/github/release/Quark-release-arm64-v8a.apk
+              app/build/outputs/apk/github/release/Quark-release-armeabi-v7a.apk
+              app/build/outputs/apk/github/release/Quark-release-x86_64.apk
+              app/build/outputs/apk/github/release/Quark-release-x86.apk
             )
           fi
           apks+=(
@@ -349,7 +349,7 @@ jobs:
           apks=(
             app/build/outputs/apk/foss/release/app-foss-arm64-v8a-release*.apk
             app/build/outputs/apk/github/nightly/app-github-arm64-v8a-nightly*.apk
-            app/build/outputs/apk/github/release/app-github-arm64-v8a-release*.apk
+            app/build/outputs/apk/github/release/Quark-release-arm64-v8a*.apk
           )
           test ${#apks[@]} -gt 0
           python3 .github/scripts/release_apk_guard.py "${apks[@]}"
@@ -362,11 +362,11 @@ jobs:
           expected=3
           if [ "${GITHUB_REF#refs/tags/v}" != "$GITHUB_REF" ]; then
             apks+=(
-              app/build/outputs/apk/github/release/app-github-universal-release*.apk
-              app/build/outputs/apk/github/release/app-github-arm64-v8a-release*.apk
-              app/build/outputs/apk/github/release/app-github-armeabi-v7a-release*.apk
-              app/build/outputs/apk/github/release/app-github-x86_64-release*.apk
-              app/build/outputs/apk/github/release/app-github-x86-release*.apk
+              app/build/outputs/apk/github/release/Quark-release-universal*.apk
+              app/build/outputs/apk/github/release/Quark-release-arm64-v8a*.apk
+              app/build/outputs/apk/github/release/Quark-release-armeabi-v7a*.apk
+              app/build/outputs/apk/github/release/Quark-release-x86_64*.apk
+              app/build/outputs/apk/github/release/Quark-release-x86*.apk
             )
             expected=8
           fi
@@ -407,7 +407,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: quark-github-universal-release-apk
-          path: app/build/outputs/apk/github/release/app-github-universal-release*.apk
+          path: app/build/outputs/apk/github/release/Quark-release-universal*.apk
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
@@ -417,7 +417,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: quark-github-arm64-release-apk
-          path: app/build/outputs/apk/github/release/app-github-arm64-v8a-release*.apk
+          path: app/build/outputs/apk/github/release/Quark-release-arm64-v8a*.apk
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
@@ -427,7 +427,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: quark-github-armeabi-v7a-release-apk
-          path: app/build/outputs/apk/github/release/app-github-armeabi-v7a-release*.apk
+          path: app/build/outputs/apk/github/release/Quark-release-armeabi-v7a*.apk
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
@@ -437,7 +437,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: quark-github-x86_64-release-apk
-          path: app/build/outputs/apk/github/release/app-github-x86_64-release*.apk
+          path: app/build/outputs/apk/github/release/Quark-release-x86_64*.apk
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
@@ -447,7 +447,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: quark-github-x86-release-apk
-          path: app/build/outputs/apk/github/release/app-github-x86-release*.apk
+          path: app/build/outputs/apk/github/release/Quark-release-x86*.apk
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
@@ -595,7 +595,7 @@ jobs:
       - name: Generate checksums
         run: |
           cd dist
-          sha256sum app-*.apk > checksums.txt
+          sha256sum Quark-release-*.apk app-foss-*.apk > checksums.txt
           cat checksums.txt
 
       - name: Get version from tag
@@ -619,11 +619,11 @@ jobs:
           body_path: release-notes.md
           generate_release_notes: false
           files: |
-            dist/app-github-universal-release.apk
-            dist/app-github-arm64-v8a-release.apk
-            dist/app-github-armeabi-v7a-release.apk
-            dist/app-github-x86_64-release.apk
-            dist/app-github-x86-release.apk
+            dist/Quark-release-universal.apk
+            dist/Quark-release-arm64-v8a.apk
+            dist/Quark-release-armeabi-v7a.apk
+            dist/Quark-release-x86_64.apk
+            dist/Quark-release-x86.apk
             dist/app-foss-universal-release.apk
             dist/app-foss-arm64-v8a-release.apk
             dist/app-foss-armeabi-v7a-release.apk

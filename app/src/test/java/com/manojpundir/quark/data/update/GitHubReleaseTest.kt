@@ -163,4 +163,33 @@ class GitHubReleaseTest {
             .isEqualTo("app-github-universal-release.apk")
         assertThat(selectApk(listOf(asset("app-foss-universal-release.apk")), listOf("arm64-v8a"))).isNull()
     }
+
+    @Test
+    fun `quark renamed release apks prefer device abi, fall back to universal, and ignore nightly and foss`() {
+        val quarkAssets =
+            listOf(
+                asset("app-foss-universal-release.apk"),
+                asset("app-foss-arm64-v8a-release.apk"),
+                asset("quark-nightly-42.apk"),
+                asset("Quark-release-armeabi-v7a.apk"),
+                asset("Quark-release-arm64-v8a.apk"),
+                asset("Quark-release-universal.apk"),
+                asset("Quark-release-x86.apk"),
+                asset("Quark-release-x86_64.apk"),
+            )
+        assertThat(selectApk(quarkAssets, listOf("arm64-v8a", "armeabi-v7a"))?.name)
+            .isEqualTo("Quark-release-arm64-v8a.apk")
+        assertThat(selectApk(quarkAssets, listOf("armeabi-v7a"))?.name)
+            .isEqualTo("Quark-release-armeabi-v7a.apk")
+        assertThat(selectApk(quarkAssets, listOf("x86_64"))?.name)
+            .isEqualTo("Quark-release-x86_64.apk")
+        assertThat(selectApk(quarkAssets, listOf("riscv64"))?.name)
+            .isEqualTo("Quark-release-universal.apk")
+        assertThat(
+            selectApk(
+                listOf(asset("Quark-release-arm64-v8a.apk"), asset("app-foss-universal-release.apk")),
+                listOf("x86_64"),
+            ),
+        ).isNull()
+    }
 }

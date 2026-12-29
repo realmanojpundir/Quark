@@ -61,7 +61,7 @@ Enjoying Quark? Support development via **UPI**: realmanojpundir@okhdfcbank (Man
 
 ## Downloads
 
-- **Recommended (most phones):** app-github-arm64-v8a-release.apk
-- **Older 32-bit Android:** app-github-armeabi-v7a-release.apk
-- **Universal (all devices):** app-github-universal-release.apk
-- **Emulators / x86 devices:** app-github-x86_64-release.apk or app-github-x86-release.apk
+- **Recommended (most phones):** Quark-release-arm64-v8a.apk
+- **Older 32-bit Android:** Quark-release-armeabi-v7a.apk
+- **Universal (all devices):** Quark-release-universal.apk
+- **Emulators / x86 devices:** Quark-release-x86_64.apk or Quark-release-x86.apk

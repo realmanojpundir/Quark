@@ -5,7 +5,7 @@
   <br><br>
 
   <p>
-    <a href="https://github.com/realmanojpundir/Quark/releases/latest/download/app-github-universal-release.apk"><img alt="Download Latest APK" src="https://img.shields.io/badge/DOWNLOAD_APK-LATEST_UNIVERSAL-E50914?style=for-the-badge&logo=android&logoColor=white"></a>
+    <a href="https://github.com/realmanojpundir/Quark/releases/latest/download/Quark-release-universal.apk"><img alt="Download Latest APK" src="https://img.shields.io/badge/DOWNLOAD_APK-LATEST_UNIVERSAL-E50914?style=for-the-badge&logo=android&logoColor=white"></a>
     &nbsp;
     <a href="https://github.com/realmanojpundir/Quark/releases/latest"><img alt="Latest Release" src="https://img.shields.io/github/v/release/realmanojpundir/Quark?style=for-the-badge&logo=github&logoColor=white&label=LATEST%20RELEASE&color=181717&labelColor=2B2B2B"></a>
   </p>
@@ -45,20 +45,20 @@
 
 | Option | Action | Details |
 | :--- | :---: | :--- |
-| **Direct APK Download** *(Recommended)* | <a href="https://github.com/realmanojpundir/Quark/releases/latest/download/app-github-universal-release.apk"><img alt="Download Latest APK" src="https://img.shields.io/badge/Download_APK-E50914?style=for-the-badge&logo=android&logoColor=white"></a> | Instantly downloads the **latest universal release** (`app-github-universal-release.apk`) for all Android 8.0+ devices |
+| **Direct APK Download** *(Recommended)* | <a href="https://github.com/realmanojpundir/Quark/releases/latest/download/Quark-release-universal.apk"><img alt="Download Latest APK" src="https://img.shields.io/badge/Download_APK-E50914?style=for-the-badge&logo=android&logoColor=white"></a> | Instantly downloads the **latest universal release** (`Quark-release-universal.apk`) for all Android 8.0+ devices |
 | **Latest Release Page** | <a href="https://github.com/realmanojpundir/Quark/releases/latest"><img alt="Open Latest Release" src="https://img.shields.io/github/v/release/realmanojpundir/Quark?style=for-the-badge&logo=github&logoColor=white&label=LATEST%20RELEASE&color=181717&labelColor=2B2B2B"></a> | Opens the latest GitHub release page with release notes, checksums &amp; all APK assets |
 | **All Releases** | <a href="https://github.com/realmanojpundir/Quark/releases"><img alt="Browse Releases" src="https://img.shields.io/badge/All_Releases-2B2B2B?style=for-the-badge&logo=git&logoColor=white"></a> | Browse version history, older builds &amp; changelogs |
 
 </div>
 
 > **Tip:** Both links above always point to the newest stable release automatically — no outdated links after future updates.  
-> **Current direct tag link (`v-1.0.3`):** [`app-github-universal-release.apk`](https://github.com/realmanojpundir/Quark/releases/download/v-1.0.3/app-github-universal-release.apk)
+> **Current direct tag link (`v-1.0.3`):** [`Quark-release-universal.apk`](https://github.com/realmanojpundir/Quark/releases/download/v-1.0.3/Quark-release-universal.apk)
 
 <details>
 <summary><b>How to install on Android</b></summary>
 <br>
 
-1. Tap **Download APK** above to download `app-github-universal-release.apk`.
+1. Tap **Download APK** above to download `Quark-release-universal.apk`.
 2. Open the downloaded file from your browser or **Files** app.
 3. If prompted, enable **Install unknown apps** for your browser / file manager.
 4. Tap **Install** and launch **Quark** — no Google account required.
