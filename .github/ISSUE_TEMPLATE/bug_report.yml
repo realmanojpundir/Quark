@@ -26,7 +26,7 @@ body:
     attributes:
       label: Quark version
       description: Use the exact version from Settings > About or a commit SHA. Do not write only "latest."
-      placeholder: "1.0.3 or 1a2b3c4"
+      placeholder: "1.0.5 or 1a2b3c4"
     validations:
       required: true
 

@@ -10,7 +10,7 @@ Features:
 - Background audio, audio-only mode, and Picture-in-Picture (PiP) video playback
 - Built-in SponsorBlock, DeArrow, and Return YouTube Dislike (RYD)
 - Offline video and audio downloads with audio track selection
-- Dedicated music player with synced lyrics, crossfade, equalizer, and song recognition
+- Dedicated music player with Podcasts, synced lyrics, in-place lyrics translation, crossfade, equalizer, 9 real-time audio effects, and song recognition
 - Quark Recap showing monthly, yearly, and all-time watching and listening stats
 - Multiple profiles, device sync, Play on remote control, app lock, and digital wellbeing limits
 - Import/export subscriptions, playlists, and history (including NewPipe and LibreTube formats)

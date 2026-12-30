@@ -52,7 +52,7 @@
 </div>
 
 > **Tip:** Both links above always point to the newest stable release automatically — no outdated links after future updates.  
-> **Current direct tag link (`v1.0.4`):** [`Quark-release-universal.apk`](https://github.com/realmanojpundir/Quark/releases/download/v1.0.4/Quark-release-universal.apk)
+> **Current direct tag link (`v1.0.5`):** [`Quark-release-universal.apk`](https://github.com/realmanojpundir/Quark/releases/download/v1.0.5/Quark-release-universal.apk)
 
 <details>
 <summary><b>How to install on Android</b></summary>
@@ -75,12 +75,12 @@
 | **Clean Video Player** | Smooth Media3 playback with classic YouTube-style **white circular buffering spinner** &amp; **circular Home pull-to-refresh**, clean top bar (Sleep Timer tucked cleanly inside player Settings), Background Play, PiP, and Audio-only mode. |
 | **Ad-Free &amp; Cleaner Viewing** | Built-in **SponsorBlock**, **DeArrow**, and **Return YouTube Dislike** support, plus interactive chapters, transcripts, comments, saved comments, notes, and live chat. |
 | **DJ Studio** | Built-in dual-deck turntable mixer with Crossfader, Automix, Auto-Fade, BPM sync, EQ &amp; trending audio presets, Sound FX, and YouTube + local `.mp3`/`.m4a` mixing. |
-| **Music &amp; Audio** | Dedicated Music tab with **Podcasts** chip (unfinished episodes, saved podcasts, progress/checkmarks), synced lyrics with **5 new animations** (Fermata, Vibrato, Marcato, Legato, Pizzicato), crossfade, equalizer, **9 live real-time audio effects** (Club, Open-Air, Folk, Lounge, Lo-fi, Slow + Reverb, Wash Out, Flanger, Echo), local media playback, lock screen controls, song recognition, and Last.fm / Libre.fm / ListenBrainz scrobbling. |
+| **Music &amp; Audio** | Dedicated Music tab with **Podcasts** chip (unfinished episodes, saved podcasts, progress/checkmarks), synced lyrics with **in-place translation** &amp; **5 animations** (Fermata, Vibrato, Marcato, Legato, Pizzicato), crossfade, equalizer, **9 live real-time audio effects** (Club, Open-Air, Folk, Lounge, Lo-fi, Slow + Reverb, Wash Out, Flanger, Echo), local media playback, lock screen controls, song recognition, and Last.fm / Libre.fm / ListenBrainz scrobbling. |
 | **In-App Updates** | GitHub flavor checks for new releases automatically and shows a Material 3 Expressive **Update Available dialog** with in-place download, verification, and install *(plus Skip &amp; full changelog view)*. |
 | **Privacy &amp; Control** | **Deep Quark Mode** (pause learning &amp; search history), optional separate **`auth` flavor** for YouTube sign-in (keeps `github` and `foss` sign-in free), **Quark Recap**, multiple profiles, device sync, Play on remote control, app lock, digital wellbeing limits, and full backup/restore. |
 | **Android TV &amp; Widgets** | Material 3 Android TV experience and customizable home screen widgets. |
 
-> **What's new in v1.0.4:** Added the optional separate **YouTube Sign-In (`auth`) flavor** (with **256 kbps Premium audio** and **keep playlists after sign-out**), **5 new lyrics animations** (Fermata, Vibrato, Marcato, Legato, Pizzicato) + refined Cadence, **Music Podcasts** hub &amp; episode resume, **Explore** tabs (**Podcasts, Shopping, Originals, Courses**), **Live Chat catch-up**, **Save Frame** camera button, **per-channel Shorts &amp; Live alerts**, **scheduled streams/premieres alert switch**, **navigation tab tap behavior**, and 10+ playback/localization/UI fixes — all while keeping Quark's brand, DJ Studio, Audio Effects, and 31 icons intact. See [`release-notes.md`](release-notes.md) for full release notes.
+> **What's new in v1.0.5:** Added **Translate Lyrics** right inside the lyrics actions sheet (in-place translation via your configured LibreTranslate/Lingva server or translator app handoff, with a copyable dialog), refactored **Lyrics Edit** to Compose's modern text field state, unified plain/synced lyrics fallback for Copy &amp; Translate, and migrated **SponsorBlock** segment serialization from Gson to `kotlinx.serialization` (preserving legacy stored JSON compatibility). Builds on v1.0.4's optional **`auth` flavor**, **5 new lyrics animations**, **Music Podcasts**, **Explore tabs**, **Live Chat catch-up**, and **Save Frame** button. See [`release-notes.md`](release-notes.md) for full release notes.
 
 ---
 

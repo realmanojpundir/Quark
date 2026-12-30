@@ -1,12 +1,14 @@
 package com.manojpundir.quark.data.model
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class SponsorBlockSegment(
-    @SerializedName("category") val category: String,
-    @SerializedName("segment") val segment: List<Float>,
-    @SerializedName("UUID") val uuid: String,
-    @SerializedName("actionType") val actionType: String,
+    @SerialName("category") val category: String,
+    @SerialName("segment") val segment: List<Float>,
+    @SerialName("UUID") val uuid: String,
+    @SerialName("actionType") val actionType: String,
 ) {
     val startTime: Float get() = if (segment.isNotEmpty()) segment[0] else 0f
     val endTime: Float get() = if (segment.size > 1) segment[1] else 0f

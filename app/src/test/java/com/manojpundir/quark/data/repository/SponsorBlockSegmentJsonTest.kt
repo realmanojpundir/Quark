@@ -44,5 +44,24 @@ class SponsorBlockSegmentJsonTest {
         assertThat(repository.parseSegments("")).isNull()
         assertThat(repository.parseSegments("   ")).isNull()
         assertThat(repository.parseSegments("{not json")).isNull()
+        assertThat(repository.parseSegments("null")).isNull()
+    }
+
+    @Test
+    fun `legacy stored json with UUID and unknown fields decodes cleanly`() {
+        val legacyJson =
+            """[{"category":"sponsor","segment":[2.0,9.5],"UUID":"legacy-uuid","actionType":"skip","extra":true}]"""
+
+        val parsed = repository.parseSegments(legacyJson)
+
+        assertThat(parsed).containsExactly(
+            SponsorBlockSegment(
+                category = "sponsor",
+                segment = listOf(2.0f, 9.5f),
+                uuid = "legacy-uuid",
+                actionType = "skip",
+            ),
+        )
+        assertThat(repository.serializeSegments(parsed.orEmpty())).contains("\"UUID\":\"legacy-uuid\"")
     }
 }

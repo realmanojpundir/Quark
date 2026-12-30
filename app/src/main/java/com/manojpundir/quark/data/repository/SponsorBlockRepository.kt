@@ -1,8 +1,6 @@
 package com.manojpundir.quark.data.repository
 
 import android.util.Log
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import com.manojpundir.quark.data.model.SponsorBlockCategories
 import com.manojpundir.quark.data.model.SponsorBlockSegment
 import com.manojpundir.quark.network.ProxyAwareClient
@@ -67,8 +65,6 @@ class SponsorBlockRepository
         private val http = ProxyAwareClient()
         private val client: OkHttpClient
             get() = http.get()
-        private val gson = Gson()
-        private val segmentListType = object : TypeToken<List<SponsorBlockSegment>>() {}.type
 
         /** Segments for [videoId]. Only a hash prefix of the id is sent; the match is picked here. */
         suspend fun getSegments(videoId: String): List<SponsorBlockSegment> =
@@ -124,14 +120,14 @@ class SponsorBlockRepository
         fun parseSegments(json: String?): List<SponsorBlockSegment>? {
             if (json.isNullOrBlank()) return null
             return try {
-                gson.fromJson(json, segmentListType)
-            } catch (e: Exception) {
+                hashedJson.decodeFromString<List<SponsorBlockSegment>>(json)
+            } catch (e: SerializationException) {
                 null
             }
         }
 
         /** Serialize segments for the download store, in the shape [parseSegments] reads back. */
-        fun serializeSegments(segments: List<SponsorBlockSegment>): String = gson.toJson(segments)
+        fun serializeSegments(segments: List<SponsorBlockSegment>): String = hashedJson.encodeToString(segments)
 
         /**
          * Submit a new SponsorBlock segment.

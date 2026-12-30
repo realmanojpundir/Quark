@@ -6,6 +6,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,6 +20,8 @@ import com.manojpundir.quark.R
 import com.manojpundir.quark.data.lyrics.LyricsCandidate
 import com.manojpundir.quark.data.lyrics.LyricsEntry
 import com.manojpundir.quark.data.lyrics.lrcText
+import com.manojpundir.quark.data.translation.Translation
+import com.manojpundir.quark.ui.components.shared.rememberTranslateAction
 import com.manojpundir.quark.ui.utils.rememberPickerLauncher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -62,6 +65,7 @@ internal class LyricsMenuState {
     var editOpen by mutableStateOf(false)
     var syncControlsOpen by mutableStateOf(false)
     var shareOpen by mutableStateOf(false)
+    var translateOpen by mutableStateOf(false)
 
     fun closeAll() {
         actionsOpen = false
@@ -69,6 +73,7 @@ internal class LyricsMenuState {
         editOpen = false
         syncControlsOpen = false
         shareOpen = false
+        translateOpen = false
     }
 }
 
@@ -88,6 +93,11 @@ internal fun LyricsMenuHost(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val clipboard = LocalClipboard.current
+    val translateAction = rememberTranslateAction()
+    val plainLyrics =
+        remember(menu.lyrics, menu.syncedLyrics) {
+            menu.lyrics?.takeIf { it.isNotBlank() } ?: menu.syncedLyrics.joinToString("\n") { it.text }
+        }
     var pendingSaveText by remember { mutableStateOf<String?>(null) }
     val saveLauncher =
         rememberPickerLauncher(
@@ -139,10 +149,9 @@ internal fun LyricsMenuHost(
                 },
             onEdit = { state.editOpen = true },
             onCopy = {
-                val text = menu.lyrics ?: menu.syncedLyrics.joinToString("\n") { it.text }
-                if (text.isNotBlank()) {
+                if (plainLyrics.isNotBlank()) {
                     scope.launch {
-                        clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(menu.trackTitle, text)))
+                        clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(menu.trackTitle, plainLyrics)))
                         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
                             Toast
                                 .makeText(context, R.string.lyrics_copied, Toast.LENGTH_SHORT)
@@ -156,6 +165,7 @@ internal fun LyricsMenuHost(
                 saveLauncher.launch(lyricsFileName(menu.trackTitle, menu.trackArtist, "lrc"))
             },
             onShare = { state.shareOpen = true },
+            onTranslate = plainLyrics.takeIf { it.isNotBlank() }?.let { { state.translateOpen = true } },
             onAlignChange = menu.onAlignChange,
             onDisplayChange = menu.onDisplayChange,
             onAdjustSync = { state.syncControlsOpen = true },
@@ -200,6 +210,37 @@ internal fun LyricsMenuHost(
             initialText = lrcText(menu.syncedLyrics, menu.lyrics),
             onApply = menu.onApplyEditedLyrics,
             onDismiss = { state.editOpen = false },
+        )
+    }
+
+    if (state.translateOpen && plainLyrics.isNotBlank()) {
+        var translation by remember(plainLyrics) { mutableStateOf<Translation?>(null) }
+        var isLoading by remember(plainLyrics) { mutableStateOf(true) }
+        LaunchedEffect(plainLyrics) {
+            isLoading = true
+            val result = translateAction.translate(plainLyrics)
+            if (result == null) {
+                state.translateOpen = false
+            } else {
+                translation = result
+                isLoading = false
+            }
+        }
+        LyricsTranslationDialog(
+            translatedText = translation?.text,
+            host = translation?.host,
+            isLoading = isLoading,
+            onCopy = { translated ->
+                scope.launch {
+                    clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(menu.trackTitle, translated)))
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                        Toast
+                            .makeText(context, R.string.lyrics_copied, Toast.LENGTH_SHORT)
+                            .show()
+                    }
+                }
+            },
+            onDismiss = { state.translateOpen = false },
         )
     }
 }

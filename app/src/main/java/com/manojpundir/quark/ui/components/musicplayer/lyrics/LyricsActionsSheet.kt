@@ -34,9 +34,6 @@ import androidx.compose.material.icons.outlined.Wallpaper
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
@@ -56,7 +53,6 @@ import com.manojpundir.quark.data.local.LYRICS_ALIGN_RIGHT
 import com.manojpundir.quark.data.local.LyricsAnimationStyle
 import com.manojpundir.quark.data.local.LyricsBackgroundStyle
 import com.manojpundir.quark.data.local.LyricsGlow
-import com.manojpundir.quark.ui.components.shared.QuarkAlertDialog
 import com.manojpundir.quark.ui.components.shared.QuarkChoice
 import com.manojpundir.quark.ui.components.shared.QuarkChoiceDialog
 import com.manojpundir.quark.ui.components.shared.QuarkNavRow
@@ -83,6 +79,7 @@ internal fun LyricsActionsSheet(
     onCopy: () -> Unit,
     onSaveFile: () -> Unit,
     onShare: () -> Unit,
+    onTranslate: (() -> Unit)? = null,
     onAlignChange: (String) -> Unit,
     onDisplayChange: (LyricsDisplayOptions) -> Unit,
     onAdjustSync: () -> Unit,
@@ -178,6 +175,16 @@ internal fun LyricsActionsSheet(
                         add(lyricsRow("copy", Icons.Outlined.ContentCopy, stringResource(R.string.lyrics_copy), onClick = run(onCopy)))
                         add(lyricsRow("save", Icons.Outlined.SaveAlt, stringResource(R.string.lyrics_save_file), onClick = run(onSaveFile)))
                         add(lyricsRow("share", Icons.Outlined.Share, stringResource(R.string.lyrics_share), onClick = run(onShare)))
+                        if (onTranslate != null) {
+                            add(
+                                lyricsRow(
+                                    "translate",
+                                    Icons.Outlined.Translate,
+                                    stringResource(R.string.lyrics_translate),
+                                    onClick = run(onTranslate),
+                                ),
+                            )
+                        }
                     }
                 },
         )
@@ -392,44 +399,4 @@ private fun RowScope.LyricsAlignToggleButton(
             modifier = Modifier.size(20.dp),
         )
     }
-}
-
-@Composable
-internal fun LyricsEditDialog(
-    initialText: String,
-    onApply: (String) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var text by remember(initialText) { mutableStateOf(initialText) }
-    QuarkAlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.lyrics_edit)) },
-        text = {
-            OutlinedTextField(
-                value = text,
-                onValueChange = { text = it },
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .height(320.dp),
-                textStyle = MaterialTheme.typography.bodySmall,
-            )
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onApply(text)
-                    onDismiss()
-                },
-                enabled = text.isNotBlank(),
-            ) {
-                Text(stringResource(R.string.save))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
-            }
-        },
-    )
 }

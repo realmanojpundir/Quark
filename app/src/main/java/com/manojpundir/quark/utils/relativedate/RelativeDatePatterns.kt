@@ -5,8 +5,9 @@
  *
  * The word lists below are ported from NewPipe Extractor's timeago patterns
  * (https://github.com/TeamNewPipe/NewPipeExtractor, package
- * org.schabi.newpipe.extractor.timeago.patterns, v0.26.5), Copyright (C) the NewPipe
- * contributors, licensed under the GNU General Public License v3, the same licence as Flow.
+ * org.schabi.newpipe.extractor.timeago.patterns, v0.26.5; no pattern changes through v0.27.2),
+ * Copyright (C) the NewPipe contributors, licensed under the GNU General Public License v3, the same
+ * licence as Flow.
  * Quark's changes: lowercased, zero-width characters and embedded numerals dropped, regional
  * variants identical to their base language folded into it, Arabic duals added as fixed
  * amounts, English limited to whole words, and the abbreviated units YouTube writes in the

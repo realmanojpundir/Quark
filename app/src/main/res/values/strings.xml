@@ -402,6 +402,7 @@
     <string name="lyrics_edit">Edit lyrics</string>
     <string name="lyrics_copy">Copy lyrics</string>
     <string name="lyrics_share">Share lyrics</string>
+    <string name="lyrics_translate">Translate lyrics</string>
     <string name="lyrics_share_selected">%1$d of %2$d lines selected</string>
     <string name="lyrics_share_align_left">Left</string>
     <string name="lyrics_share_align_center">Center</string>
