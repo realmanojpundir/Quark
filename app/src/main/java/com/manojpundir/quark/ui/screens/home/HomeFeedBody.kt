@@ -39,10 +39,12 @@ import com.manojpundir.quark.data.model.Video
 import com.manojpundir.quark.data.shorts.queue.ShortsQueueSource
 import com.manojpundir.quark.ui.TabScrollEventBus
 import com.manojpundir.quark.ui.components.FeedGridLayout
+import com.manojpundir.quark.ui.components.layout.navigation.LocalMediaNavigator
 import com.manojpundir.quark.ui.components.shared.BackOnlineEffect
 import com.manojpundir.quark.ui.components.shared.FeedGridSkeleton
 import com.manojpundir.quark.ui.components.shared.QuarkNewItemsButton
 import com.manojpundir.quark.ui.components.shared.LocalNetworkOnline
+import com.manojpundir.quark.ui.components.shared.MediaPostCommentsSheet
 import com.manojpundir.quark.ui.screens.home.chips.HomeChipContent
 import com.manojpundir.quark.ui.screens.home.chips.HomeChipsState
 import kotlinx.coroutines.delay
@@ -183,6 +185,7 @@ internal fun HomeFeedBody(
     val belowHeader = Modifier.padding(top = topPadding)
     val statusBars = WindowInsets.statusBars
     val scope = rememberCoroutineScope()
+    val navigator = LocalMediaNavigator.current
     val newVideosButtonEnabled by viewModel.newVideosButtonEnabled.collectAsStateWithLifecycle()
     val online by LocalNetworkOnline.current
     when {
@@ -260,6 +263,11 @@ internal fun HomeFeedBody(
                     footerMinVideos = 0,
                     showShorts = showShorts,
                     topPadding = topPadding,
+                    onPostComments = viewModel.postComments::open,
+                )
+                MediaPostCommentsSheet(
+                    loader = viewModel.postComments,
+                    onAuthorClick = { channelId -> navigator.openChannel(channelId) },
                 )
                 QuarkNewItemsButton(
                     visible = uiState.pendingFeed != null && newVideosButtonEnabled,

@@ -17,17 +17,22 @@ import androidx.compose.ui.unit.dp
 import com.manojpundir.quark.R
 import com.manojpundir.quark.data.local.VideoHistoryEntry
 import com.manojpundir.quark.data.model.Video
+import com.manojpundir.quark.innertube.pages.renderer.CommunityPost
 import com.manojpundir.quark.ui.components.FeedGridLayout
 import com.manojpundir.quark.ui.components.home.ContinueWatchingShelf
 import com.manojpundir.quark.ui.components.home.ContinueWatchingShelfDefaults
 import com.manojpundir.quark.ui.components.layout.quarkBottomContentPadding
+import com.manojpundir.quark.ui.components.layout.navigation.LocalMediaNavigator
 import com.manojpundir.quark.ui.components.shared.QuarkFeedProgress
 import com.manojpundir.quark.ui.components.shared.QuarkLoadMoreFailed
+import com.manojpundir.quark.ui.components.shared.MediaPostCard
 import com.manojpundir.quark.ui.components.shared.MediaShortsShelf
+import com.manojpundir.quark.ui.components.shared.PostsShelf
 import com.manojpundir.quark.ui.components.shared.card.MediaVideoCard
 import com.manojpundir.quark.ui.components.shared.dpadFocusGroup
 import com.manojpundir.quark.ui.components.shared.feedStripCardWidth
 import com.manojpundir.quark.ui.components.shared.rememberFeedGridPlan
+import com.manojpundir.quark.ui.components.shared.rememberPostShareAction
 
 private const val FEED_FOOTER_MIN_VIDEOS = 100
 private val FeedTopPadding = 4.dp
@@ -52,18 +57,28 @@ internal fun HomeFeedGrid(
     footerMinVideos: Int = FEED_FOOTER_MIN_VIDEOS,
     showShorts: Boolean = true,
     topPadding: Dp = 0.dp,
+    onPostComments: (CommunityPost) -> Unit = {},
 ) {
     val videos = uiState.videos
     val channelMemoryReason = stringResource(R.string.home_reason_channel_memory)
     val rows =
-        remember(videos, feedLayout.columns, uiState.continueWatchingVideos.isNotEmpty(), showShorts && uiState.shorts.isNotEmpty()) {
+        remember(
+            videos,
+            feedLayout.columns,
+            uiState.continueWatchingVideos.isNotEmpty(),
+            showShorts && uiState.shorts.isNotEmpty(),
+            uiState.posts.isNotEmpty(),
+        ) {
             homeFeedRows(
                 videos = videos,
                 columns = feedLayout.columns,
                 showContinueWatching = uiState.continueWatchingVideos.isNotEmpty(),
                 showShorts = showShorts && uiState.shorts.isNotEmpty(),
+                showPosts = uiState.posts.isNotEmpty(),
             )
         }
+    val navigator = LocalMediaNavigator.current
+    val sharePost = rememberPostShareAction()
     val plan =
         rememberFeedGridPlan(
             layout = feedLayout,
@@ -94,6 +109,7 @@ internal fun HomeFeedGrid(
                     is HomeFeedRow.VideoCard -> if (plan.isListCard(index)) HomeContentType.VideoRow else HomeContentType.VideoStacked
                     HomeFeedRow.ContinueWatching -> HomeContentType.ContinueWatching
                     HomeFeedRow.Shorts -> HomeContentType.Shorts
+                    HomeFeedRow.Posts -> HomeContentType.Posts
                 }
             },
             span = { index, row -> plan.span(index, row.spansRow, maxLineSpan) },
@@ -139,6 +155,20 @@ internal fun HomeFeedGrid(
                         modifier = Modifier.testTag("home_shorts_shelf"),
                     )
                 }
+
+                HomeFeedRow.Posts -> {
+                    PostsShelf(posts = uiState.posts) { post, compact ->
+                        MediaPostCard(
+                            post = post,
+                            onAuthorClick = { post.authorChannelId?.let(navigator::openChannel) },
+                            onCommentsClick = { onPostComments(post) },
+                            onShareClick = { sharePost(post) },
+                            onVideoClick = onVideoClick,
+                            showDivider = !compact,
+                            compact = compact,
+                        )
+                    }
+                }
             }
         }
 
@@ -178,4 +208,4 @@ internal fun HomeFeedGrid(
 }
 
 // A row-layout card and a stacked one have different trees, so each gets its own reuse pool.
-private enum class HomeContentType { VideoRow, VideoStacked, ContinueWatching, Shorts, LoadingMore, LoadMoreFailed, EndFooter }
+private enum class HomeContentType { VideoRow, VideoStacked, ContinueWatching, Shorts, Posts, LoadingMore, LoadMoreFailed, EndFooter }

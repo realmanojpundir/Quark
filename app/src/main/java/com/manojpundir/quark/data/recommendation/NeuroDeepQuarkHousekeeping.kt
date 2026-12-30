@@ -12,9 +12,9 @@ internal class NeuroDeepQuarkHousekeeping {
     /** Call before a bookkeeping write; returns the brain the write should start from. */
     fun beforeWrite(
         brain: UserBrain,
-        DeepQuarkActive: Boolean,
+        deepFlowActive: Boolean,
     ): UserBrain {
-        if (DeepQuarkActive) {
+        if (deepFlowActive) {
             if (held == null) held = Fields.of(brain)
             return brain
         }

@@ -1241,8 +1241,8 @@ class QuarkNeuroEngine internal constructor(
     suspend fun getSavedBrainSnapshot(): UserBrain = withBrainLock { DeepQuarkBookkeeping.persistable(currentUserBrain) }
 
     /** Lines the bookkeeping up with Deep Quark before it is written. Call under brainMutex. */
-    private fun syncBookkeeping(DeepQuarkActive: Boolean) {
-        currentUserBrain = DeepQuarkBookkeeping.beforeWrite(currentUserBrain, DeepQuarkActive)
+    private fun syncBookkeeping(deepFlowActive: Boolean) {
+        currentUserBrain = DeepQuarkBookkeeping.beforeWrite(currentUserBrain, deepFlowActive)
     }
 
     private fun clustersOf(brain: UserBrain): List<NeuroClusters.TopicCluster> =

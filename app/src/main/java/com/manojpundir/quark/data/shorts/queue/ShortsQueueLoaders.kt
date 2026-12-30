@@ -1,7 +1,7 @@
 package com.manojpundir.quark.data.shorts.queue
 
 import com.manojpundir.quark.data.local.PlayerPreferences
-import com.manojpundir.quark.data.local.PlaylistRepository
+import com.manojpundir.quark.data.local.SavedShorts
 import com.manojpundir.quark.data.model.ShortVideo
 import com.manojpundir.quark.data.model.toShortVideo
 import com.manojpundir.quark.data.recommendation.FeedExclusions
@@ -46,10 +46,10 @@ class AlgorithmicFeedLoader(
  * so bookmarking or un-bookmarking anything rebuilt the list and reset the pager position mid-watch.
  */
 class SavedShortsLoader(
-    private val playlistRepository: PlaylistRepository,
+    private val savedShorts: SavedShorts,
 ) : ShortsQueueLoader {
     override suspend fun initial(): ShortsQueuePage {
-        val saved = playlistRepository.getSavedShortsFlow().first()
+        val saved = savedShorts.videos.first()
         return ShortsQueuePage(
             items = saved.map { it.toShortVideo() },
             cursor = null,

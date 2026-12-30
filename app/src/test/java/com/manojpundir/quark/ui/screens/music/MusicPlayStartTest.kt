@@ -1,31 +1,42 @@
 package com.manojpundir.quark.ui.screens.music
 
+import com.google.common.truth.Truth.assertThat
+import com.manojpundir.quark.data.local.PlayerPreferences
 import com.manojpundir.quark.data.local.PrivacyGate
 import com.manojpundir.quark.data.local.ViewHistory
 import com.manojpundir.quark.data.localmedia.LocalMediaIds
 import com.manojpundir.quark.data.music.PlaylistRepository
 import com.manojpundir.quark.data.music.model.MusicTrack
+import com.manojpundir.quark.data.music.podcast.MusicPodcasts
+import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
 class MusicPlayStartTest {
     private val viewHistory: ViewHistory = mockk(relaxed = true)
     private val playlists: PlaylistRepository = mockk(relaxed = true)
+    private val preferences: PlayerPreferences =
+        mockk(relaxed = true) {
+            every { musicResumeLongTracks } returns flowOf(false)
+            every { musicPodcasts } returns flowOf(MusicPodcasts(episodes = mapOf("known" to "PLshow")))
+        }
     private val track = MusicTrack(videoId = "song", title = "Salt Line", artist = "Harbour Lights", thumbnailUrl = "", duration = 200)
 
     private fun playStart(
-        DeepQuark: Boolean = false,
+        deepQuark: Boolean = false,
         historyPaused: Boolean = false,
     ) = MusicPlayStart(
         downloadManager = mockk(relaxed = true),
         viewHistory = viewHistory,
-        playerPreferences = mockk(relaxed = true),
+        playerPreferences = preferences,
         playlistRepository = playlists,
         privacyGate =
             PrivacyGate(
-                DeepQuarkActive = { DeepQuark },
+                deepFlowActive = { deepQuark },
                 watchHistoryPaused = { historyPaused },
                 scrobbleDuringDeepQuark = { false },
             ),
@@ -41,9 +52,9 @@ class MusicPlayStartTest {
         }
 
     @Test
-    fun `Deep Flow keeps the song out of the recently played list and leaves the history row to its own rule`() =
+    fun `Deep Quark keeps the song out of the recently played list and leaves the history row to its own rule`() =
         runTest {
-            playStart(DeepQuark = true).recordPlay(track)
+            playStart(deepQuark = true).recordPlay(track)
 
             coVerify(exactly = 0) { playlists.addToHistory(any()) }
             coVerify(exactly = 1) { viewHistory.touchMusicEntry("song", any(), any(), any(), any(), any(), any()) }
@@ -55,6 +66,17 @@ class MusicPlayStartTest {
             playStart(historyPaused = true).recordPlay(track)
 
             coVerify(exactly = 0) { playlists.addToHistory(any()) }
+        }
+
+    @Test
+    fun `an episode resumes with the long track switch off, and a song does not`() =
+        runTest {
+            coEvery { viewHistory.getSavedPosition(any()) } returns 90_000L
+            coEvery { viewHistory.getSavedDuration(any()) } returns 300_000L
+
+            assertThat(playStart().resumePosition(track.copy(videoId = "e1", duration = 0, isPodcastEpisode = true))).isEqualTo(90_000L)
+            assertThat(playStart().resumePosition(track.copy(videoId = "known"))).isEqualTo(90_000L)
+            assertThat(playStart().resumePosition(track)).isEqualTo(0L)
         }
 
     @Test

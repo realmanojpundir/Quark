@@ -1,6 +1,8 @@
 package com.manojpundir.quark.ui.screens.shorts
 
 import android.util.Log
+import com.manojpundir.quark.data.account.AccountActions
+import com.manojpundir.quark.data.account.WatchKind
 import com.manojpundir.quark.data.model.ShortVideo
 import com.manojpundir.quark.data.model.Video
 import com.manojpundir.quark.data.model.toVideo
@@ -20,6 +22,7 @@ internal class ShortsWatchSignals(
     private val scope: CoroutineScope,
     private val watchHistory: ShortsWatchHistory,
     private val videoStats: VideoStatsRecorder,
+    private val accountActions: AccountActions? = null,
 ) {
     fun recordProgress(
         short: ShortVideo,
@@ -46,6 +49,7 @@ internal class ShortsWatchSignals(
         positionMs: Long,
         durationMs: Long,
     ) {
+        accountActions?.onWatchProgress(short.id, positionMs, durationMs, WatchKind.SHORT)
         scope.launch(PerformanceDispatcher.diskIO) {
             val video = short.toVideo()
             val signal = ShortWatchClassifier.classifyAbandon(positionMs, durationMs, video.duration)
@@ -68,6 +72,7 @@ internal class ShortsWatchSignals(
         positionMs: Long,
         durationMs: Long,
     ) {
+        accountActions?.onWatchProgress(short.id, positionMs, durationMs, WatchKind.SHORT)
         scope.launch(PerformanceDispatcher.diskIO) {
             val video = short.toVideo()
             val signal = ShortWatchClassifier.classify(positionMs, durationMs, video.duration)

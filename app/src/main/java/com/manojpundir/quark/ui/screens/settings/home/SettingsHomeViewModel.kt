@@ -62,14 +62,14 @@ class SettingsHomeViewModel
 
         val deepQuark: StateFlow<DeepQuarkState> =
             combine(
-                playerPreferences.DeepQuarkActive,
-                playerPreferences.DeepQuarkActivatedAt,
-                playerPreferences.DeepQuarkExpireHours,
-                playerPreferences.DeepQuarkSaveToHistory,
-                playerPreferences.DeepQuarkScrobble,
+                playerPreferences.deepFlowActive,
+                playerPreferences.deepFlowActivatedAt,
+                playerPreferences.deepFlowExpireHours,
+                playerPreferences.deepFlowSaveToHistory,
+                playerPreferences.deepFlowScrobble,
             ) { active, activatedAt, expireHours, saveToHistory, scrobble ->
                 DeepQuarkState(active, activatedAt, expireHours, saveToHistory, scrobble)
-            }.combine(playerPreferences.DeepQuarkOnSearch) { state, onSearch ->
+            }.combine(playerPreferences.deepFlowOnSearch) { state, onSearch ->
                 state.copy(showOnSearch = onSearch)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), DeepQuarkState())
 

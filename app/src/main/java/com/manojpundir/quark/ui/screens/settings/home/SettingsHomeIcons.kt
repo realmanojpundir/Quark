@@ -61,8 +61,8 @@ internal object HomeRowIcons {
     val DeepQuark: ImageVector = Icons.Outlined.VisibilityOff
     val DeepQuarkDuration: ImageVector = Icons.Outlined.Timer
     val DeepQuarkHistory: ImageVector = Icons.Outlined.WorkHistory
-    val DeepQuarkScrobble: ImageVector = Icons.Outlined.CloudUpload
-    val DeepQuarkOnSearch: ImageVector = Icons.AutoMirrored.Outlined.ManageSearch
+    val deepFlowScrobble: ImageVector = Icons.Outlined.CloudUpload
+    val deepFlowOnSearch: ImageVector = Icons.AutoMirrored.Outlined.ManageSearch
     val Updates: ImageVector = Icons.Outlined.Update
     val Support: ImageVector = Icons.Outlined.VolunteerActivism
 }

@@ -61,8 +61,8 @@ android {
         applicationId = "com.manojpundir.quark"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.0.3"
+        versionCode = 5
+        versionName = "1.0.4"
 
         buildConfigField("int", "NIGHTLY_RUN", "0")
         buildConfigField("String", "APP_LANGUAGE_TAGS", "\"${(listOf("en") + translatedLocaleTags()).joinToString(",")}\"")
@@ -103,11 +103,21 @@ android {
             dimension = "version"
             isDefault = true
             buildConfigField("Boolean", "UPDATER_ENABLED", "true")
+            buildConfigField("String", "UPDATE_APK_PREFIX", "\"quark\"")
             buildConfigField("String", "DISCORD_APPLICATION_ID", "\"1526515771021328514\"")
         }
         create("foss") {
             dimension = "version"
             buildConfigField("Boolean", "UPDATER_ENABLED", "false")
+            buildConfigField("String", "UPDATE_APK_PREFIX", "\"quark-foss\"")
+        }
+        // Signed-in YouTube. Installs beside github and foss, and is the only flavor that links the auth modules.
+        create("auth") {
+            dimension = "version"
+            applicationIdSuffix = ".auth"
+            buildConfigField("Boolean", "UPDATER_ENABLED", "true")
+            buildConfigField("String", "UPDATE_APK_PREFIX", "\"quark-auth\"")
+            buildConfigField("String", "DISCORD_APPLICATION_ID", "\"1526515771021328514\"")
         }
     }
 
@@ -200,6 +210,12 @@ android {
 
     sourceSets {
         getByName("androidTest").assets.directories.add("$projectDir/schemas")
+        // auth ships github's updater and Discord as they are, rather than a copy of them. Its manifest repeats
+        // github's entries for them; AuthManifestTest keeps the two in step.
+        getByName("auth") {
+            kotlin.directories.add("$projectDir/src/github/java")
+        }
+        getByName("testAuth").kotlin.directories.add("$projectDir/src/testGithub/java")
     }
 
     compileOptions {
@@ -311,6 +327,18 @@ androidComponents {
             output.outputFileName.set("Quark-release-$abi.apk")
         }
     }
+
+    // Rename auth release APKs to Quark-auth-release-<abi>.apk (and Quark-auth-release-universal.apk).
+    onVariants(selector().withFlavor("version" to "auth").withBuildType("release")) { variant ->
+        variant.outputs.forEach { output ->
+            val abi =
+                output.filters
+                    .firstOrNull { it.filterType == FilterConfiguration.FilterType.ABI }
+                    ?.identifier
+                    ?: "universal"
+            output.outputFileName.set("Quark-auth-release-$abi.apk")
+        }
+    }
 }
 
 room {
@@ -374,6 +402,8 @@ dependencies {
     implementation(libs.coil.gif)
     implementation(libs.coil.network.okhttp)
     implementation(libs.androidx.palette.ktx)
+
+    "authImplementation"(project(":auth:android"))
 
     // --- Dependency Injection ---
     implementation(libs.hilt.android)

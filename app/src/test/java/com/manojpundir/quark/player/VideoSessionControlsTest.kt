@@ -1,6 +1,10 @@
 package com.manojpundir.quark.player
 
 import com.google.common.truth.Truth.assertThat
+import com.manojpundir.quark.data.local.NotificationButton.CLOSE
+import com.manojpundir.quark.data.local.NotificationButton.REPEAT
+import com.manojpundir.quark.data.local.NotificationButton.SHUFFLE
+import com.manojpundir.quark.data.local.NotificationButtonPair
 import com.manojpundir.quark.player.VideoSessionControls.LoopTarget
 import com.manojpundir.quark.player.VideoSessionControls.State
 import org.junit.Test
@@ -31,6 +35,24 @@ class VideoSessionControlsTest {
         assertThat(state(videoLooping = true, queueLooping = true).repeat).isEqualTo(RepeatMode.ONE)
         assertThat(state(queueLooping = true).repeat).isEqualTo(RepeatMode.ALL)
         assertThat(state().repeat).isEqualTo(RepeatMode.OFF)
+    }
+
+    @Test
+    fun `the chosen buttons come first and Close only when chosen`() {
+        assertThat(state().extraButtons).containsExactly(REPEAT, SHUFFLE).inOrder()
+        assertThat(state().copy(extras = NotificationButtonPair.REPEAT_CLOSE).extraButtons)
+            .containsExactly(REPEAT, CLOSE, SHUFFLE)
+            .inOrder()
+        assertThat(state().copy(extras = NotificationButtonPair.SHUFFLE_CLOSE).extraButtons)
+            .containsExactly(SHUFFLE, CLOSE, REPEAT)
+            .inOrder()
+    }
+
+    @Test
+    fun `a single video has no shuffle button`() {
+        assertThat(state(queueSize = 1).copy(extras = NotificationButtonPair.SHUFFLE_CLOSE).extraButtons)
+            .containsExactly(CLOSE, REPEAT)
+            .inOrder()
     }
 
     @Test

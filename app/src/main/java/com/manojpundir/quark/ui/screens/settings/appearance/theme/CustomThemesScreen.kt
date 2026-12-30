@@ -1,7 +1,6 @@
 package com.manojpundir.quark.ui.screens.settings.appearance.theme
 
 import android.content.Intent
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -54,6 +53,7 @@ import com.manojpundir.quark.ui.theme.ThemeMode
 import com.manojpundir.quark.ui.theme.ThemeVariant
 import com.manojpundir.quark.ui.theme.toColorScheme
 import com.manojpundir.quark.ui.utils.rememberDocumentPickerAvailable
+import com.manojpundir.quark.ui.utils.rememberPickerLauncher
 
 private const val JSON_MIME = "application/json"
 private val ImportMimeTypes = arrayOf(JSON_MIME, "text/plain", "application/octet-stream")
@@ -77,7 +77,7 @@ private sealed interface CustomThemeAction {
 
 /**
  * The user's own themes, up to [CustomTheme.MAX_COUNT]: make one from any palette, edit, copy or
- * delete it, and move themes to and from Flow Desktop as JSON files in desktop's own format.
+ * delete it, and move themes to and from Quark Desktop as JSON files in desktop's own format.
  */
 @Composable
 internal fun CustomThemesScreen(
@@ -95,9 +95,9 @@ internal fun CustomThemesScreen(
     var exporting by remember { mutableStateOf<List<CustomTheme>>(emptyList()) }
     val list = themes.orEmpty()
 
-    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(viewModel::import) }
+    val importer = rememberPickerLauncher(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(viewModel::import) }
     val exporter =
-        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(JSON_MIME)) { uri ->
+        rememberPickerLauncher(ActivityResultContracts.CreateDocument(JSON_MIME)) { uri ->
             if (uri != null && exporting.isNotEmpty()) viewModel.export(uri, exporting)
         }
     val palettes = ThemeCatalog.palettes.filter { it.mode != ThemeMode.MATERIAL_YOU }

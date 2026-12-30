@@ -2,10 +2,13 @@ package com.manojpundir.quark.ui.screens.home
 
 import com.manojpundir.quark.data.local.VideoHistoryEntry
 import com.manojpundir.quark.data.model.Video
+import com.manojpundir.quark.innertube.pages.renderer.CommunityPost
 
 data class HomeUiState(
     val videos: List<Video> = emptyList(),
     val shorts: List<Video> = emptyList(),
+    /** Posts the signed-in account's feed mixes in; Quark's own feed has none. */
+    val posts: List<CommunityPost> = emptyList(),
     val continueWatchingVideos: List<VideoHistoryEntry> = emptyList(),
     val isLoading: Boolean = false,
     val isLoadingMore: Boolean = false,

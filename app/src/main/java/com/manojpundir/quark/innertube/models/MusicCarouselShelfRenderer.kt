@@ -1,6 +1,8 @@
 package com.manojpundir.quark.innertube.models
 
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNames
 
 @Serializable
 data class MusicCarouselShelfRenderer(
@@ -9,8 +11,10 @@ data class MusicCarouselShelfRenderer(
     val itemSize: String,
     val numItemsPerColumn: Int?,
 ) {
+    @OptIn(ExperimentalSerializationApi::class)
     @Serializable
     data class Header(
+        @JsonNames("musicImmersiveCarouselShelfBasicHeaderRenderer")
         val musicCarouselShelfBasicHeaderRenderer: MusicCarouselShelfBasicHeaderRenderer,
     ) {
         @Serializable

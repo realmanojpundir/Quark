@@ -129,7 +129,17 @@ internal class HomeFeedLoader(
         }
     }
 
-    fun loadQuarkFeed(forceRefresh: Boolean = false) {
+    /** Stops the load and its late work, for a Home that is about to show another feed. */
+    fun cancel() {
+        wave2.cancel()
+        feedJob?.cancel()
+        lateMerges.cancelStoreRefreshes()
+        lateMerges.cancelSavedInterest()
+        visibleMetadataJob?.cancel()
+        uiState.update { it.copy(pendingFeed = null) }
+    }
+
+    fun loadFlowFeed(forceRefresh: Boolean = false) {
         if (uiState.value.isLoading && !forceRefresh) return
 
         wave2.cancel()
@@ -373,7 +383,7 @@ internal class HomeFeedLoader(
 
                     Log.d(
                         HOME_LOG_TAG,
-                        "Flow mix: freshLane=${mix.freshAdded}, final=${finalMix.size}, " +
+                        "Quark mix: freshLane=${mix.freshAdded}, final=${finalMix.size}, " +
                             "quotas=${mix.quotas}, selected=${mix.sourceMix.sourceCounts}",
                     )
 

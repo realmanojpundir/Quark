@@ -29,6 +29,7 @@ import com.manojpundir.quark.ui.screens.player.content.PlayerSaveShareSheets
 import com.manojpundir.quark.ui.screens.player.content.rememberPlayerSaveShareState
 import com.manojpundir.quark.ui.screens.player.content.rememberPlayerShare
 import com.manojpundir.quark.ui.screens.player.content.rememberResolvedVideoTitle
+import com.manojpundir.quark.ui.screens.player.saveVideoFrame
 import com.manojpundir.quark.ui.screens.player.state.PlayerSheet
 import com.manojpundir.quark.ui.screens.player.state.SubtitleSelection
 import com.manojpundir.quark.ui.screens.player.state.hasVisibleQueue
@@ -266,6 +267,9 @@ internal fun VideoStageControls(
             onSaveClick = { saveShare.saveVideo = video },
             onShareClick = { share(video, shownTitle, isLive) { screenState.currentPosition / 1000L } },
             onSleepTimerClick = { screenState.open(PlayerSheet.SleepTimer) },
+            onSaveFrame =
+                { session.scope.saveVideoFrame(context, screenState.videoFrames, video.title) }
+                    .takeIf { !playerState.showsSpherical && !playerUiState.isBackgroundPlaybackMode },
             onToggleRemainingTime = onToggleRemainingTime,
             onTouchLockToggle = {
                 if (prefs.lockModeEnabled || screenState.isTouchLocked) {

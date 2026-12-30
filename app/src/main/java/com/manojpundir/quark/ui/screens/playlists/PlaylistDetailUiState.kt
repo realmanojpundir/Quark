@@ -2,6 +2,7 @@ package com.manojpundir.quark.ui.screens.playlists
 
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
+import com.manojpundir.quark.data.account.PlaylistPrivacy
 import com.manojpundir.quark.data.model.Video
 import com.manojpundir.quark.ui.components.shared.quickactions.QuickActionUndo
 
@@ -24,6 +25,10 @@ data class PlaylistDetailUiState(
     val customCover: String? = null,
     val isLocalPlaylist: Boolean = false,
     val isSaved: Boolean = false,
+    /** A YouTube playlist the signed-in account made, which Quark changes on YouTube. */
+    val isAccountOwn: Boolean = false,
+    /** Who can see that playlist on YouTube; null until YouTube says. */
+    val accountPrivacy: PlaylistPrivacy? = null,
     val isWatchLater: Boolean = false,
     /** Liked videos: read from the likes, where removing a video unlikes it. */
     val isLikes: Boolean = false,

@@ -1,6 +1,8 @@
 package com.manojpundir.quark.ui.screens.settings.content
 
 import dagger.hilt.android.lifecycle.HiltViewModel
+import com.manojpundir.quark.data.account.AccountFeeds
+import com.manojpundir.quark.data.account.HomeSource
 import com.manojpundir.quark.data.local.ExploreStartCategory
 import com.manojpundir.quark.data.local.FeedAutoplay
 import com.manojpundir.quark.data.local.PlayerPreferences
@@ -9,6 +11,7 @@ import com.manojpundir.quark.data.local.WatchedThreshold
 import com.manojpundir.quark.data.local.dao.SubscriptionGroupDao
 import com.manojpundir.quark.ui.screens.settings.SettingsViewModel
 import kotlinx.coroutines.flow.combine
+import java.util.Optional
 import javax.inject.Inject
 
 /** What shows up in the feeds: Home, Subscriptions, Shorts, Watch later, watched filtering, notes and sharing. */
@@ -18,7 +21,17 @@ class ContentSettingsViewModel
     constructor(
         private val preferences: PlayerPreferences,
         subscriptionGroupDao: SubscriptionGroupDao,
+        accountFeeds: Optional<AccountFeeds>,
     ) : SettingsViewModel() {
+        /** The signed-in account's feeds, when this build offers them; the source rows show only then. */
+        val accountFeeds: AccountFeeds? = accountFeeds.orElse(null)
+        val homeSource = preferences.homeSource.asState(HomeSource.FLOW)
+        val musicHomeSource = preferences.musicHomeSource.asState(HomeSource.FLOW)
+
+        fun setHomeSource(value: HomeSource) = write { preferences.setHomeSource(value) }
+
+        fun setMusicHomeSource(value: HomeSource) = write { preferences.setMusicHomeSource(value) }
+
         val homeFeed = preferences.homeFeedEnabled.asState(true)
         val refreshOnReselect = preferences.refreshHomeOnReselect.asState(true)
         val feedAutoplay = preferences.feedAutoplay.asState(FeedAutoplay.OFF)

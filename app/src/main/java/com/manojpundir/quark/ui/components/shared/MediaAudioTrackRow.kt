@@ -21,6 +21,7 @@ fun MediaAudioTrackRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     supportingText: String? = null,
+    enabled: Boolean = true,
     shape: Shape = RectangleShape,
 ) {
     QuarkSelectionRow(
@@ -30,6 +31,7 @@ fun MediaAudioTrackRow(
         modifier = modifier,
         supportingText = supportingText,
         showSelectedContainer = false,
+        enabled = enabled,
         shape = shape,
     )
 }

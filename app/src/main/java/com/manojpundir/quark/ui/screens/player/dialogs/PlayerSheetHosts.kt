@@ -48,6 +48,7 @@ import com.manojpundir.quark.ui.components.shared.rememberDateDisplaySettings
 import com.manojpundir.quark.ui.components.videoplayer.sheet.QuarkChaptersBottomSheet
 import com.manojpundir.quark.ui.components.videoplayer.sheet.QuarkPlaylistQueueBottomSheet
 import com.manojpundir.quark.ui.components.videoplayer.sheet.QuarkTranscriptBottomSheet
+import com.manojpundir.quark.ui.components.videoplayer.sheet.LiveChatComposer
 import com.manojpundir.quark.ui.components.videoplayer.sheet.LiveChatList
 import com.manojpundir.quark.ui.components.videoplayer.sheet.PlayerCommentsPanel
 import com.manojpundir.quark.ui.components.videoplayer.sheet.PlayerPanelHeaderPadding
@@ -371,6 +372,7 @@ internal fun PlayerLiveChatColumn(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     isReplay: Boolean = false,
+    videoId: String? = null,
 ) {
     Column(modifier.fillMaxHeight()) {
         QuarkSheetHeader(
@@ -385,5 +387,6 @@ internal fun PlayerLiveChatColumn(
             isLoading = isLoading,
             modifier = Modifier.fillMaxWidth().weight(1f),
         )
+        LiveChatComposer(videoId, isReplay)
     }
 }

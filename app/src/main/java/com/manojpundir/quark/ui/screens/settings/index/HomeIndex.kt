@@ -40,7 +40,7 @@ internal object HomeIndex {
             section = R.string.settings_quark_engine_header,
             destination = home,
         )
-    val DeepQuarkScrobble =
+    val deepFlowScrobble =
         SettingEntry(
             key = "home.deep_flow_scrobble",
             title = R.string.deep_quark_scrobble_title,
@@ -48,7 +48,7 @@ internal object HomeIndex {
             section = R.string.settings_quark_engine_header,
             destination = home,
         )
-    val DeepQuarkOnSearch =
+    val deepFlowOnSearch =
         SettingEntry(
             key = "home.deep_flow_on_search",
             title = R.string.deep_quark_on_search_title,
@@ -75,5 +75,5 @@ internal object HomeIndex {
         )
 
     /** The persona card is found through Your taste's own destination entry, not listed twice. */
-    val all = listOf(deepQuark, DeepQuarkDuration, DeepQuarkHistory, DeepQuarkScrobble, DeepQuarkOnSearch, checkForUpdates, support)
+    val all = listOf(deepQuark, DeepQuarkDuration, DeepQuarkHistory, deepFlowScrobble, deepFlowOnSearch, checkForUpdates, support)
 }

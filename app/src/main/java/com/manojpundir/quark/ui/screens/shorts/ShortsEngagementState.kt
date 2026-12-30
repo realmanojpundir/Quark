@@ -1,7 +1,7 @@
 package com.manojpundir.quark.ui.screens.shorts
 
 import com.manojpundir.quark.data.engagement.VideoEngagementUseCase
-import com.manojpundir.quark.data.local.PlaylistRepository
+import com.manojpundir.quark.data.local.SavedShorts
 import com.manojpundir.quark.data.model.ShortVideo
 import com.manojpundir.quark.data.model.toVideo
 import com.manojpundir.quark.data.recommendation.QuarkNeuroEngine
@@ -21,14 +21,14 @@ import kotlinx.coroutines.launch
 internal class ShortsEngagementState(
     private val scope: CoroutineScope,
     private val engagement: VideoEngagementUseCase,
-    private val playlistRepository: PlaylistRepository,
+    private val savedShorts: SavedShorts,
     private val onAction: (ShortVideo, ShortsReelEvent) -> Unit = { _, _ -> },
 ) {
     private val savedShortIds = MutableStateFlow<Set<String>>(emptySet())
 
     fun collectSavedShorts() {
         scope.launch(PerformanceDispatcher.diskIO) {
-            playlistRepository.getSavedShortsFlow().collect { savedVideos ->
+            savedShorts.videos.collect { savedVideos ->
                 savedShortIds.value = savedVideos.map { it.id }.toSet()
             }
         }
@@ -91,12 +91,9 @@ internal class ShortsEngagementState(
     fun toggleSave(short: ShortVideo) {
         scope.launch(PerformanceDispatcher.diskIO) {
             val video = short.toVideo()
-            if (playlistRepository.isInSavedShorts(video.id)) {
-                playlistRepository.removeFromSavedShorts(video.id)
-                onAction(short, ShortsReelEvent.UNSAVED)
-            } else {
-                playlistRepository.addToSavedShorts(video)
-                onAction(short, ShortsReelEvent.SAVED)
+            val saved = savedShorts.toggle(video)
+            onAction(short, if (saved) ShortsReelEvent.SAVED else ShortsReelEvent.UNSAVED)
+            if (saved) {
                 runCatching {
                     QuarkNeuroEngine.onVideoInteraction(video.copy(isShort = true), InteractionType.SAVED)
                 }

@@ -39,6 +39,7 @@ import com.manojpundir.quark.data.model.Channel
 import com.manojpundir.quark.ui.components.layout.quarkBottomContentPadding
 import com.manojpundir.quark.ui.components.shared.QuarkConnectedToggleGroup
 import com.manojpundir.quark.ui.components.shared.QuarkToggleOption
+import com.manojpundir.quark.ui.components.shared.rememberBellCoverage
 
 private val ContentHorizontalPadding = 16.dp
 private val SelectorVerticalPadding = 8.dp
@@ -119,6 +120,7 @@ internal fun SubscriptionsManageContent(
         onTogglePin = onTogglePin?.let { toggle -> { toggle(channel.id) } },
         dragHandle = dragHandle,
         groupsEnabled = groupsEnabled,
+        bellCoverage = rememberBellCoverage(channel.id),
     )
 
     Column(modifier = modifier.fillMaxSize()) {

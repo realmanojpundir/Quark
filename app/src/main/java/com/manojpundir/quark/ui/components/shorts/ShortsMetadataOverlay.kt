@@ -43,6 +43,9 @@ import com.manojpundir.quark.ui.components.shared.ChannelAvatarImage
 import com.manojpundir.quark.ui.components.shared.ChannelOrganizeTarget
 import com.manojpundir.quark.ui.components.shared.QuarkSubscribeButton
 import com.manojpundir.quark.ui.components.shared.QuarkSubscribeButtonSize
+import com.manojpundir.quark.ui.components.shared.MediaStudioButton
+import com.manojpundir.quark.ui.components.shared.StudioLinks
+import com.manojpundir.quark.ui.components.shared.isOwnChannel
 import com.manojpundir.quark.ui.components.shared.rememberChannelOrganizeActions
 import com.manojpundir.quark.ui.components.shared.videoMetadataLine
 import com.manojpundir.quark.ui.theme.PlayerScrimContent
@@ -109,6 +112,14 @@ internal fun ShortsMetadataOverlay(
                         isSubscribed = isSubscribed,
                         channelName = short.channelName,
                         onToggle = onSubscribeToggle,
+                    )
+                }
+
+                ShortsSubscribeControl.Button if isOwnChannel(short.channelId) -> {
+                    MediaStudioButton(
+                        label = stringResource(R.string.auth_studio_edit_video),
+                        url = StudioLinks.editVideo(short.id),
+                        compact = true,
                     )
                 }
 

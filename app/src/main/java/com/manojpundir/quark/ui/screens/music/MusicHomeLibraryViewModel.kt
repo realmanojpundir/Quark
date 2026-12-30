@@ -1,29 +1,42 @@
 package com.manojpundir.quark.ui.screens.music
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import com.manojpundir.quark.data.account.AccountLibrary
+import com.manojpundir.quark.data.account.AccountList
+import com.manojpundir.quark.data.account.AccountListRead
+import com.manojpundir.quark.data.account.librarySongsCard
+import com.manojpundir.quark.data.account.withAccountItems
 import com.manojpundir.quark.data.local.LikedVideosRepository
 import com.manojpundir.quark.data.local.PlayerPreferences
 import com.manojpundir.quark.data.local.PlaylistRepository
 import com.manojpundir.quark.data.local.SubscriptionRepository
+import com.manojpundir.quark.data.model.PlaylistInfo
 import com.manojpundir.quark.data.music.model.ArtistDetails
 import com.manojpundir.quark.data.music.model.MusicPlaylist
 import com.manojpundir.quark.data.music.model.MusicTrack
+import com.manojpundir.quark.data.music.podcast.ContinueEpisode
+import com.manojpundir.quark.data.music.podcast.MusicPodcastLibrary
 import com.manojpundir.quark.data.music.similarity.SimilarDiscovery
 import com.manojpundir.quark.data.playlist.sortedFor
 import com.manojpundir.quark.ui.components.music.section.MusicHomeShelf
 import com.manojpundir.quark.ui.components.music.section.likedMusicCard
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.util.Optional
 import javax.inject.Inject
 
 private const val SHELF_LIMIT = 20
@@ -42,25 +55,47 @@ class MusicHomeLibraryViewModel
         subscriptionRepository: SubscriptionRepository,
         preferences: PlayerPreferences,
         private val similarDiscovery: SimilarDiscovery,
+        podcastLibrary: MusicPodcastLibrary,
+        @param:ApplicationContext private val context: Context,
+        accountLibrary: Optional<AccountLibrary> = Optional.empty(),
     ) : ViewModel() {
         private val sharing = SharingStarted.WhileSubscribed(5_000)
+        private val account = accountLibrary.orElse(null)
 
-        val playlists: StateFlow<List<MusicPlaylist>> =
-            combine(playlistRepository.getMusicPlaylistsFlow(), preferences.playlistListOrder) { playlists, order ->
-                playlists.sortedFor(order).take(SHELF_LIMIT).map { playlist ->
-                    MusicPlaylist(
-                        id = playlist.id,
-                        title = playlist.name,
-                        thumbnailUrl = playlist.thumbnailUrl,
-                        trackCount = playlist.videoCount,
-                    )
+        private val accountPlaylists: Flow<List<PlaylistInfo>> =
+            account?.playlists(music = true)?.map { list -> list.map { it.playlist } } ?: flowOf(emptyList())
+
+        /** The account's YouTube Music library songs, shown beside Liked music; null without an account or songs. */
+        val librarySongs: StateFlow<MusicPlaylist?> =
+            (account?.let { it.librarySongsCard(context.getString(it.librarySongsTitle)) } ?: flowOf(null))
+                .map { card ->
+                    card?.let { MusicPlaylist(id = it.id, title = it.name, thumbnailUrl = it.thumbnailUrl, trackCount = it.videoCount) }
+                }.stateIn(viewModelScope, sharing, null)
+
+        private val accountLikedMusic: Flow<AccountListRead> = account?.read(AccountList.LIKED_MUSIC) ?: flowOf(AccountListRead())
+
+        /** Saved podcasts, then every other music playlist: a show has its shelf behind the Podcasts chip. */
+        private val saved: StateFlow<Pair<List<MusicPlaylist>, List<MusicPlaylist>>> =
+            combine(
+                playlistRepository.getMusicPlaylistsFlow(),
+                preferences.playlistListOrder,
+                accountPlaylists,
+                podcastLibrary.shows,
+            ) { playlists, order, own, shows ->
+                playlists.sortedFor(order).withAccountItems(own, PlaylistInfo::id).partition { it.id in shows }.let { (podcasts, others) ->
+                    podcasts.map { it.toShelfPlaylist() } to others.take(SHELF_LIMIT).map { it.toShelfPlaylist() }
                 }
-            }.stateIn(viewModelScope, sharing, emptyList())
+            }.stateIn(viewModelScope, sharing, emptyList<MusicPlaylist>() to emptyList())
+
+        val podcasts: StateFlow<List<MusicPlaylist>> = saved.map { it.first }.stateIn(viewModelScope, sharing, emptyList())
+
+        val playlists: StateFlow<List<MusicPlaylist>> = saved.map { it.second }.stateIn(viewModelScope, sharing, emptyList())
+
+        val continueEpisodes: StateFlow<List<ContinueEpisode>> =
+            podcastLibrary.continueListening.stateIn(viewModelScope, sharing, emptyList())
 
         val likedMusic: StateFlow<MusicPlaylist?> =
-            likedVideosRepository
-                .getLikedMusicFlow()
-                .map(::likedMusicCard)
+            combine(likedVideosRepository.getLikedMusicFlow(), accountLikedMusic, ::likedMusicCard)
                 .distinctUntilChanged()
                 .stateIn(viewModelScope, sharing, null)
 
@@ -97,3 +132,5 @@ class MusicHomeLibraryViewModel
                 .map(MusicHomeShelf::fromStored)
                 .stateIn(viewModelScope, sharing, emptySet())
     }
+
+private fun PlaylistInfo.toShelfPlaylist() = MusicPlaylist(id = id, title = name, thumbnailUrl = thumbnailUrl, trackCount = videoCount)

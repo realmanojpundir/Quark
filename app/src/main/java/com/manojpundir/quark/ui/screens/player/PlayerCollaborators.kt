@@ -1,6 +1,9 @@
 package com.manojpundir.quark.ui.screens.player
 
 import android.content.Context
+import com.manojpundir.quark.data.account.AccountActions
+import com.manojpundir.quark.data.account.AccountWatch
+import com.manojpundir.quark.data.account.resumePosition
 import com.manojpundir.quark.data.comments.CommentsPager
 import com.manojpundir.quark.data.comments.CommentsPlaybackState
 import com.manojpundir.quark.data.comments.VideoCommentsSource
@@ -71,6 +74,8 @@ internal class PlayerCollaborators(
     resumePlayback: (Video) -> Unit,
     savedQueue: suspend () -> SavedVideoQueue?,
     resumeQueue: (SavedVideoQueue) -> Unit,
+    accountWatch: AccountWatch? = null,
+    accountActions: AccountActions? = null,
 ) {
     private val isLoadCurrent: (Long) -> Boolean = { loads.isCurrent(it) }
 
@@ -202,6 +207,7 @@ internal class PlayerCollaborators(
             armMetadata = { videoId ->
                 sessionApplier.armCountdownMetadata(LoadContext(videoId, loads.token), emptyList())
             },
+            account = accountActions,
         )
 
     val sessionApplier: PlaybackSessionApplier =
@@ -226,6 +232,7 @@ internal class PlayerCollaborators(
             ioDispatcher = ioDispatcher,
             enterUpcoming = upcomingPremiere::enterCountdown,
             tryEnterUpcoming = upcomingPremiere::tryEnterCountdown,
+            resumeFrom = { videoId -> viewHistory.resumePosition(videoId, accountWatch) },
         )
 
     val recovery =

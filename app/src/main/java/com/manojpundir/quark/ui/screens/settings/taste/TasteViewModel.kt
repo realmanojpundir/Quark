@@ -166,9 +166,9 @@ class TasteViewModel
         /** Whether Deep Quark has learning paused, shown as a status; it is switched in Settings only. */
         val deepQuark: StateFlow<DeepQuarkState> =
             combine(
-                preferences.DeepQuarkActive,
-                preferences.DeepQuarkActivatedAt,
-                preferences.DeepQuarkExpireHours,
+                preferences.deepFlowActive,
+                preferences.deepFlowActivatedAt,
+                preferences.deepFlowExpireHours,
             ) { active, activatedAt, expireHours ->
                 DeepQuarkState(active = active, activatedAt = activatedAt, expireHours = expireHours)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), DeepQuarkState())

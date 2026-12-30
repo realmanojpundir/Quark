@@ -3,6 +3,8 @@ package com.manojpundir.quark.ui.screens.music
 import android.content.Context
 import android.widget.Toast
 import com.manojpundir.quark.R
+import com.manojpundir.quark.data.account.AccountActions
+import com.manojpundir.quark.data.account.VideoRating
 import com.manojpundir.quark.data.local.LikedVideoInfo
 import com.manojpundir.quark.data.local.LikedVideosRepository
 import com.manojpundir.quark.data.local.PlayerPreferences
@@ -38,6 +40,7 @@ internal class MusicPlayerTrackActions(
     private val musicBrain: MusicBrainEngine,
     private val playerPreferences: PlayerPreferences,
     private val scrobbler: Scrobbler,
+    private val accountActions: AccountActions? = null,
 ) {
     fun toggleLike() {
         val currentTrack = uiState.value.currentTrack ?: return
@@ -50,6 +53,7 @@ internal class MusicPlayerTrackActions(
             return
         }
         scrobbler.onLikeChanged(currentTrack, like)
+        accountActions?.onVideoRated(currentTrack.videoId, if (like) VideoRating.LIKE else VideoRating.NONE, music = true)
         scope.launch(PerformanceDispatcher.diskIO) {
             if (like) {
                 playlistRepository.addToFavorites(currentTrack)

@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.PictureInPicture
 import androidx.compose.material.icons.rounded.RemoveModerator
 import androidx.compose.material.icons.rounded.Settings
@@ -289,6 +290,16 @@ internal fun VideoPlayerTopBar(
                         iconSize = actionIconSize,
                         icon = Icons.Rounded.SlowMotionVideo,
                         contentDescription = stringResource(R.string.autoplay),
+                    )
+                }
+
+                if (preferences.saveFrameEnabled && actions.onSaveFrame != null) {
+                    TopBarIconButton(
+                        onClick = actions.onSaveFrame,
+                        buttonSize = actionButtonSize,
+                        iconSize = actionIconSize,
+                        icon = Icons.Rounded.PhotoCamera,
+                        contentDescription = stringResource(R.string.player_frame_save),
                     )
                 }
 

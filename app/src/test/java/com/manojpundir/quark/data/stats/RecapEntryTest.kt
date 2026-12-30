@@ -10,7 +10,7 @@ class RecapEntryTest {
         DeepQuark: Boolean,
         historyPaused: Boolean,
     ) = PrivacyGate(
-        DeepQuarkActive = { DeepQuark },
+        deepFlowActive = { DeepQuark },
         watchHistoryPaused = { historyPaused },
         scrobbleDuringDeepQuark = { false },
     )

@@ -64,6 +64,7 @@ import com.manojpundir.quark.ui.components.layout.LocalQuarkBottomInsets
 import com.manojpundir.quark.ui.components.layout.topbar.QuarkTopBar
 import com.manojpundir.quark.ui.components.shared.QuarkStateIcon
 import com.manojpundir.quark.ui.components.shared.quarkActionShape
+import com.manojpundir.quark.ui.utils.rememberPickerLauncher
 
 private val MicButtonSize = 200.dp
 private val MicIconSize = 72.dp
@@ -93,7 +94,7 @@ fun RecognitionScreen(
 
     var fromFile by rememberSaveable { mutableStateOf(false) }
     val fileLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        rememberPickerLauncher(ActivityResultContracts.OpenDocument()) { uri ->
             uri?.let {
                 fromFile = true
                 viewModel.recognizeFile(it)

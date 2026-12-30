@@ -17,6 +17,7 @@ import com.manojpundir.quark.ui.components.shared.QuarkErrorState
 import com.manojpundir.quark.ui.components.shared.QuarkFeedProgress
 import com.manojpundir.quark.ui.screens.music.MusicHomeChipPage
 import com.manojpundir.quark.ui.screens.music.MusicHomeChipStatus
+import com.manojpundir.quark.ui.screens.music.isEpisodeShelf
 import com.manojpundir.quark.ui.screens.music.isSongShelf
 
 private const val STATE_HEIGHT_FRACTION = 0.6f
@@ -25,6 +26,7 @@ private const val STATE_HEIGHT_FRACTION = 0.6f
 @Suppress("LongParameterList")
 internal fun LazyListScope.musicHomeChipPage(
     page: MusicHomeChipPage,
+    library: MusicHomeLibrary,
     downloaded: Set<String>,
     onSongClick: (MusicTrack, List<MusicTrack>, String?) -> Unit,
     onAlbumClick: (String) -> Unit,
@@ -33,6 +35,8 @@ internal fun LazyListScope.musicHomeChipPage(
     onRetry: () -> Unit,
     onLoadMore: () -> Unit,
 ) {
+    if (page.showsPodcasts) podcastShelves(library, onSongClick, onTrackMenu)
+
     when {
         page.status == MusicHomeChipStatus.LOADING -> {
             item(key = "chip_loading", contentType = MusicShelfContentType.ChipStatus) { QuarkFeedProgress() }
@@ -66,9 +70,11 @@ internal fun LazyListScope.musicHomeChipPage(
     itemsIndexed(
         items = page.sections,
         key = { index, _ -> keys[index] },
-        contentType = { _, section -> if (section.isSongShelf) MusicShelfContentType.QuickPicks else MusicShelfContentType.TrackCards },
+        contentType = { _, section ->
+            if (section.isSongShelf || section.isEpisodeShelf) MusicShelfContentType.QuickPicks else MusicShelfContentType.TrackCards
+        },
     ) { index, section ->
-        if (section.isSongShelf) {
+        if (section.isSongShelf || section.isEpisodeShelf) {
             MusicQuickPicksShelf(
                 title = section.title,
                 tracks = section.tracks,

@@ -922,17 +922,17 @@ class EnhancedPlayerManager private constructor() {
                 .fromApplication(context.applicationContext, AudioEffectsEntryPoint::class.java)
                 .also { audioEffects = it }
         val loadControl = playerFactory.createLoadControl(context)
-        // Fresh processor per player instance — a sink must never share one with a live player.
         val initialSpec = effects.equalizerRepository().processingSpec.value
+        // Fresh processor per player instance — a sink must never share one with a live player.
         val equalizer =
             EqualizerAudioProcessor().also {
                 it.setSpec(initialSpec)
             }
-        videoEqualizer = equalizer
         audioFeaturesManager?.setAudioEffectPlayback(
             initialSpec.audioEffect.speedMultiplier,
             initialSpec.audioEffect.pitchMultiplier,
         )
+        videoEqualizer = equalizer
         if (eqObserver == null) {
             eqObserver =
                 scope.launch {
@@ -1265,7 +1265,7 @@ class EnhancedPlayerManager private constructor() {
                     pendingSurfaceFirstFrameStartedAtMs.takeIf { it > 0L }?.let { startedAtMs ->
                         pendingSurfaceFirstFrameStartedAtMs = 0L
                         Log.w(
-                            "FlowVideoLifecycle",
+                            "QuarkVideoLifecycle",
                             "firstFrameAfterSurfaceAttach latencyMs=${SystemClock.elapsedRealtime() - startedAtMs} " +
                                 "video=$currentVideoId pos=${player?.currentPosition} pwr=${player?.playWhenReady}",
                         )
@@ -2288,6 +2288,12 @@ class EnhancedPlayerManager private constructor() {
     }
 
     private fun maybeStartAutoplayCountdownOrAdvance() {
+        if (writingHold) {
+            autoNextLog("auto-advance held while a comment is written")
+            heldAdvance = true
+            releaseAdvanceWakeLock()
+            return
+        }
         val delaySeconds = autoplayCountdownSeconds
         val nextVideo = nextSessionVideo()
         if (delaySeconds > 0 && nextVideo != null) {
@@ -2342,6 +2348,25 @@ class EnhancedPlayerManager private constructor() {
     /** Comments hold the countdown until they close; the overlay stays up with its remaining time. */
     fun setAutoplayHold(hold: Boolean) {
         autoplayCountdownController.setHold(hold)
+    }
+
+    @Volatile private var writingHold = false
+    private var heldAdvance = false
+
+    /**
+     * Keeps this video while a comment on it is being written, with or without a countdown. The next video is taken off
+     * the timeline, since the player would otherwise run on into it. Moves on when released, unless played again since.
+     */
+    fun setWritingHold(hold: Boolean) {
+        if (writingHold == hold) return
+        writingHold = hold
+        val advance = heldAdvance && _playerState.value.hasEnded
+        heldAdvance = false
+        when {
+            hold -> preload.clear()
+            advance -> maybeStartAutoplayCountdownOrAdvance()
+            else -> preload.schedule()
+        }
     }
 
     fun restartFromAutoplayCountdown() {
@@ -2728,7 +2753,7 @@ class EnhancedPlayerManager private constructor() {
         }
 
     private fun nextPreloadTarget(): PreloadTarget? {
-        if (autoplayCountdownSeconds > 0) return null
+        if (autoplayCountdownSeconds > 0 || writingHold) return null
         val fromQueue = hasNext()
         val nextVideo =
             when {
@@ -3622,7 +3647,7 @@ class EnhancedPlayerManager private constructor() {
             if (!wasSurfaceValid) {
                 pendingSurfaceFirstFrameStartedAtMs = SystemClock.elapsedRealtime()
                 Log.w(
-                    "FlowVideoLifecycle",
+                    "QuarkVideoLifecycle",
                     "surfaceAttached video=$currentVideoId pos=${player?.currentPosition} " +
                         "pwr=${player?.playWhenReady} force=$forceAttach",
                 )
@@ -3686,7 +3711,7 @@ class EnhancedPlayerManager private constructor() {
                 if (surfaceManager?.isSurfaceValid() != true) return@launch
                 if (p.playbackState != Player.STATE_READY || !p.playWhenReady) return@launch
                 Log.w(
-                    "FlowVideoLifecycle",
+                    "QuarkVideoLifecycle",
                     "surfaceFirstFrameTimeout video=$currentVideoId pos=${p.currentPosition} — forcing a flush",
                 )
                 resyncAfterSurfaceReattach(p)
@@ -3706,7 +3731,7 @@ class EnhancedPlayerManager private constructor() {
         val position = p.currentPosition
         val target = VideoSurfacePolicy.resyncSeekTargetMs(position)
         Log.w(
-            "FlowVideoLifecycle",
+            "QuarkVideoLifecycle",
             "surfaceReattachResync video=$currentVideoId pos=$position target=$target",
         )
         p.setSeekParameters(SeekParameters.EXACT)
@@ -3723,7 +3748,7 @@ class EnhancedPlayerManager private constructor() {
             surfaceFirstFrameWatchdog = null
             pendingSurfaceFirstFrameStartedAtMs = 0L
             Log.w(
-                "FlowVideoLifecycle",
+                "QuarkVideoLifecycle",
                 "surfaceDetached video=$currentVideoId pos=${player?.currentPosition} pwr=${player?.playWhenReady}",
             )
         }

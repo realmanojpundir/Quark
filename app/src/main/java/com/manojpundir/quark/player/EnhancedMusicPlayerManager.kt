@@ -239,7 +239,7 @@ object EnhancedMusicPlayerManager {
     private val _repeatMode = MutableStateFlow(RepeatMode.OFF)
     val repeatMode: StateFlow<RepeatMode> = _repeatMode.asStateFlow()
 
-    private val _playingFrom = MutableStateFlow("Flow Music")
+    private val _playingFrom = MutableStateFlow("Quark Music")
     val playingFrom: StateFlow<String> = _playingFrom.asStateFlow()
 
     private val _isLiked = MutableStateFlow(false)
@@ -259,7 +259,7 @@ object EnhancedMusicPlayerManager {
                 scope.launch(Dispatchers.IO) {
                     try {
                         if (isDownloaded(nextTrack.videoId)) return@launch
-                        resolveStreamUrl(nextTrack.videoId)
+                        MusicPlayerUtils.playerResponseForPlayback(nextTrack.videoId, ahead = true)
                         Log.d("EnhancedMusicPlayer", "Pre-fetched URL for next track: ${nextTrack.title}")
                     } catch (e: Exception) {
                         Log.e("EnhancedMusicPlayer", "Failed to pre-fetch next track", e)
@@ -373,7 +373,14 @@ object EnhancedMusicPlayerManager {
                     newPosition: Player.PositionInfo,
                     reason: Int,
                 ) {
-                    if (reason == Player.DISCONTINUITY_REASON_SEEK) _seekEvent.tryEmit(Unit)
+                    if (reason == Player.DISCONTINUITY_REASON_SEEK) {
+                        // The position loop only runs while sound plays, so a seek on a paused or stalled song shows here.
+                        if (pendingSkip == null) {
+                            _currentPosition.value = newPosition.positionMs
+                            _playerState.value = _playerState.value.copy(position = newPosition.positionMs)
+                        }
+                        _seekEvent.tryEmit(Unit)
+                    }
                 }
 
                 override fun onPlaybackStateChanged(playbackState: Int) {
@@ -1542,7 +1549,7 @@ object EnhancedMusicPlayerManager {
         earlyNext = null
         playerItemFiles = emptyMap()
         _currentPosition.value = 0L
-        _playingFrom.value = "Flow Music"
+        _playingFrom.value = "Quark Music"
         _playerState.value = MusicPlayerState()
     }
 

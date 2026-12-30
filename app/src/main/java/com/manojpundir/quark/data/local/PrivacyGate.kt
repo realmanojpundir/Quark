@@ -10,32 +10,32 @@ import javax.inject.Singleton
  */
 @Singleton
 class PrivacyGate internal constructor(
-    private val DeepQuarkActive: suspend () -> Boolean,
+    private val deepFlowActive: suspend () -> Boolean,
     private val watchHistoryPaused: suspend () -> Boolean,
     private val scrobbleDuringDeepQuark: suspend () -> Boolean,
 ) {
     @Inject
     constructor(preferences: PlayerPreferences) : this(
-        DeepQuarkActive = preferences::isDeepQuarkCurrentlyActive,
+        deepFlowActive = preferences::isDeepQuarkCurrentlyActive,
         watchHistoryPaused = { preferences.watchHistoryPaused.first() },
-        scrobbleDuringDeepQuark = { preferences.DeepQuarkScrobble.first() },
+        scrobbleDuringDeepQuark = { preferences.deepFlowScrobble.first() },
     )
 
     /** Deep Quark is on and its timer has not run out. */
-    suspend fun isDeepQuarkActive(): Boolean = DeepQuarkActive()
+    suspend fun isDeepQuarkActive(): Boolean = deepFlowActive()
 
     suspend fun isWatchHistoryPaused(): Boolean = watchHistoryPaused()
 
     /** Listens go to scrobbling services unless Deep Quark is on and the user kept them private. */
-    suspend fun allowsScrobbling(): Boolean = !DeepQuarkActive() || scrobbleDuringDeepQuark()
+    suspend fun allowsScrobbling(): Boolean = !deepFlowActive() || scrobbleDuringDeepQuark()
 
     /**
      * Songs go into the recently played list that music recommendations read only while Deep Quark is
      * off and watch history runs. "Save to watch history" in Deep Quark keeps history without teaching
      * recommendations, so it does not open this list.
      */
-    suspend fun allowsListeningHistory(): Boolean = !DeepQuarkActive() && !watchHistoryPaused()
+    suspend fun allowsListeningHistory(): Boolean = !deepFlowActive() && !watchHistoryPaused()
 
     /** Searches stay out of history during Deep Quark, whatever the watch history switch says. */
-    suspend fun allowsSearchHistory(): Boolean = !DeepQuarkActive()
+    suspend fun allowsSearchHistory(): Boolean = !deepFlowActive()
 }

@@ -56,8 +56,8 @@ import com.manojpundir.quark.ui.utils.isMediumHeight
 import com.manojpundir.quark.ui.utils.rememberBackdrop
 import kotlin.math.roundToInt
 
-const val QUARK_NAV_BAR_TAG = "flow_nav_bar"
-const val QUARK_NAV_RAIL_TAG = "flow_nav_rail"
+const val FLOW_NAV_BAR_TAG = "flow_nav_bar"
+const val FLOW_NAV_RAIL_TAG = "flow_nav_rail"
 
 object QuarkNavigationDefaults {
     /**
@@ -113,7 +113,6 @@ fun QuarkNavigationChrome(
     barSongCover: String? = null,
     onBarHeightChanged: (Dp) -> Unit = {},
     onRailWidthChanged: (Dp) -> Unit = {},
-    ownerTab: QuarkTab? = selectedTab,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val usesRail = quarkUsesNavigationRail()
@@ -141,9 +140,10 @@ fun QuarkNavigationChrome(
                 tabs = tabs,
                 selectedTab = selectedTab,
                 onTabSelected = onTabSelected,
+                labels = barLook.labels,
                 modifier =
                     Modifier
-                        .testTag(QUARK_NAV_RAIL_TAG)
+                        .testTag(FLOW_NAV_RAIL_TAG)
                         .onSizeChanged { onRailWidthChanged(with(density) { it.width.toDp() }) },
             )
         }
@@ -170,7 +170,6 @@ fun QuarkNavigationChrome(
                 NavigationBarSlot(
                     tabs = tabs,
                     selectedTab = selectedTab,
-                    ownerTab = ownerTab,
                     onTabSelected = onTabSelected,
                     visible = barVisible,
                     covered = barCovered,
@@ -190,7 +189,6 @@ fun QuarkNavigationChrome(
 private fun BoxScope.NavigationBarSlot(
     tabs: List<QuarkTab>,
     selectedTab: QuarkTab?,
-    ownerTab: QuarkTab?,
     onTabSelected: (QuarkTab) -> Unit,
     visible: Boolean,
     covered: Boolean,
@@ -219,7 +217,7 @@ private fun BoxScope.NavigationBarSlot(
         // off screen, measured from where the bar rests so the scroll-away offset is not counted.
         val barModifier =
             Modifier
-                .testTag(QUARK_NAV_BAR_TAG)
+                .testTag(FLOW_NAV_BAR_TAG)
                 .onPlaced { coords ->
                     travelToBottom.floatValue = coords.findRootCoordinates().size.height - coords.positionInRoot().y
                 }.onSizeChanged {
@@ -251,7 +249,6 @@ private fun BoxScope.NavigationBarSlot(
                     QuarkFloatingNavigationBar(
                         tabs = tabs,
                         selectedTab = selectedTab,
-                        foldTab = ownerTab,
                         onTabSelected = onTabSelected,
                         look = look,
                         collapsed = scrollState?.isCollapsed == true,

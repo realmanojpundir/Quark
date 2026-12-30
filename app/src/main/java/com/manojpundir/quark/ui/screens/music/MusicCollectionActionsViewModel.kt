@@ -8,6 +8,7 @@ import com.manojpundir.quark.data.local.PlaylistRepository
 import com.manojpundir.quark.data.music.YouTubeMusicService
 import com.manojpundir.quark.data.music.model.MusicTrack
 import com.manojpundir.quark.data.music.model.PlaylistDetails
+import com.manojpundir.quark.data.music.podcast.MusicPodcastLibrary
 import com.manojpundir.quark.ui.components.music.sheet.MusicCollectionActionItem
 import com.manojpundir.quark.ui.screens.music.collection.withEveryPage
 import kotlinx.coroutines.CancellationException
@@ -32,6 +33,7 @@ class MusicCollectionActionsViewModel
     @Inject
     constructor(
         private val playlistRepository: PlaylistRepository,
+        private val podcasts: MusicPodcastLibrary,
     ) : ViewModel() {
         private val _isSaved = MutableStateFlow(false)
         val isSaved: StateFlow<Boolean> = _isSaved.asStateFlow()
@@ -50,9 +52,11 @@ class MusicCollectionActionsViewModel
             viewModelScope.launch {
                 runAction(announce) {
                     if (save) {
-                        playlistRepository.saveMusicCollection(fetch(item)?.withEveryPage() ?: error("No tracks for ${item.id}"))
+                        val details = fetch(item)?.withEveryPage() ?: error("No tracks for ${item.id}")
+                        playlistRepository.saveMusicCollection(details, podcasts)
                     } else {
                         playlistRepository.unsaveExternalPlaylist(item.id)
+                        podcasts.dropShow(item.id)
                     }
                     _isSaved.value = save
                     announce(if (save) R.string.toast_saved_playlist_to_music_library else R.string.toast_removed_playlist_from_library)

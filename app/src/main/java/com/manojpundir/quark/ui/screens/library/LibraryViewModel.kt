@@ -1,14 +1,21 @@
 package com.manojpundir.quark.ui.screens.library
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import com.manojpundir.quark.data.account.AccountLibrary
+import com.manojpundir.quark.data.account.AccountList
+import com.manojpundir.quark.data.account.AccountListRead
+import com.manojpundir.quark.data.account.librarySongsCard
+import com.manojpundir.quark.data.account.withAccountItems
 import com.manojpundir.quark.data.comments.SavedCommentsRepository
 import com.manojpundir.quark.data.local.LikedVideosRepository
 import com.manojpundir.quark.data.local.PlayerPreferences
 import com.manojpundir.quark.data.local.PlaylistRepository
 import com.manojpundir.quark.data.local.ViewHistory
-import com.manojpundir.quark.data.model.toVideo
+import com.manojpundir.quark.data.model.PlaylistInfo
 import com.manojpundir.quark.data.notes.NotesRepository
 import com.manojpundir.quark.data.playlist.sortedFor
 import com.manojpundir.quark.data.shorts.ShortsContentFilter
@@ -27,10 +34,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.util.Optional
 import javax.inject.Inject
 import com.manojpundir.quark.data.music.DownloadManager as MusicDownloadManager
 
@@ -72,7 +81,16 @@ class LibraryViewModel
         private val recapReadiness: RecapReadiness,
         notesRepository: NotesRepository,
         savedCommentsRepository: SavedCommentsRepository,
+        @param:ApplicationContext private val context: Context,
+        accountLibrary: Optional<AccountLibrary> = Optional.empty(),
     ) : ViewModel() {
+        private val account = accountLibrary.orElse(null)
+
+        private fun accountPlaylists(music: Boolean): Flow<List<PlaylistInfo>> =
+            account?.playlists(music)?.map { list -> list.map { it.playlist } } ?: flowOf(emptyList())
+
+        private fun accountList(list: AccountList): Flow<AccountListRead> = account?.read(list) ?: flowOf(AccountListRead())
+
         private val sharing = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000L)
 
         /** Null while notes are turned off in Content settings, which hides the Notes row. */
@@ -109,15 +127,33 @@ class LibraryViewModel
         }
 
         private val allLikes = likedVideosRepository.getAllLikedVideos().shared()
+        private val allLikedVideos =
+            combine(allLikes, accountList(AccountList.LIKED_VIDEOS)) { liked, onAccount -> liked?.let { mergedLikedVideos(it, onAccount) } }
+                .shared()
+        private val allLikedMusic =
+            combine(allLikes, accountList(AccountList.LIKED_MUSIC)) { liked, onAccount -> liked?.let { mergedLikedMusic(it, onAccount) } }
+                .shared()
         private val playlistOrder = playerPreferences.playlistListOrder
         private val allVideoPlaylists =
-            combine(playlistRepository.getAllPlaylistsFlow(), playlistOrder) { playlists, order -> playlists.sortedFor(order) }
-                .shared()
+            combine(playlistRepository.getAllPlaylistsFlow(), playlistOrder, accountPlaylists(music = false)) { playlists, order, own ->
+                playlists.sortedFor(order).withAccountItems(own, PlaylistInfo::id)
+            }.shared()
+        private val accountSongs: Flow<PlaylistInfo?> =
+            account?.let { it.librarySongsCard(context.getString(it.librarySongsTitle)) } ?: flowOf(null)
         private val allMusicPlaylists =
-            combine(playlistRepository.getMusicPlaylistsFlow(), playlistOrder) { playlists, order -> playlists.sortedFor(order) }
-                .shared()
-        private val allWatchLater = playlistRepository.getVideoOnlyWatchLaterFlow().shared()
-        private val allSavedShorts = playlistRepository.getVideoOnlySavedShortsFlow().shared()
+            combine(playlistRepository.getMusicPlaylistsFlow(), playlistOrder, accountPlaylists(music = true), accountSongs) {
+                playlists,
+                order,
+                own,
+                songs,
+                ->
+                listOfNotNull(songs) + playlists.sortedFor(order).withAccountItems(own, PlaylistInfo::id)
+            }.shared()
+        private val allWatchLater =
+            combine(playlistRepository.getVideoOnlyWatchLaterFlow(), accountList(AccountList.WATCH_LATER), ::mergedVideos).shared()
+        private val accountHistory = accountList(AccountList.HISTORY)
+        private val allSavedShorts =
+            combine(playlistRepository.getVideoOnlySavedShortsFlow(), accountList(AccountList.SAVED_SHORTS), ::mergedVideos).shared()
 
         private val allDownloads =
             combine(
@@ -126,40 +162,33 @@ class LibraryViewModel
             ) { videos, tracks -> videos to tracks }.shared()
 
         internal val history =
-            viewHistory
-                .getRecentLibraryHistory(LIBRARY_SHELF_ITEM_LIMIT)
-                .map { entries -> entries.map { it.toLibraryMediaItem() } }
-                .shared()
+            combine(viewHistory.getRecentLibraryHistory(LIBRARY_SHELF_ITEM_LIMIT), accountHistory) { entries, onAccount ->
+                mergedRecentHistory(
+                    entries,
+                    onAccount,
+                    LIBRARY_SHELF_ITEM_LIMIT,
+                    System.currentTimeMillis(),
+                ).map { it.toLibraryMediaItem() }
+            }.shared()
 
-        internal val likedVideos =
-            allLikes
-                .map { liked ->
-                    liked
-                        ?.asSequence()
-                        ?.filterNot { it.isMusic }
-                        ?.take(LIBRARY_SHELF_ITEM_LIMIT)
-                        ?.map { it.toVideo() }
-                        ?.toList()
-                }.shared()
+        /** The account's history entries Quark has none of, for the count. */
+        private val accountOnlyHistory =
+            accountHistory.map { onAccount ->
+                val videos = onAccount.videos
+                if (videos.isEmpty()) 0 else videos.size - viewHistory.getEntries(videos.map { it.id }).size
+            }
 
-        internal val likedMusic =
-            allLikes
-                .map { liked ->
-                    liked
-                        ?.asSequence()
-                        ?.filter { it.isMusic }
-                        ?.take(LIBRARY_SHELF_ITEM_LIMIT)
-                        ?.map { it.toLibraryMediaItem() }
-                        ?.toList()
-                }.shared()
+        internal val likedVideos = allLikedVideos.map { it?.items?.take(LIBRARY_SHELF_ITEM_LIMIT) }.shared()
+
+        internal val likedMusic = allLikedMusic.map { it?.items?.take(LIBRARY_SHELF_ITEM_LIMIT) }.shared()
 
         internal val playlists = allVideoPlaylists.map { it?.take(LIBRARY_SHELF_ITEM_LIMIT) }.shared()
 
         internal val musicPlaylists = allMusicPlaylists.map { it?.take(LIBRARY_SHELF_ITEM_LIMIT) }.shared()
 
-        internal val watchLater = allWatchLater.map { it?.take(LIBRARY_SHELF_ITEM_LIMIT) }.shared()
+        internal val watchLater = allWatchLater.map { it?.items?.take(LIBRARY_SHELF_ITEM_LIMIT) }.shared()
 
-        internal val savedShorts = allSavedShorts.map { it?.take(LIBRARY_SHELF_ITEM_LIMIT) }.shared()
+        internal val savedShorts = allSavedShorts.map { it?.items?.take(LIBRARY_SHELF_ITEM_LIMIT) }.shared()
 
         internal val downloads =
             allDownloads
@@ -198,14 +227,16 @@ class LibraryViewModel
          */
         internal val counts: StateFlow<LibraryCounts?> =
             combine(
-                viewHistory.getLibraryHistoryCount(),
+                combine(viewHistory.getLibraryHistoryCount(), accountOnlyHistory, Int::plus),
                 combine(allVideoPlaylists, allMusicPlaylists) { video, music ->
                     if (video == null || music == null) null else video.size to music.size
                 },
                 combine(allWatchLater, allSavedShorts) { later, shorts ->
-                    if (later == null || shorts == null) null else later.size to shorts.size
+                    if (later == null || shorts == null) null else later.count to shorts.count
                 },
-                allLikes,
+                combine(allLikedVideos, allLikedMusic) { videos, music ->
+                    if (videos == null || music == null) null else videos.count to music.count
+                },
                 allDownloads,
             ) { historyCount, playlistCount, saved, liked, downloaded ->
                 if (playlistCount == null || saved == null || liked == null || downloaded == null) {
@@ -216,8 +247,8 @@ class LibraryViewModel
                         videoPlaylists = playlistCount.first,
                         musicPlaylists = playlistCount.second,
                         watchLater = saved.first,
-                        likedVideos = liked.count { !it.isMusic },
-                        likedMusic = liked.count { it.isMusic },
+                        likedVideos = liked.first,
+                        likedMusic = liked.second,
                         downloadedVideos = downloaded.first.size,
                         downloadedTracks = downloaded.second.size,
                         savedShorts = saved.second,

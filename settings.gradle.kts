@@ -29,3 +29,5 @@ dependencyResolutionManagement {
 rootProject.name = "Quark"
 include(":app")
 include(":benchmark")
+include(":auth:core")
+include(":auth:android")

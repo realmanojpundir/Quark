@@ -84,6 +84,9 @@ internal enum class TabTap {
     /** On a page inside the tapped tab: back to that tab's first screen. */
     POP_TO_ROOT,
 
+    /** On a page inside the tapped tab, with going back turned off: nothing happens. */
+    STAY,
+
     /** On Search as a page, or tapping the start tab from the Search tab: Search closes first, as its back arrow does. */
     LEAVE_SEARCH,
 
@@ -102,11 +105,12 @@ internal fun tabTapAction(
     ownerTab: QuarkTab,
     searchIsTab: Boolean,
     startTab: QuarkTab,
+    popsToRoot: Boolean = true,
 ): TabTap =
     when {
         currentTab == QuarkTab.Search && tapped != QuarkTab.Search && (!searchIsTab || tapped == startTab) -> TabTap.LEAVE_SEARCH
         currentTab == tapped -> TabTap.SCROLL_TO_TOP
-        currentTab == null && tapped == ownerTab -> TabTap.POP_TO_ROOT
+        currentTab == null && tapped == ownerTab -> if (popsToRoot) TabTap.POP_TO_ROOT else TabTap.STAY
         else -> TabTap.SWITCH
     }
 
@@ -119,12 +123,6 @@ internal fun ownerTab(
     visibleTabs: List<QuarkTab>,
 ): QuarkTab? = stackTabs.asReversed().firstNotNullOfOrNull { tab -> tab?.takeIf { it in visibleTabs } }
 
-/** The bar item to light: a tab only on its own first screen, never on a page opened over it. */
-internal fun highlightedTab(
-    currentTab: QuarkTab?,
-    visibleTabs: List<QuarkTab>,
-): QuarkTab? = currentTab?.takeIf { it in visibleTabs }
-
 /** What a bar or rail tap does from the screen showing [currentTab], with [ownerTab] the tab whose pages are showing. */
 internal fun NavController.tabTapHandler(
     currentTab: QuarkTab?,
@@ -133,15 +131,23 @@ internal fun NavController.tabTapHandler(
     startTab: QuarkTab,
     currentRoute: MutableState<String>,
     navTransitions: QuarkNavTransitions,
+    popsToRoot: Boolean,
 ): (QuarkTab) -> Unit =
     { tab ->
-        val action = tabTapAction(tab, currentTab, ownerTab, searchIsTab = QuarkTab.Search in tabs, startTab = startTab)
-        if (action == TabTap.SCROLL_TO_TOP) {
-            TabScrollEventBus.emitScrollToTop(tab.route)
-        } else {
-            currentRoute.value = tab.route
-            tapTab(action, tab, ownerTab, startTab.route)
-            if (action != TabTap.POP_TO_ROOT) navTransitions.markTabTap(currentBackStackEntry?.id)
+        when (val action = tabTapAction(tab, currentTab, ownerTab, QuarkTab.Search in tabs, startTab, popsToRoot)) {
+            TabTap.STAY -> {
+                Unit
+            }
+
+            TabTap.SCROLL_TO_TOP -> {
+                TabScrollEventBus.emitScrollToTop(tab.route)
+            }
+
+            else -> {
+                currentRoute.value = tab.route
+                tapTab(action, tab, ownerTab, startTab.route)
+                if (action != TabTap.POP_TO_ROOT) navTransitions.markTabTap(currentBackStackEntry?.id)
+            }
         }
     }
 
@@ -166,7 +172,7 @@ internal fun NavController.tapTab(
             navigateToTab(tab, startRoute)
         }
 
-        TabTap.SCROLL_TO_TOP -> {
+        TabTap.SCROLL_TO_TOP, TabTap.STAY -> {
             Unit
         }
     }
@@ -217,10 +223,7 @@ internal fun navigationBarShown(
     onInnerPages: Boolean,
 ): Boolean = currentTab.showsNavigationBar(onSearch) || (onInnerPages && currentTab == null && route in PAGES_WITH_NAVIGATION_BAR)
 
-/**
- * Search is a tab, but it keeps the back-button layout of the other search screens, so no bar unless
- * [onSearch] asks for it. DJ Studio is full-screen and exits via back.
- */
+/** Search is a tab, but it keeps the back-button layout of the other search screens, so no bar unless [onSearch] asks for it. */
 internal fun QuarkTab?.showsNavigationBar(onSearch: Boolean = false): Boolean =
     this != null && (this != QuarkTab.Search || onSearch) && this != QuarkTab.DjStudio
 

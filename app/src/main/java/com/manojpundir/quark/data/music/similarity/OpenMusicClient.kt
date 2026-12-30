@@ -149,7 +149,7 @@ internal class OpenMusicClient(
         const val ARTIST_HITS = 5
         const val MUSICBRAINZ_INTERVAL_MS = 1_000L
         const val NANOS_PER_MS = 1_000_000L
-        val USER_AGENT = "Quark/${BuildConfig.VERSION_NAME}"
+        val USER_AGENT = "Quark/${BuildConfig.VERSION_NAME} ( https://github.com/realmanojpundir/Quark )"
         val JSON = "application/json; charset=utf-8".toMediaType()
         val LUCENE_QUOTE_BREAKERS = Regex("[\"\\\\]")
     }

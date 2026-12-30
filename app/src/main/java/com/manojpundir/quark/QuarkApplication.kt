@@ -10,6 +10,8 @@ import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import dagger.hilt.android.HiltAndroidApp
 import com.manojpundir.quark.applock.AppLock
+import com.manojpundir.quark.data.account.AccountAudio
+import com.manojpundir.quark.data.account.AccountSync
 import com.manojpundir.quark.data.contentfilter.MembersOnlyFilter
 import com.manojpundir.quark.data.contentfilter.aislist.AiListRepository
 import com.manojpundir.quark.data.local.PlayerPreferences
@@ -30,6 +32,7 @@ import com.manojpundir.quark.data.video.downloader.collection.PlaylistDownloadFo
 import com.manojpundir.quark.discord.DiscordPresenceRuntime
 import com.manojpundir.quark.innertube.ChannelBrowseCache
 import com.manojpundir.quark.innertube.InnerTubeBodyGate
+import com.manojpundir.quark.innertube.RequestSigner
 import com.manojpundir.quark.innertube.YouTube
 import com.manojpundir.quark.network.AppProxyManager
 import com.manojpundir.quark.network.VpnStateMonitor
@@ -43,6 +46,7 @@ import com.manojpundir.quark.platform.memory.HeapSampler
 import com.manojpundir.quark.player.CloseApp
 import com.manojpundir.quark.player.GlobalPlayerState
 import com.manojpundir.quark.player.SleepTimerManager
+import com.manojpundir.quark.player.stream.AccountStreams
 import com.manojpundir.quark.player.stream.StreamClientChoice
 import com.manojpundir.quark.sync2.service.LinkedCatchUp
 import com.manojpundir.quark.sync2.service.LinkedForeground
@@ -76,6 +80,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import java.util.Locale
+import java.util.Optional
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -84,6 +89,15 @@ class QuarkApplication :
     SingletonImageLoader.Factory {
     @Inject
     lateinit var imageLoader: ImageLoader
+
+    @Inject
+    lateinit var requestSigner: Optional<RequestSigner>
+
+    @Inject
+    lateinit var accountSync: Optional<AccountSync>
+
+    @Inject
+    lateinit var accountAudio: Optional<AccountAudio>
 
     @Inject
     lateinit var okHttpClient: OkHttpClient
@@ -180,6 +194,7 @@ class QuarkApplication :
         dailyLimitGuard.install()
         appLock.install()
         playlistDownloadFollower.install()
+        accountSync.ifPresent(AccountSync::install)
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             // Left by the InnerTube HTTP cache of older builds; nothing writes to it any more.
             cacheDir.resolve("innertube_http_cache").deleteRecursively()
@@ -194,6 +209,8 @@ class QuarkApplication :
         registerActivityLifecycleCallbacks(ActivityCreationBreadcrumbs())
         heapSampler.install()
         YouTube.limitResponsesInFlight(InnerTubeBodyGate.permitsFor(deviceTier.isSmallHeap))
+        YouTube.requestSigner = requestSigner.orElse(null)
+        AccountStreams.source = accountAudio.orElse(null)
         if (deviceTier.isSmallHeap) YouTube.limitChannelBrowseChars(ChannelBrowseCache.SMALL_HEAP_MAX_CHARS)
 
         try {

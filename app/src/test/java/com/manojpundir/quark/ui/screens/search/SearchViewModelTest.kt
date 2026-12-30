@@ -51,7 +51,7 @@ class SearchViewModelTest {
     private var DeepQuark = false
     private val privacyGate =
         PrivacyGate(
-            DeepQuarkActive = { DeepQuark },
+            deepFlowActive = { DeepQuark },
             watchHistoryPaused = { false },
             scrobbleDuringDeepQuark = { false },
         )

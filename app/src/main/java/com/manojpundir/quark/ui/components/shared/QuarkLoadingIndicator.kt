@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 Flow | A-EDev
+ * Copyright (C) 2025-2026 Quark | A-EDev
  *
- * This file is part of Flow (https://github.com/Flow-Tube/Flow).
+ * This file is part of Quark (https://github.com/realmanojpundir/Quark).
  */
 
 package com.manojpundir.quark.ui.components.shared

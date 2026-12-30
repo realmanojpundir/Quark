@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.manojpundir.quark.R
+import com.manojpundir.quark.data.account.AccountActions
 import com.manojpundir.quark.data.comments.CommentsPager
 import com.manojpundir.quark.data.comments.VideoCommentsSource
 import com.manojpundir.quark.data.engagement.FeedInvalidationBus
@@ -15,7 +16,7 @@ import com.manojpundir.quark.data.engagement.VideoEngagementUseCase
 import com.manojpundir.quark.data.engagement.VideoFeedbackUseCase
 import com.manojpundir.quark.data.feed.FeedPrefetchQueue
 import com.manojpundir.quark.data.local.PlayerPreferences
-import com.manojpundir.quark.data.local.PlaylistRepository
+import com.manojpundir.quark.data.local.SavedShorts
 import com.manojpundir.quark.data.model.Comment
 import com.manojpundir.quark.data.model.ShortVideo
 import com.manojpundir.quark.data.model.toVideo
@@ -55,6 +56,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import java.util.Optional
 import javax.inject.Inject
 
 @HiltViewModel
@@ -67,13 +69,14 @@ class ShortsViewModel
         private val streams: ShortsStreamResolver,
         private val metadata: ShortsMetadataRepository,
         private val engagement: VideoEngagementUseCase,
-        private val playlistRepository: PlaylistRepository,
+        savedShorts: SavedShorts,
         private val watchHistory: ShortsWatchHistory,
         private val queueFactory: ShortsQueueLoaderFactory,
         private val playerPreferences: PlayerPreferences,
         private val videoStats: VideoStatsRecorder,
         private val feedback: VideoFeedbackUseCase,
         private val reelLog: ShortsReelLog,
+        accountActions: Optional<AccountActions> = Optional.empty(),
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(ShortsUiState())
         val uiState: StateFlow<ShortsUiState> = _uiState.asStateFlow()
@@ -117,9 +120,9 @@ class ShortsViewModel
                 publishQueue = ::publishQueue,
             )
 
-        private val watchSignals = ShortsWatchSignals(viewModelScope, watchHistory, videoStats)
+        private val watchSignals = ShortsWatchSignals(viewModelScope, watchHistory, videoStats, accountActions.orElse(null))
 
-        private val engagementState = ShortsEngagementState(viewModelScope, engagement, playlistRepository, reelLog::acted)
+        private val engagementState = ShortsEngagementState(viewModelScope, engagement, savedShorts, reelLog::acted)
 
         private val _restoredPage = MutableSharedFlow<Int>(extraBufferCapacity = 1)
 

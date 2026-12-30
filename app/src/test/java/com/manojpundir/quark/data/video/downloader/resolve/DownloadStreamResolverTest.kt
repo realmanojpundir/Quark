@@ -49,7 +49,7 @@ class DownloadStreamResolverTest {
         video: List<Format> = LADDER,
         audio: List<Format> = listOf(AAC, OPUS),
         avoid: Set<Int> = emptySet(),
-    ) = DownloadStreamResolver.select(request, result(video, audio), avoid, defaults)
+    ) = DownloadStreamResolver.select(request, result(video, audio), avoid, defaults, sdk = 35)
 
     private fun streams(outcome: ResolveOutcome) = (outcome as ResolveOutcome.Resolved).streams
 
@@ -63,7 +63,7 @@ class DownloadStreamResolverTest {
             request: DownloadRequest,
             quality: MusicAudioQuality,
         ) = streams(
-            DownloadStreamResolver.select(request, result(LADDER, audio), emptySet(), defaults.copy(musicQuality = quality)),
+            DownloadStreamResolver.select(request, result(LADDER, audio), emptySet(), defaults.copy(musicQuality = quality), sdk = 35),
         ).audio.itag
         val song = request(kind = DownloadKind.MUSIC, audioOnly = true)
 
@@ -71,6 +71,17 @@ class DownloadStreamResolverTest {
         assertThat(pick(song, MusicAudioQuality.MEDIUM)).isEqualTo(140)
         assertThat(pick(song, MusicAudioQuality.LOW)).isEqualTo(139)
         assertThat(pick(request(), MusicAudioQuality.LOW)).isEqualTo(141)
+    }
+
+    @Test
+    fun `only a song in High asks the account, and not again once its file was refused`() {
+        val song = request(kind = DownloadKind.MUSIC)
+
+        assertThat(DownloadStreamResolver.asksAccount(song, emptySet(), MusicAudioQuality.HIGH)).isTrue()
+        assertThat(DownloadStreamResolver.asksAccount(song, emptySet(), MusicAudioQuality.MEDIUM)).isFalse()
+        assertThat(DownloadStreamResolver.asksAccount(song, emptySet(), MusicAudioQuality.LOW)).isFalse()
+        assertThat(DownloadStreamResolver.asksAccount(song, setOf(141), MusicAudioQuality.HIGH)).isFalse()
+        assertThat(DownloadStreamResolver.asksAccount(request(audioOnly = true), emptySet(), MusicAudioQuality.HIGH)).isFalse()
     }
 
     @Test
@@ -86,7 +97,7 @@ class DownloadStreamResolverTest {
     fun `left to choose, a download keeps to what the device plays smoothly`() {
         val smooth = setOf(136, 247)
         val choose = { req: DownloadRequest ->
-            streams(DownloadStreamResolver.select(req, result(LADDER, listOf(AAC)), emptySet(), defaults) { it.itag in smooth })
+            streams(DownloadStreamResolver.select(req, result(LADDER, listOf(AAC)), emptySet(), defaults, sdk = 35) { it.itag in smooth })
         }
 
         assertThat(choose(request(targetHeight = 1080)).video?.itag).isEqualTo(247)
@@ -138,6 +149,7 @@ class DownloadStreamResolverTest {
                     emptySet(),
                     defaults,
                     acceptOtherTrack = true,
+                    sdk = 35,
                 ),
             )
 
@@ -185,7 +197,7 @@ class DownloadStreamResolverTest {
             )
 
         fun gain(request: DownloadRequest) =
-            streams(DownloadStreamResolver.select(request, extraction, emptySet(), defaults)).loudnessGainDb
+            streams(DownloadStreamResolver.select(request, extraction, emptySet(), defaults, sdk = 35)).loudnessGainDb
 
         assertThat(gain(request(kind = DownloadKind.MUSIC, audioOnly = true))).isEqualTo(-4f)
         assertThat(gain(request())).isEqualTo(-4f)

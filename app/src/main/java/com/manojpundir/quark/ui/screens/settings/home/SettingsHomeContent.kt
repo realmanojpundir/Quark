@@ -96,16 +96,16 @@ internal fun SettingsListScope.homeContent(
             icon = HomeRowIcons.DeepQuarkHistory,
         )
         switch(
-            HomeIndex.DeepQuarkScrobble,
+            HomeIndex.deepFlowScrobble,
             checked = state.deepQuark.scrobble,
             onCheckedChange = actions.onScrobbleChange,
-            icon = HomeRowIcons.DeepQuarkScrobble,
+            icon = HomeRowIcons.deepFlowScrobble,
         )
         switch(
-            HomeIndex.DeepQuarkOnSearch,
+            HomeIndex.deepFlowOnSearch,
             checked = state.deepQuark.showOnSearch,
             onCheckedChange = actions.onShowOnSearchChange,
-            icon = HomeRowIcons.DeepQuarkOnSearch,
+            icon = HomeRowIcons.deepFlowOnSearch,
         )
         page(SettingsDestination.TOPICS)
     }

@@ -74,17 +74,15 @@ class NavigationDestinationsTest {
     }
 
     @Test
-    fun searchAndDjStudioAreTheOnlyTabsWithoutTheBar() {
-        QuarkTab.entries.forEach { tab ->
-            assertEquals(tab != QuarkTab.Search && tab != QuarkTab.DjStudio, tab.showsNavigationBar())
-        }
+    fun searchIsTheOnlyTabWithoutTheBar() {
+        QuarkTab.entries.forEach { tab -> assertEquals(tab != QuarkTab.Search, tab.showsNavigationBar()) }
         assertFalse((null as QuarkTab?).showsNavigationBar())
         assertTrue(QuarkTab.Home.showsNavigationBar())
     }
 
     @Test
     fun theSwitchPutsTheBarOnSearchOnly() {
-        QuarkTab.entries.forEach { tab -> assertEquals(tab != QuarkTab.DjStudio, tab.showsNavigationBar(onSearch = true)) }
+        QuarkTab.entries.forEach { tab -> assertTrue(tab.showsNavigationBar(onSearch = true)) }
         assertFalse((null as QuarkTab?).showsNavigationBar(onSearch = true))
     }
 
@@ -252,12 +250,16 @@ class NavigationDestinationsTest {
     }
 
     @Test
-    fun onlyATabsOwnFirstScreenIsLit() {
-        val tabs = listOf(QuarkTab.Home, QuarkTab.Explore)
+    fun tappingTheOpenTabOnAPageStaysThereWhenGoingBackIsOff() {
+        fun tap(
+            tapped: QuarkTab,
+            currentTab: QuarkTab?,
+        ) = tabTapAction(tapped, currentTab, QuarkTab.Home, searchIsTab = false, startTab = QuarkTab.Home, popsToRoot = false)
 
-        assertEquals(QuarkTab.Home, highlightedTab(QuarkTab.Home, tabs))
-        assertNull(highlightedTab(currentTab = null, tabs))
-        assertNull(highlightedTab(QuarkTab.Search, tabs))
+        assertEquals(TabTap.STAY, tap(QuarkTab.Home, currentTab = null))
+        assertEquals(TabTap.SWITCH, tap(QuarkTab.Music, currentTab = null))
+        assertEquals(TabTap.SCROLL_TO_TOP, tap(QuarkTab.Home, currentTab = QuarkTab.Home))
+        assertEquals(TabTap.LEAVE_SEARCH, tap(QuarkTab.Home, currentTab = QuarkTab.Search))
     }
 
     @Test

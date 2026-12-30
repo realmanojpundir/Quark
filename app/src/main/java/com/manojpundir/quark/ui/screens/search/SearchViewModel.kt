@@ -222,10 +222,10 @@ class SearchViewModel
         val feedColumns: Flow<HomeFeedColumns> = preferences.homeFeedColumns
         val deepQuark: Flow<DeepQuarkState> =
             combine(
-                preferences.DeepQuarkOnSearch,
-                preferences.DeepQuarkActive,
-                preferences.DeepQuarkActivatedAt,
-                preferences.DeepQuarkExpireHours,
+                preferences.deepFlowOnSearch,
+                preferences.deepFlowActive,
+                preferences.deepFlowActivatedAt,
+                preferences.deepFlowExpireHours,
             ) { onSearch, active, activatedAt, expireHours ->
                 DeepQuarkState(active = active, activatedAt = activatedAt, expireHours = expireHours, showOnSearch = onSearch)
             }

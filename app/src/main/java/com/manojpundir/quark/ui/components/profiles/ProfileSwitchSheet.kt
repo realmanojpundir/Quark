@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -29,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -43,6 +46,7 @@ import com.manojpundir.quark.data.profile.displayName
 import com.manojpundir.quark.ui.components.layout.LocalQuarkSnackbarHostState
 import com.manojpundir.quark.ui.components.settings.SettingsDestination
 import com.manojpundir.quark.ui.components.settings.SettingsTarget
+import com.manojpundir.quark.ui.components.shared.ChannelAvatarImage
 import com.manojpundir.quark.ui.components.shared.QuarkNavRow
 import com.manojpundir.quark.ui.components.shared.QuarkRowGroup
 import com.manojpundir.quark.ui.components.shared.QuarkSectionHeader
@@ -95,7 +99,16 @@ fun ProfileTopBarAction(
         )
 
     IconButton(onClick = { open = true }, modifier = Modifier.semantics { contentDescription = description }) {
-        ProfileAvatar(running, size = TopBarAvatarSize)
+        val accountAvatar = viewModel.sheetEntry?.avatarUrl()
+        if (accountAvatar != null) {
+            ChannelAvatarImage(
+                url = accountAvatar,
+                contentDescription = null,
+                modifier = Modifier.size(TopBarAvatarSize).clip(CircleShape),
+            )
+        } else {
+            ProfileAvatar(running, size = TopBarAvatarSize)
+        }
     }
 
     if (open) {
@@ -107,6 +120,7 @@ fun ProfileTopBarAction(
             onManage = { onOpenSettingsPage(SettingsTarget(SettingsDestination.PROFILES)) },
             onDismiss = { open = false },
             onOpenSettings = onOpenSettings.takeIf { withSettings },
+            entry = viewModel.sheetEntry,
         )
     }
 }
@@ -120,6 +134,7 @@ internal fun ProfileSwitchSheet(
     onManage: () -> Unit,
     onDismiss: () -> Unit,
     onOpenSettings: (() -> Unit)? = null,
+    entry: ProfileSheetEntry? = null,
 ) {
     val context = LocalContext.current
     val atLimit = profiles.size >= ProfileRegistry.MAX_PROFILES
@@ -137,7 +152,8 @@ internal fun ProfileSwitchSheet(
         QuickActionsGroup(
             title = null,
             rows =
-                listOf(
+                listOfNotNull(
+                    entry?.let { QuickActionRow("profiles.entry") { shape -> it.Row(shape, closeSheet = sheet::close) } },
                     QuickActionRow("profiles.add") { shape ->
                         QuarkNavRow(
                             title = stringResource(R.string.profiles_add),

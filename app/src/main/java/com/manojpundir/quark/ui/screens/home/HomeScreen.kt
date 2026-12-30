@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -92,7 +93,7 @@ fun HomeScreen(
     val homeFeedEnabled by preferences.homeFeedEnabled.collectAsStateWithLifecycle(initialValue = true)
     val refreshHomeOnReselect by preferences.refreshHomeOnReselect.collectAsStateWithLifecycle(initialValue = true)
     val showAppLogoIcon by preferences.showAppLogoIcon.collectAsStateWithLifecycle(initialValue = true)
-    val DeepQuarkActive by preferences.DeepQuarkActive.collectAsStateWithLifecycle(initialValue = false)
+    val deepFlowActive by preferences.deepFlowActive.collectAsStateWithLifecycle(initialValue = false)
 
     val gridStates = rememberHomeGridStates()
     val coroutineScope = rememberCoroutineScope()
@@ -107,6 +108,12 @@ fun HomeScreen(
         viewModel.refreshFailures.collectLatest {
             val result = snackbarHostState.showSnackbar(refreshFailed, actionLabel = retryLabel, duration = SnackbarDuration.Short)
             if (result == SnackbarResult.ActionPerformed) viewModel.refreshFeed()
+        }
+    }
+    val resources = LocalResources.current
+    LaunchedEffect(viewModel) {
+        viewModel.accountFeedFallbacks.collectLatest { message ->
+            snackbarHostState.showSnackbar(resources.getString(message), duration = SnackbarDuration.Short)
         }
     }
 
@@ -138,13 +145,13 @@ fun HomeScreen(
 
     val haptic = LocalHapticFeedback.current
     val homeLabel = stringResource(R.string.nav_home)
-    val DeepQuarkLabel = stringResource(R.string.deep_quark_mode_title)
+    val deepFlowLabel = stringResource(R.string.deep_flow_mode_title)
     val reselectHome: () -> Unit = { TabScrollEventBus.emitScrollToTop(QuarkTab.Home.route) }
-    val toggleDeepQuark: () -> Unit = {
+    val toggleDeepFlow: () -> Unit = {
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         coroutineScope.launch { DeepQuarkManager.toggle(context) }
     }
-    val logoClicks = Modifier.homeLogoClicks(homeLabel, DeepQuarkLabel, onClick = reselectHome, onLongClick = toggleDeepQuark)
+    val logoClicks = Modifier.homeLogoClicks(homeLabel, deepFlowLabel, onClick = reselectHome, onLongClick = toggleDeepFlow)
     OnTabReselected(QuarkTab.Home.route) { headerState.show(headerSpec) }
 
     Scaffold(
@@ -175,7 +182,7 @@ fun HomeScreen(
                         if (showAppLogoIcon) {
                             {
                                 QuarkHeaderLogoIcon(
-                                    isDeepQuarkActive = DeepQuarkActive,
+                                    isDeepQuarkActive = deepFlowActive,
                                     modifier = Modifier.size(32.dp).then(logoClicks),
                                 )
                             }

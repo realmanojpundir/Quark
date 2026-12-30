@@ -36,7 +36,7 @@ internal fun CategoryPageBody(
         }
 
         error != null -> {
-            QuarkErrorState(error = error, onRetry = onRetry)
+            QuarkErrorState(error = error, onRetry = onRetry.takeIf { state.canRetry })
         }
 
         state.sectionKind == ExploreSectionKind.CHART -> {

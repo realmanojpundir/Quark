@@ -49,16 +49,16 @@ object DeepQuarkManager {
         val preferences = PlayerPreferences(appContext)
         observerJob = scope.launch {
             combine(
-                preferences.DeepQuarkActive,
-                preferences.DeepQuarkActivatedAt,
-                preferences.DeepQuarkExpireHours
+                preferences.deepFlowActive,
+                preferences.deepFlowActivatedAt,
+                preferences.deepFlowExpireHours
             ) { active, activatedAt, expireHours ->
                 DeepQuarkSnapshot(active, activatedAt, expireHours)
             }.collectLatest { snapshot ->
                 val previousActive = lastKnownActive
                 if (previousActive != null && previousActive != snapshot.active) {
                     pauseCurrentVideoIfNeeded()
-                    _messages.emit(appContext.DeepQuarkMessage(snapshot.active, pendingDisableReason))
+                    _messages.emit(appContext.deepFlowMessage(snapshot.active, pendingDisableReason))
                     pendingDisableReason = null
                 }
                 lastKnownActive = snapshot.active
@@ -84,14 +84,14 @@ object DeepQuarkManager {
 
     suspend fun toggle(context: Context): Boolean {
         val preferences = PlayerPreferences(context.applicationContext)
-        val nextEnabled = !preferences.DeepQuarkActive.first()
+        val nextEnabled = !preferences.deepFlowActive.first()
         setEnabled(context, nextEnabled)
         return nextEnabled
     }
 
     suspend fun setEnabled(context: Context, enabled: Boolean): Boolean {
         val preferences = PlayerPreferences(context.applicationContext)
-        val currentEnabled = preferences.DeepQuarkActive.first()
+        val currentEnabled = preferences.deepFlowActive.first()
         if (currentEnabled == enabled) return enabled
 
         pendingDisableReason = if (enabled) null else DisableReason.Manual
@@ -109,7 +109,7 @@ object DeepQuarkManager {
         }
     }
 
-    private fun Context.DeepQuarkMessage(active: Boolean, disableReason: DisableReason?): String {
+    private fun Context.deepFlowMessage(active: Boolean, disableReason: DisableReason?): String {
         return when {
             active -> getString(R.string.deep_quark_enabled_message)
             disableReason == DisableReason.Timer -> getString(R.string.deep_quark_expired_message)

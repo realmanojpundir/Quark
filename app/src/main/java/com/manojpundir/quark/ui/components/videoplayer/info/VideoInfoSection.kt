@@ -33,7 +33,10 @@ import com.manojpundir.quark.ui.components.shared.ChannelOrganizeTarget
 import com.manojpundir.quark.ui.components.shared.CollaboratorsBottomSheet
 import com.manojpundir.quark.ui.components.shared.QuarkSubscribeButton
 import com.manojpundir.quark.ui.components.shared.QuarkSubscribeButtonSize
+import com.manojpundir.quark.ui.components.shared.MediaStudioButton
+import com.manojpundir.quark.ui.components.shared.StudioLinks
 import com.manojpundir.quark.ui.components.shared.card.rememberCollaboratorChannelDisplayName
+import com.manojpundir.quark.ui.components.shared.isOwnChannel
 import com.manojpundir.quark.ui.components.shared.rememberChannelOrganizeActions
 import com.manojpundir.quark.ui.components.shared.rememberDateDisplaySettings
 import com.manojpundir.quark.ui.components.shared.rememberDateLabels
@@ -257,7 +260,13 @@ internal fun VideoInfoSection(
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            if (!isDeviceFile && collaborators.size > 1) {
+            if (!isDeviceFile && isOwnChannel(video.channelId)) {
+                MediaStudioButton(
+                    label = stringResource(R.string.auth_studio_edit_video),
+                    url = StudioLinks.editVideo(video.id),
+                    compact = true,
+                )
+            } else if (!isDeviceFile && collaborators.size > 1) {
                 // One button cannot name which channel it follows, so it opens the list that can (#1160).
                 QuarkSubscribeButton(
                     size = QuarkSubscribeButtonSize.Compact,
@@ -343,7 +352,7 @@ internal fun VideoInfoSection(
     }
 }
 
-/** The hashtags or the place above the title; a hashtag searches for itself, as Flow has no hashtag page. */
+/** The hashtags or the place above the title; a hashtag searches for itself, as Quark has no hashtag page. */
 @Composable
 private fun VideoSuperTitle(line: RichText) {
     val navigator = LocalMediaNavigator.current

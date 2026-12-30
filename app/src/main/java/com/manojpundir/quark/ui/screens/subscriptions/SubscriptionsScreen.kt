@@ -2,7 +2,6 @@ package com.manojpundir.quark.ui.screens.subscriptions
 
 import android.net.Uri
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
@@ -61,6 +60,7 @@ import com.manojpundir.quark.ui.components.layout.topbar.QuarkSearchTopBar
 import com.manojpundir.quark.ui.components.layout.topbar.QuarkTopBar
 import com.manojpundir.quark.ui.components.layout.topbar.rememberQuarkScrollAwayState
 import com.manojpundir.quark.ui.utils.reachUnderStatusBar
+import com.manojpundir.quark.ui.utils.rememberPickerLauncher
 import kotlinx.coroutines.launch
 
 @Composable
@@ -112,7 +112,7 @@ fun SubscriptionsScreen(
     BackHandler(enabled = isManagingSubs, onBack = closeManage)
 
     val importLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        rememberPickerLauncher(ActivityResultContracts.GetContent()) { uri: Uri? ->
             uri?.let {
                 viewModel.importNewPipeBackup(it)
                 scope.launch {

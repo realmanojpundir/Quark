@@ -3,7 +3,6 @@ package com.manojpundir.quark.ui.components.musicplayer.lyrics
 import android.content.ClipData
 import android.os.Build
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -20,6 +19,7 @@ import com.manojpundir.quark.R
 import com.manojpundir.quark.data.lyrics.LyricsCandidate
 import com.manojpundir.quark.data.lyrics.LyricsEntry
 import com.manojpundir.quark.data.lyrics.lrcText
+import com.manojpundir.quark.ui.utils.rememberPickerLauncher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -90,7 +90,7 @@ internal fun LyricsMenuHost(
     val clipboard = LocalClipboard.current
     var pendingSaveText by remember { mutableStateOf<String?>(null) }
     val saveLauncher =
-        rememberLauncherForActivityResult(
+        rememberPickerLauncher(
             // LRC is UTF-8 text; a text MIME keeps document providers, previews and
             // share targets treating the export as the plain text it is.
             ActivityResultContracts.CreateDocument("text/plain"),

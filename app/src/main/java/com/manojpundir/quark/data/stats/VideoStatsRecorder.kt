@@ -205,12 +205,12 @@ internal enum class RecapEntry {
     ;
 
     fun allows(
-        DeepQuarkActive: Boolean,
+        deepFlowActive: Boolean,
         watchHistoryPaused: Boolean,
     ): Boolean =
         when (this) {
-            VIEW -> !DeepQuarkActive && !watchHistoryPaused
-            ACTIVITY -> !DeepQuarkActive
+            VIEW -> !deepFlowActive && !watchHistoryPaused
+            ACTIVITY -> !deepFlowActive
             FORGET -> true
         }
 

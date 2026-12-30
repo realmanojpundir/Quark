@@ -12,6 +12,7 @@ import com.manojpundir.quark.innertube.pages.renderer.forEachObject
 import com.manojpundir.quark.innertube.pages.renderer.toFeedItem
 import com.manojpundir.quark.innertube.pages.stringOrNull
 import com.manojpundir.quark.utils.avatarImageIdentityKey
+import com.manojpundir.quark.utils.relativedate.RelativeUploadDateParser
 import kotlinx.serialization.json.JsonElement
 import com.manojpundir.quark.innertube.models.response.ChannelSearchResponse.Contents.TwoColumnBrowseResultsRenderer.Tab as SearchTab
 
@@ -216,6 +217,7 @@ private fun parseVideoRenderer(
     val duration = parseLengthText(r.lengthText?.simpleText)
     val viewCount = parseYouTubeViewCount(r.viewCountText?.simpleText)
     val avatarUrls = r.channelAvatarUrls(channelThumbnailUrl)
+    val uploadText = r.publishedTimeText?.simpleText.orEmpty()
     return com.manojpundir.quark.data.model.Video(
         id = videoId,
         title = title,
@@ -224,7 +226,8 @@ private fun parseVideoRenderer(
         thumbnailUrl = thumbnail,
         duration = duration,
         viewCount = viewCount,
-        uploadDate = r.publishedTimeText?.simpleText ?: "",
+        uploadDate = uploadText,
+        timestamp = RelativeUploadDateParser.parse(uploadText, YouTube.locale.hl) ?: 0L,
         channelThumbnailUrl = avatarUrls.firstOrNull().orEmpty(),
         channelThumbnailUrls = avatarUrls,
         membersOnlyText = membersOnlyLabels[videoId],

@@ -2,7 +2,6 @@ package com.manojpundir.quark.ui.screens.playlists
 
 import android.content.Context
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,6 +53,7 @@ import com.manojpundir.quark.ui.components.shared.QuarkSidePanes
 import com.manojpundir.quark.ui.components.shared.quickactions.sharedQuickActionsViewModel
 import com.manojpundir.quark.ui.components.shared.rememberQuarkPaneState
 import com.manojpundir.quark.ui.components.shared.rememberShareLinksWithoutText
+import com.manojpundir.quark.ui.utils.rememberPickerLauncher
 import com.manojpundir.quark.utils.PLAYLIST_FILE_MIME_TYPE
 import com.manojpundir.quark.utils.WATCH_VIDEOS_LIMIT
 import com.manojpundir.quark.utils.copyLinkToClipboard
@@ -102,7 +102,7 @@ fun PlaylistDetailScreen(
         }
     val scope = rememberCoroutineScope()
     val exportLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(PLAYLIST_FILE_MIME_TYPE)) { target ->
+        rememberPickerLauncher(ActivityResultContracts.CreateDocument(PLAYLIST_FILE_MIME_TYPE)) { target ->
             target?.let(viewModel::exportTo)
         }
     val listState = rememberLazyListState()
@@ -115,9 +115,10 @@ fun PlaylistDetailScreen(
         val more = if (sortOrder == PlaylistSortOrder.MANUAL) viewModel.queueSource(displayVideos.size) else null
         onPlayPlaylist(displayVideos, startIndex, shuffle, uiState.playlistName, more)
     }
-    val canReorder = isUserCreated && sortOrder == PlaylistSortOrder.MANUAL && !isSearching
+    val isEditable = isUserCreated || uiState.isAccountOwn
+    val canReorder = isEditable && sortOrder == PlaylistSortOrder.MANUAL && !isSearching
     // A saved YouTube playlist mirrors the original; its next sync would bring removed videos back.
-    val canModify = uiState.isLocalPlaylist && !uiState.isSaved
+    val canModify = isEditable
     val exitSelection = {
         selectionMode = false
         selectedIds = emptySet()

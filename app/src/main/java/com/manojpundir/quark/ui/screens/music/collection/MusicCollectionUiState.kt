@@ -1,5 +1,6 @@
 package com.manojpundir.quark.ui.screens.music.collection
 
+import com.manojpundir.quark.data.account.PlaylistPrivacy
 import com.manojpundir.quark.data.local.entity.PlaylistEntity
 import com.manojpundir.quark.data.local.entity.coverUrl
 import com.manojpundir.quark.data.model.Video
@@ -28,14 +29,28 @@ data class MusicCollectionUiState(
     val songList: SongList = SongList.NotAsked,
     val isSaved: Boolean = false,
     val isDeleted: Boolean = false,
+    /** A podcast show, whose episodes keep their place. */
+    val isPodcast: Boolean = false,
     /** Your own playlist's first-song cover, and the one you chose over it. */
     val automaticCover: String = "",
     val customCover: String? = null,
+    /** A YouTube playlist the signed-in account made, which Quark changes on YouTube. */
+    val isAccountOwn: Boolean = false,
+    /** Who can see that playlist on YouTube; null until YouTube says. */
+    val accountPrivacy: PlaylistPrivacy? = null,
+    /** Whether the signed-in account keeps this album or playlist in its library; null without an account. */
+    val inAccountLibrary: Boolean? = null,
 ) {
     /** A search that has every song's name needs no more pages, and one still asking for them waits. */
     fun loadsPages(searching: Boolean): Boolean = !isLoadingMore && !moreFailed && (!searching || songList == SongList.Unavailable)
 
     val isOwn: Boolean get() = kind == MusicCollectionKind.OWN
+
+    /** Your playlist, in Quark or on the account, whose songs, name and order can change. */
+    val canEdit: Boolean get() = isOwn || isAccountOwn
+
+    /** Saved in Quark, or kept in the signed-in account's library. */
+    val isKept: Boolean get() = isSaved || inAccountLibrary == true
 
     /** Your own playlist or Liked music, where songs can be taken out. */
     val canRemove: Boolean get() = kind == MusicCollectionKind.OWN || kind == MusicCollectionKind.LIKED

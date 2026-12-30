@@ -548,3 +548,18 @@ run that occupies a physical device, and the resulting diff is thousands of line
 - Profile size is **not** a measure of startup work: it records everything executed during the
   journey on any thread, so moving work to a background thread keeps it in the profile. Use
   `StartupBenchmark` (`:benchmark:connectedBenchmarkReleaseAndroidTest`) to measure.
+
+## Quark-specific non-negotiable UI rules
+
+These rules override upstream Flow defaults during any sync, refactor, or feature update:
+
+1. **Always keep the classic YouTube-style circular loading spinner in the video player.**
+   - `PlayerTransportControls.kt` must render `CircularProgressIndicator(color = PlayerScrimContent, ...)` directly for `TransportIcon.Buffering` — never swap it to the M3 Expressive blob `LoadingIndicator` / `QuarkLoadingIndicator`.
+   - `classicLoadingIndicator` / `LocalClassicLoadingIndicator` must always default to `true` in `LocalDataManager.kt`, `QuarkLoadingIndicator.kt`, `AppearanceViewModel.kt`, and `ThemeSettings.kt`.
+2. **Never put the Sleep Timer icon on the video player top bar.**
+   - Keep `Icons.Rounded.Bedtime` / Sleep Timer button out of `VideoPlayerTopBar.kt` and keep `sleepTimerButton` out of `PlaybackButtonsIndex.kt`, `PlaybackSections.kt`, and `PlaybackSettingsViewModel.kt`.
+   - Keep `PlayerOverlayPreferences.sleepTimerEnabled = false` by default. Sleep Timer stays accessible inside the Player Settings sheet (`PlayerSettingsMainPage.kt`) and audio control card only.
+3. **Preserve Quark identity and custom features during upstream Flow syncs.**
+   - Never alter or replace any Quark brand content (logos, drawables, wordmarks, icons, or names). Always convert upstream Flow brand references to Quark when syncing.
+   - Keep `com.manojpundir.quark` package, `Quark*` symbol names, `QuarkHeaderLogoIcon.kt` (`R.drawable.ic_quark_logo` — never Flow's `"F"` SVG path), `QuarkLogo.kt`, DJ Studio (`ui/screens/dj/`, `QuarkTab.DjStudio`), all 9 real-time Audio Effects (`EqAudioEffect`, `PlayerSettingsEffectsPage`), Quark updater (`GitHubRelease.kt`), `UpiQrCard.kt`, Quark launcher icons, and `strings.xml` branding intact.
+

@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 Flow | A-EDev
+ * Copyright (C) 2025-2026 Quark | A-EDev
  *
- * This file is part of Flow (https://github.com/Flow-Tube/Flow).
+ * This file is part of Quark (https://github.com/realmanojpundir/Quark).
  */
 
 package com.manojpundir.quark.data.recommendation.eval
@@ -26,6 +26,16 @@ class HomeReplayTest {
         assertThat(metrics.cards).isAtLeast(10)
         // #907 target: at most one off-topic video among the first ten (0.8 on main at 9ed431dfa).
         assertThat(metrics.onTopicTop10).isAtLeast(0.9)
+    }
+
+    @Test
+    fun `synthetic tech viewer with an exploration search`() {
+        val fixture = HomeReplayFixtures.techViewer(exploring = true)
+        val metrics = HomeReplay.replay(fixture.snapshot, fixture.labels)
+        log(metrics.render(fixture.name))
+        assertThat(metrics.cards).isAtLeast(10)
+        // Short of the #907 target: a second video that shares one word with the viewer reaches the first ten.
+        assertThat(metrics.onTopicTop10).isAtLeast(0.8)
     }
 
     @Test

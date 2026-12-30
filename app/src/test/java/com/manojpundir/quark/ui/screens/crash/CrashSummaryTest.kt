@@ -30,7 +30,7 @@ class CrashSummaryTest {
         )
 
     @Test
-    fun `the summary points at the first frame in Flow's own code`() {
+    fun `the summary points at the first frame in Quark's own code`() {
         val summary = parseCrashSummary(report)
 
         assertThat(summary.exception).isEqualTo("IllegalArgumentException")
@@ -42,24 +42,32 @@ class CrashSummaryTest {
     }
 
     @Test
-    fun `the issue link is blank when no repository URL is configured`() {
+    fun `the issue link fills the bug form fields by id`() {
         val url = parseCrashSummary(report).issueUrl()
 
-        assertThat(url).isEmpty()
+        assertThat(
+            url,
+        ).startsWith("https://github.com/realmanojpundir/Quark/issues/new?template=bug_report.yml&title=%5BBug%5D%3A%20IllegalArgumentException")
+        assertThat(url).contains("&app-version=2.2.5&")
+        assertThat(url).contains("&android-version=16%20%28SDK%2036%29&")
+        assertThat(url).contains("&device=Xiaomi%2023049PCD8G&")
+        assertThat(url).contains("&logs=IllegalArgumentException%3A%20Padding")
     }
 
     @Test
-    fun `the title test skipped when no repository URL is configured`() {
+    fun `the title names the build, so a report sent as a bare title can still be traced (1942)`() {
         val url = parseCrashSummary(report).issueUrl()
 
-        assertThat(url).isEmpty()
+        assertThat(url).contains("&title=%5BBug%5D%3A%20IllegalArgumentException%20in%20PlayerBottomBar.kt%3A212%20%282.2.5%29&")
     }
 
     @Test
-    fun `the required fields test skipped when no repository URL is configured`() {
+    fun `the link answers every required text field, so a crash can be sent without a questionnaire (1189)`() {
         val url = parseCrashSummary(report).issueUrl()
 
-        assertThat(url).isEmpty()
+        assertThat(url).contains("&steps=Not%20known.")
+        assertThat(url).contains("&expected=Quark%20keeps%20running.")
+        assertThat(url).contains("&actual=Quark%20crashed%20with%20IllegalArgumentException%3A%20Padding%20must%20be%20non-negative&")
     }
 
     @Test
@@ -182,7 +190,7 @@ class CrashSummaryTest {
         )
 
     @Test
-    fun `a release crash outside Flow is titled by its method, not the shared throw helper (2049)`() {
+    fun `a release crash outside Quark is titled by its method, not the shared throw helper (2049)`() {
         val summary =
             parseCrashSummary(
                 releaseCrash(
@@ -207,7 +215,7 @@ class CrashSummaryTest {
     }
 
     @Test
-    fun `the logs keep Flow's first frame even when it comes after the first few (2055)`() {
+    fun `the logs keep Quark's first frame even when it comes after the first few (2055)`() {
         val framework = (1..10).joinToString("\n") { "\tat androidx.datastore.core.Frame$it.run(r8-map-id-1bc4:$it)" }
         val summary =
             parseCrashSummary(
@@ -225,7 +233,7 @@ class CrashSummaryTest {
     }
 
     @Test
-    fun `the logs keep the frame that called Flow's first frame (2378)`() {
+    fun `the logs keep the frame that called Quark's first frame (2378)`() {
         val framework = (1..10).joinToString("\n") { "\tat androidx.media3.session.Frame$it.run(r8-map-id-1bc4:$it)" }
         val summary =
             parseCrashSummary(

@@ -47,6 +47,7 @@ internal fun ShortsCommentsSheet(
         }
 
     QuarkCommentsBottomSheet(
+        videoId = short.id,
         comments = visibleComments,
         isLoading = isLoading,
         selectedFilter = filter,

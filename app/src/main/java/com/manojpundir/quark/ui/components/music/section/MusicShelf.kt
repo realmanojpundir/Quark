@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 Flow | A-EDev
+ * Copyright (C) 2025-2026 Quark | A-EDev
  *
- * This file is part of Flow (https://github.com/Flow-Tube/Flow).
+ * This file is part of Quark (https://github.com/realmanojpundir/Quark).
  */
 
 package com.manojpundir.quark.ui.components.music.section
@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.carousel.CarouselItemScope
 import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
@@ -33,6 +34,7 @@ import com.manojpundir.quark.ui.components.music.card.MusicHeroCaptionHeight
 import com.manojpundir.quark.ui.components.music.header.MusicSectionAction
 import com.manojpundir.quark.ui.components.music.header.MusicSectionHeader
 import com.manojpundir.quark.ui.components.shared.QuarkSegmentedGap
+import com.manojpundir.quark.ui.components.shared.LoadMoreNearEnd
 import com.manojpundir.quark.ui.components.shared.quarkLaneItemWidth
 import com.manojpundir.quark.ui.components.shared.quarkSegmentShape
 import com.manojpundir.quark.ui.theme.Dimensions
@@ -57,6 +59,7 @@ fun <T> MusicShelf(
     subtitle: String? = null,
     leading: (@Composable () -> Unit)? = null,
     action: MusicSectionAction? = null,
+    onNearEnd: (() -> Unit)? = null,
     itemContent: @Composable (T) -> Unit,
 ) {
     val uniqueItems = remember(items) { items.distinctBy(key) }
@@ -71,12 +74,15 @@ fun <T> MusicShelf(
                 action = action,
             )
         }
+        val rowState = rememberLazyListState()
         LazyRow(
+            state = rowState,
             contentPadding = PaddingValues(horizontal = Dimensions.ContentPaddingHorizontal),
             horizontalArrangement = Arrangement.spacedBy(Dimensions.ItemSpacing),
         ) {
             items(items = uniqueItems, key = key) { item -> itemContent(item) }
         }
+        if (onNearEnd != null) LoadMoreNearEnd(rowState, uniqueItems.size, canLoad = true, onLoadMore = onNearEnd)
     }
 }
 

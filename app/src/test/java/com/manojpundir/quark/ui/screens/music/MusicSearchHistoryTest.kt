@@ -59,13 +59,13 @@ class MusicSearchHistoryTest {
             mockk<DownloadManager>(relaxed = true).also { every { it.downloadedTracks } returns flowOf(emptyList()) },
             history,
             PrivacyGate(
-                DeepQuarkActive = { DeepQuark },
+                deepFlowActive = { DeepQuark },
                 watchHistoryPaused = { false },
                 scrobbleDuringDeepQuark = { false },
             ),
             mockk(relaxed = true),
             mockk<AiListRepository>().also { every { it.matcher } returns MutableStateFlow(AiListMatcher.NONE) },
-            mockk<PlayerPreferences>().also { every { it.DeepQuarkActive } returns flowOf(false) },
+            mockk<PlayerPreferences>().also { every { it.deepFlowActive } returns flowOf(false) },
         ).also { viewModels.put("music_search_${viewModels.keys().size}", it) }
 
     @Before

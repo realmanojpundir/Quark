@@ -19,6 +19,7 @@ class BackupRulesTest {
             "file:datastore/app_font.preferences_pb",
             "file:datastore/app_ui_mode.preferences_pb",
             "file:datastore/audio_settings.preferences_pb",
+            "file:datastore/artwork_choices.preferences_pb",
             "file:datastore/local_media.preferences_pb",
             "sharedpref:quark_language_prefs.xml",
             "file:datastore/profiles_registry.json",
@@ -72,7 +73,7 @@ class BackupRulesTest {
             "youtube_identity",
             "quark_prefs",
             "quark_crash_prefs",
-            "quark_storage_prefs",
+            "flow_storage_prefs",
             "music_queue",
             "video_queue",
             "now_playing_widget",
@@ -124,7 +125,7 @@ class BackupRulesTest {
             Regex(
                 """(?:PreferencesDataStore\(\s*name\s*=\s*|getSharedPreferences\(\s*|const val (?:[A-Z]+_)*PREFS(?:_NAME|_FILE)? = )"([^"]+)"""",
             )
-        val typed = Regex(""""(quark_[a-z_]+_v\d+\.json)"""")
+        val typed = Regex(""""(flow_[a-z_]+_v\d+\.json)"""")
         val names =
             File("src/main/java")
                 .walkTopDown()

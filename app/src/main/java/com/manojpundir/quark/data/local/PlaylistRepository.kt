@@ -14,6 +14,7 @@ import com.manojpundir.quark.data.playlist.watchLaterEntries
 import com.manojpundir.quark.innertube.YouTube
 import com.manojpundir.quark.utils.relativedate.RelativeUploadDateParser
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -188,6 +189,10 @@ class PlaylistRepository
             playlistDao.removeVideoFromPlaylist(WATCH_LATER_ID, videoId)
         }
 
+        /** When each video in Watch later was saved. */
+        suspend fun savedAt(playlistId: String): Map<String, Long> =
+            playlistDao.observeVideoRefsOf(listOf(playlistId)).first().associate { it.videoId to it.addedAt }
+
         suspend fun clearWatchLater() {
             playlistDao.deletePlaylist(WATCH_LATER_ID)
         }
@@ -255,7 +260,7 @@ class PlaylistRepository
 
         /**
          * Adds an imported playlist as the viewer's own, in the given order. Videos already in the
-         * library keep their stored metadata; the file only fills in ones Flow has never seen. Several
+         * library keep their stored metadata; the file only fills in ones Quark has never seen. Several
          * imported at once each take a different [createdAt], which is also the playlist's id.
          */
         suspend fun importPlaylist(

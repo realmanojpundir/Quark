@@ -1,7 +1,6 @@
 package com.manojpundir.quark.ui.screens.settings.diagnostics
 
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
@@ -21,6 +20,7 @@ import com.manojpundir.quark.data.profile.displayName
 import com.manojpundir.quark.ui.components.profiles.ProfileAvatar
 import com.manojpundir.quark.ui.components.settings.SettingsListScope
 import com.manojpundir.quark.ui.components.shared.QuarkNavRow
+import com.manojpundir.quark.ui.utils.rememberPickerLauncher
 
 /** Debug builds only, until the Profiles screens arrive: add, switch to and delete profiles. Kept out of settings search. */
 internal fun SettingsListScope.debugProfiles(
@@ -72,7 +72,7 @@ internal fun SettingsListScope.debugProfiles(
                 )
             }
             row("diagnostics.profiles.photo") { shape ->
-                val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(onPhoto) }
+                val picker = rememberPickerLauncher(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(onPhoto) }
                 QuarkNavRow(
                     title = stringResource(R.string.diagnostics_profile_photo),
                     onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },

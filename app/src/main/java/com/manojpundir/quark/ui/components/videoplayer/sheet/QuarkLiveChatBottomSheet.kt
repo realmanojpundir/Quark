@@ -27,6 +27,7 @@ fun QuarkLiveChatBottomSheet(
     onSheetProgressChange: (Float) -> Unit = {},
     modifier: Modifier = Modifier,
     isReplay: Boolean = false,
+    videoId: String? = null,
 ) {
     val sheetState = rememberQuarkBottomSheetState()
     QuarkBottomSheet(
@@ -56,5 +57,6 @@ fun QuarkLiveChatBottomSheet(
                     .weight(1f),
             contentPadding = PaddingValues(vertical = 8.dp),
         )
+        LiveChatComposer(videoId, isReplay)
     }
 }

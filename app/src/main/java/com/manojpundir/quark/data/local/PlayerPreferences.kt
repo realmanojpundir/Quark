@@ -5,8 +5,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
+import androidx.datastore.preferences.core.Preferences
 import com.manojpundir.quark.applock.AppLockSettings
 import com.manojpundir.quark.applock.DEFAULT_APP_LOCK_DELAY_MINUTES
+import com.manojpundir.quark.data.account.HomeSource
 import com.manojpundir.quark.data.model.SponsorBlockCategories
 import com.manojpundir.quark.data.music.artwork.ArtworkLoopQuality
 import com.manojpundir.quark.data.music.artwork.ArtworkSourceOrder
@@ -17,6 +19,7 @@ import com.manojpundir.quark.data.music.artwork.RankedArtworkSource
 import com.manojpundir.quark.data.music.artwork.resolveArtworkLoopQuality
 import com.manojpundir.quark.data.music.artwork.resolveMusicVideoArtworkLength
 import com.manojpundir.quark.data.music.artwork.resolveMusicVideoArtworkQuality
+import com.manojpundir.quark.data.music.podcast.MusicPodcasts
 import com.manojpundir.quark.data.playlist.PlaylistCardColour
 import com.manojpundir.quark.data.playlist.PlaylistListOrder
 import com.manojpundir.quark.data.profile.StoreScope
@@ -247,12 +250,13 @@ class PlayerPreferences(
         val CHANNEL_OPENS_ON_VIDEOS = booleanPreferencesKey("channel_opens_on_videos")
         val CHANNEL_WATCH_FILTER = stringPreferencesKey("channel_watch_filter")
         val INNER_PAGES_SHOW_NAV_BAR = booleanPreferencesKey("inner_pages_show_nav_bar")
+        val TAB_TAP_GOES_BACK = booleanPreferencesKey("tab_tap_goes_back")
         val MUSIC_NAVIGATION_ENABLED = booleanPreferencesKey("music_navigation_enabled")
+        val DJ_STUDIO_NAV_TAB_ENABLED = booleanPreferencesKey("dj_studio_nav_tab_enabled")
         val SEARCH_NAV_TAB_ENABLED = booleanPreferencesKey("search_nav_tab_enabled")
         val CATEGORIES_NAV_TAB_ENABLED = booleanPreferencesKey("categories_nav_tab_enabled")
         val DOWNLOADS_NAV_TAB_ENABLED = booleanPreferencesKey("downloads_nav_tab_enabled")
         val LOCAL_MEDIA_NAV_TAB_ENABLED = booleanPreferencesKey("local_media_nav_tab_enabled")
-        val DJ_STUDIO_NAV_TAB_ENABLED = booleanPreferencesKey("dj_studio_nav_tab_enabled")
         val PREFERRED_LYRICS_PROVIDER = stringPreferencesKey("preferred_lyrics_provider")
         val LYRICS_PROVIDER_ORDER = stringPreferencesKey("lyrics_provider_order")
         val LYRICS_TEXT_ALIGN = stringPreferencesKey("lyrics_text_align")
@@ -306,6 +310,8 @@ class PlayerPreferences(
         val REFRESH_HOME_ON_RESELECT = booleanPreferencesKey("refresh_home_on_reselect")
         val SEARCH_AUTO_KEYBOARD = booleanPreferencesKey("search_auto_keyboard")
         val FEED_AUTOPLAY = stringPreferencesKey("feed_autoplay")
+        val HOME_SOURCE = stringPreferencesKey("home_source")
+        val MUSIC_HOME_SOURCE = stringPreferencesKey("music_home_source")
         val HOME_CHIPS_ENABLED = booleanPreferencesKey("home_chips_enabled")
         val HOME_NEW_VIDEOS_BUTTON_ENABLED = booleanPreferencesKey("home_new_videos_button_enabled")
         val RELATED_CARD_STYLE = stringPreferencesKey("related_card_style")
@@ -362,6 +368,7 @@ class PlayerPreferences(
         val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
         val NOTIF_NEW_VIDEOS_ENABLED = booleanPreferencesKey("notif_new_videos_enabled")
         val NOTIF_SHORTS_ENABLED = booleanPreferencesKey("notif_shorts_enabled")
+        val NOTIF_SCHEDULED_ENABLED = booleanPreferencesKey("notif_scheduled_enabled")
         val NOTIF_REMINDERS_ENABLED = booleanPreferencesKey("notif_reminders_enabled")
         val NOTIF_GENERAL_ENABLED = booleanPreferencesKey("notif_general_enabled")
 
@@ -422,6 +429,7 @@ class PlayerPreferences(
         val ANIMATED_ARTWORK_VIDEO_LENGTH = stringPreferencesKey("animated_artwork_video_length")
         val MUSIC_REPEAT_MODE = intPreferencesKey("music_repeat_mode")
         val MUSIC_RESUME_LONG_TRACKS = booleanPreferencesKey("music_resume_long_tracks")
+        val MUSIC_PODCASTS = stringPreferencesKey("music_podcasts")
         val MUSIC_CROSSFADE_SECONDS = intPreferencesKey("music_crossfade_seconds")
         val MUSIC_CROSSFADE_ENABLED = booleanPreferencesKey("music_crossfade_enabled")
         val MUSIC_CROSSFADE_MS = intPreferencesKey("music_crossfade_ms")
@@ -507,6 +515,7 @@ class PlayerPreferences(
         // Player comments preview
         val COMMENTS_ENABLED = booleanPreferencesKey("comments_enabled")
         val LIVE_CHAT_ENABLED = booleanPreferencesKey("live_chat_enabled")
+        val LIVE_CHAT_IN_BACKGROUND = booleanPreferencesKey("live_chat_in_background")
         val COMMENTS_PREVIEW_ENABLED = booleanPreferencesKey("comments_preview_enabled")
         val COMMENT_GIFS_ENABLED = booleanPreferencesKey("comment_gifs_enabled")
         val TIMED_COMMENTS_FOLLOW = booleanPreferencesKey("timed_comments_follow")
@@ -516,6 +525,8 @@ class PlayerPreferences(
         val SUBSCRIPTION_SHOW_LIVE = booleanPreferencesKey("subscription_show_live")
         val SUBSCRIPTION_SHOW_UPCOMING = booleanPreferencesKey("subscription_show_upcoming")
         val SUBSCRIPTION_SHORTS_EXCLUDED_CHANNELS = stringSetPreferencesKey("subscription_shorts_excluded_channels")
+        val NOTIF_MUTED_SHORTS_CHANNELS = stringSetPreferencesKey("notif_muted_shorts_channels")
+        val NOTIF_MUTED_LIVE_CHANNELS = stringSetPreferencesKey("notif_muted_live_channels")
         val AUTO_DOWNLOAD_CHANNELS = stringSetPreferencesKey("auto_download_channels")
         val CHANNEL_AUTO_DOWNLOAD_PENDING = stringSetPreferencesKey("channel_auto_download_pending")
         val UPCOMING_VIDEO_REMINDER_IDS = stringSetPreferencesKey("upcoming_video_reminder_ids")
@@ -671,6 +682,7 @@ class PlayerPreferences(
         val OVERLAY_PIP_ENABLED = device(booleanPreferencesKey("overlay_pip_enabled"))
         val OVERLAY_AUTOPLAY_ENABLED = device(booleanPreferencesKey("overlay_autoplay_enabled"))
         val OVERLAY_SLEEPTIMER_ENABLED = device(booleanPreferencesKey("overlay_sleeptimer_enabled"))
+        val OVERLAY_SAVE_FRAME_ENABLED = device(booleanPreferencesKey("overlay_save_frame_enabled"))
         val OVERLAY_LOCK_MODE_ENABLED = device(booleanPreferencesKey("overlay_lock_mode_enabled"))
         val OVERLAY_SPEED_INDICATOR_ENABLED = device(booleanPreferencesKey("overlay_speed_indicator_enabled"))
         val OVERLAY_COMMENTS_ENABLED = device(booleanPreferencesKey("overlay_comments_enabled"))
@@ -1123,6 +1135,7 @@ class PlayerPreferences(
             pipEnabled = device[DeviceKeys.OVERLAY_PIP_ENABLED] ?: overlayDefaults.pipEnabled,
             autoplayEnabled = device[DeviceKeys.OVERLAY_AUTOPLAY_ENABLED] ?: overlayDefaults.autoplayEnabled,
             sleepTimerEnabled = device[DeviceKeys.OVERLAY_SLEEPTIMER_ENABLED] ?: overlayDefaults.sleepTimerEnabled,
+            saveFrameEnabled = device[DeviceKeys.OVERLAY_SAVE_FRAME_ENABLED] ?: overlayDefaults.saveFrameEnabled,
             speedIndicatorEnabled =
                 device[DeviceKeys.OVERLAY_SPEED_INDICATOR_ENABLED] ?: overlayDefaults.speedIndicatorEnabled,
             commentsEnabled = device[DeviceKeys.OVERLAY_COMMENTS_ENABLED] ?: overlayDefaults.commentsEnabled,
@@ -1172,7 +1185,7 @@ class PlayerPreferences(
         }
     }
 
-    // Flow for reading the stored SB User ID (may be null)
+    // Quark for reading the stored SB User ID (may be null)
     val sbUserId: Flow<String?> =
         context.playerPreferencesDataStore.data
             .map { prefs -> prefs[Keys.SB_USER_ID]?.takeIf { it.isNotBlank() } }
@@ -2177,6 +2190,18 @@ class PlayerPreferences(
         }
     }
 
+    /** Whether tapping the open tab on a page inside it goes back to the tab's first screen (#2678). */
+    val tabTapGoesBack: Flow<Boolean> =
+        context.playerPreferencesDataStore.data
+            .map { preferences -> preferences[Keys.TAB_TAP_GOES_BACK] ?: true }
+            .distinctUntilChanged()
+
+    suspend fun setTabTapGoesBack(enabled: Boolean) {
+        context.playerPreferencesDataStore.edit { preferences ->
+            preferences[Keys.TAB_TAP_GOES_BACK] = enabled
+        }
+    }
+
     suspend fun setSearchShowsNavBar(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
             preferences[Keys.SEARCH_SHOWS_NAV_BAR] = enabled
@@ -2470,14 +2495,31 @@ class PlayerPreferences(
     val feedAutoplay: Flow<FeedAutoplay> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
-                runCatching { FeedAutoplay.valueOf(preferences[Keys.FEED_AUTOPLAY] ?: FeedAutoplay.ALWAYS.name) }
-                    .getOrDefault(FeedAutoplay.ALWAYS)
+                runCatching { FeedAutoplay.valueOf(preferences[Keys.FEED_AUTOPLAY] ?: FeedAutoplay.OFF.name) }
+                    .getOrDefault(FeedAutoplay.OFF)
             }
 
     suspend fun setFeedAutoplay(mode: FeedAutoplay) {
         context.playerPreferencesDataStore.edit { preferences ->
             preferences[Keys.FEED_AUTOPLAY] = mode.name
         }
+    }
+
+    val homeSource: Flow<HomeSource> = homeSourceOf(Keys.HOME_SOURCE)
+
+    val musicHomeSource: Flow<HomeSource> = homeSourceOf(Keys.MUSIC_HOME_SOURCE)
+
+    private fun homeSourceOf(key: Preferences.Key<String>): Flow<HomeSource> =
+        context.playerPreferencesDataStore.data
+            .map { preferences -> HomeSource.entries.firstOrNull { it.name == preferences[key] } ?: HomeSource.FLOW }
+            .distinctUntilChanged()
+
+    suspend fun setHomeSource(source: HomeSource) {
+        context.playerPreferencesDataStore.edit { it[Keys.HOME_SOURCE] = source.name }
+    }
+
+    suspend fun setMusicHomeSource(source: HomeSource) {
+        context.playerPreferencesDataStore.edit { it[Keys.MUSIC_HOME_SOURCE] = source.name }
     }
 
     val homeChipsEnabled: Flow<Boolean> =
@@ -3323,6 +3365,49 @@ class PlayerPreferences(
         }
     }
 
+    /** Alerts for streams and premieres when they are announced; off, they alert once, at their start (#3073). */
+    val notifScheduledEnabled: Flow<Boolean> =
+        context.playerPreferencesDataStore.data
+            .map { preferences -> preferences[Keys.NOTIF_SCHEDULED_ENABLED] ?: true }
+
+    suspend fun setNotifScheduledEnabled(enabled: Boolean) {
+        context.playerPreferencesDataStore.edit { preferences ->
+            preferences[Keys.NOTIF_SCHEDULED_ENABLED] = enabled
+        }
+    }
+
+    /** Channels whose bell leaves Shorts out (#3072). */
+    val mutedShortsChannels: Flow<Set<String>> =
+        context.playerPreferencesDataStore.data
+            .map { preferences -> preferences[Keys.NOTIF_MUTED_SHORTS_CHANNELS].orEmpty() }
+
+    suspend fun setChannelShortsMuted(
+        channelId: String,
+        muted: Boolean,
+    ) {
+        if (channelId.isBlank()) return
+        context.playerPreferencesDataStore.edit { preferences ->
+            val current = preferences[Keys.NOTIF_MUTED_SHORTS_CHANNELS].orEmpty()
+            preferences[Keys.NOTIF_MUTED_SHORTS_CHANNELS] = if (muted) current + channelId else current - channelId
+        }
+    }
+
+    /** Channels whose bell leaves streams out: scheduled, running and finished ones (#3072). */
+    val mutedLiveChannels: Flow<Set<String>> =
+        context.playerPreferencesDataStore.data
+            .map { preferences -> preferences[Keys.NOTIF_MUTED_LIVE_CHANNELS].orEmpty() }
+
+    suspend fun setChannelLiveMuted(
+        channelId: String,
+        muted: Boolean,
+    ) {
+        if (channelId.isBlank()) return
+        context.playerPreferencesDataStore.edit { preferences ->
+            val current = preferences[Keys.NOTIF_MUTED_LIVE_CHANNELS].orEmpty()
+            preferences[Keys.NOTIF_MUTED_LIVE_CHANNELS] = if (muted) current + channelId else current - channelId
+        }
+    }
+
     val notifDownloadsEnabled: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.NOTIF_DOWNLOADS_ENABLED] ?: true }
@@ -3505,6 +3590,15 @@ class PlayerPreferences(
     suspend fun setOverlaySleepTimerEnabled(enabled: Boolean) {
         context.devicePreferencesDataStore.edit { preferences ->
             preferences[DeviceKeys.OVERLAY_SLEEPTIMER_ENABLED] = enabled
+        }
+    }
+
+    val overlaySaveFrameEnabled: Flow<Boolean> =
+        overlayPreferences.map { it.saveFrameEnabled }.distinctUntilChanged()
+
+    suspend fun setOverlaySaveFrameEnabled(enabled: Boolean) {
+        context.devicePreferencesDataStore.edit { preferences ->
+            preferences[DeviceKeys.OVERLAY_SAVE_FRAME_ENABLED] = enabled
         }
     }
 
@@ -4149,7 +4243,25 @@ class PlayerPreferences(
         }
     }
 
-    /** Podcasts and other long tracks pick up where they stopped when played again. */
+    val musicPodcasts: Flow<MusicPodcasts> =
+        context.playerPreferencesDataStore.data
+            .map { preferences -> preferences.musicPodcasts() }
+            .distinctUntilChanged()
+
+    suspend fun updateMusicPodcasts(change: (MusicPodcasts) -> MusicPodcasts) {
+        context.playerPreferencesDataStore.edit { preferences ->
+            val current = preferences.musicPodcasts()
+            val next = change(current)
+            if (next != current) preferences[Keys.MUSIC_PODCASTS] = ReminderJson.encodeToString(MusicPodcasts.serializer(), next)
+        }
+    }
+
+    private fun Preferences.musicPodcasts(): MusicPodcasts =
+        this[Keys.MUSIC_PODCASTS]
+            ?.let { runCatching { ReminderJson.decodeFromString(MusicPodcasts.serializer(), it) }.getOrNull() }
+            ?: MusicPodcasts()
+
+    /** Long tracks other than podcast episodes, which always do, pick up where they stopped when played again. */
     val musicResumeLongTracks: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.MUSIC_RESUME_LONG_TRACKS] ?: false }
@@ -4856,6 +4968,17 @@ class PlayerPreferences(
     suspend fun setLiveChatEnabled(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
             preferences[Keys.LIVE_CHAT_ENABLED] = enabled
+        }
+    }
+
+    val liveChatInBackground: Flow<Boolean> =
+        context.playerPreferencesDataStore.data
+            .map { preferences -> preferences[Keys.LIVE_CHAT_IN_BACKGROUND] ?: false }
+            .distinctUntilChanged()
+
+    suspend fun setLiveChatInBackground(enabled: Boolean) {
+        context.playerPreferencesDataStore.edit { preferences ->
+            preferences[Keys.LIVE_CHAT_IN_BACKGROUND] = enabled
         }
     }
 
@@ -6586,21 +6709,21 @@ class PlayerPreferences(
         }
     }
 
-    // DEEP QUARK (INCOGNITO / NO-ENGINE) MODE
+    // DEEP FLOW (INCOGNITO / NO-ENGINE) MODE
 
-    val DeepQuarkActive: Flow<Boolean> =
+    val deepFlowActive: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.DEEP_QUARK_ACTIVE] ?: false }
 
-    val DeepQuarkActivatedAt: Flow<Long> =
+    val deepFlowActivatedAt: Flow<Long> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.DEEP_QUARK_ACTIVATED_AT] ?: 0L }
 
-    val DeepQuarkExpireHours: Flow<Int> =
+    val deepFlowExpireHours: Flow<Int> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.DEEP_QUARK_EXPIRE_HOURS] ?: 4 }
 
-    val DeepQuarkSaveToHistory: Flow<Boolean> =
+    val deepFlowSaveToHistory: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.DEEP_QUARK_SAVE_HISTORY] ?: false }
 
@@ -6610,10 +6733,10 @@ class PlayerPreferences(
         }
     }
 
-    suspend fun isDeepQuarkSaveToHistoryEnabled(): Boolean =
+    suspend fun isDeepFlowSaveToHistoryEnabled(): Boolean =
         context.playerPreferencesDataStore.data.first()[Keys.DEEP_QUARK_SAVE_HISTORY] ?: false
 
-    val DeepQuarkScrobble: Flow<Boolean> =
+    val deepFlowScrobble: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.DEEP_QUARK_SCROBBLE] ?: false }
 
@@ -6624,7 +6747,7 @@ class PlayerPreferences(
     }
 
     /** Off by default: the search screen shows its Deep Quark switch only once this is turned on. */
-    val DeepQuarkOnSearch: Flow<Boolean> =
+    val deepFlowOnSearch: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.DEEP_QUARK_ON_SEARCH] ?: false }
 
@@ -6700,7 +6823,7 @@ class PlayerPreferences(
 
     /** Whether a watch may be written to history: paused history and Deep Quark both stop it. */
     suspend fun isWatchHistorySavingBlocked(): Boolean =
-        watchHistoryPaused.first() || (isDeepQuarkCurrentlyActive() && !isDeepQuarkSaveToHistoryEnabled())
+        watchHistoryPaused.first() || (isDeepQuarkCurrentlyActive() && !isDeepFlowSaveToHistoryEnabled())
 
     suspend fun isDeepQuarkCurrentlyActive(): Boolean {
         val prefs = context.playerPreferencesDataStore.data.first()
@@ -7177,13 +7300,20 @@ enum class MiniCoverMotion {
 
 /**
  * How a synced line moves as it is sung: letters that rise with the fill, held notes that swell and
- * syllable runs that climb (Cadence); words that lift as they fill (Classic); the fill alone (Calm); words that
+ * syllable runs that climb (Cadence); held vowels written out for as long as they last (Fermata); a wavy line
+ * under the sung word (Vibrato); a solid mark that jumps onto each word (Marcato); letters that grow as the
+ * voice passes (Legato); words plucked like strings (Pizzicato); words that lift as they fill (Classic); the fill alone (Calm); words that
  * rise and stay up, short held words swelling letter by letter (Apple Music); or letters riding a low wave
  * behind a trailing fill (Braccato).
  * Stored by name.
  */
 enum class LyricsAnimationStyle {
     CADENCE,
+    FERMATA,
+    VIBRATO,
+    MARCATO,
+    LEGATO,
+    PIZZICATO,
     CLASSIC,
     CALM,
     APPLE_MUSIC,
@@ -7569,7 +7699,7 @@ enum class ThumbnailSize {
     SMALL,
 }
 
-/** When the bottom bar names its tabs under their icons. */
+/** When the bottom bar and the side rail name their tabs under the icons. */
 enum class NavBarLabels {
     ALWAYS,
     SELECTED,

@@ -1,6 +1,8 @@
 package com.manojpundir.quark.data.engagement
 
 import android.util.Log
+import com.manojpundir.quark.data.account.AccountActions
+import com.manojpundir.quark.data.account.VideoRating
 import com.manojpundir.quark.data.local.ChannelSubscription
 import com.manojpundir.quark.data.local.LikedVideoInfo
 import com.manojpundir.quark.data.local.LikedVideosRepository
@@ -16,6 +18,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import java.util.Optional
 import javax.inject.Inject
 
 private const val TAG = "VideoEngagement"
@@ -51,7 +54,10 @@ class VideoEngagementUseCase
         private val signals: VideoEngagementSignals,
         private val videoStats: VideoStatsRecorder,
         private val localMedia: LocalMediaPreferences,
+        accountActions: Optional<AccountActions> = Optional.empty(),
     ) {
+        private val accountActions: AccountActions? = accountActions.orElse(null)
+
         fun subscriptionState(channelId: String): Flow<Boolean> = subscriptionRepository.isSubscribed(channelId)
 
         fun notificationState(channelId: String): Flow<Boolean> =
@@ -124,6 +130,7 @@ class VideoEngagementUseCase
                 subscriptionRepository.unsubscribe(channelId)
             }
             onApplied(subscribed)
+            accountActions?.onSubscriptionChanged(channelId, subscribed)
             runCatching {
                 signals.channelSubscriptionChanged(channelId, channelName, subscribed)
             }.onFailure { Log.w(TAG, "Failed to record subscription signal", it) }
@@ -162,6 +169,7 @@ class VideoEngagementUseCase
                 ),
             )
             onApplied()
+            accountActions?.onVideoRated(video.id, VideoRating.LIKE)
             videoStats.onAction(LedgerAction.LIKE)
             if (signalVideo == null) return
             try {
@@ -179,6 +187,7 @@ class VideoEngagementUseCase
             if (LocalMediaIds.isLocal(videoId)) return
             likedVideosRepository.dislikeVideo(videoId)
             onApplied()
+            accountActions?.onVideoRated(videoId, VideoRating.DISLIKE)
             videoStats.onDislike(
                 DislikedVideo(
                     videoId = videoId,
@@ -201,6 +210,7 @@ class VideoEngagementUseCase
                 return
             }
             likedVideosRepository.removeLikeState(videoId)
+            accountActions?.onVideoRated(videoId, VideoRating.NONE)
             videoStats.onDislikeRemoved(videoId)
         }
     }

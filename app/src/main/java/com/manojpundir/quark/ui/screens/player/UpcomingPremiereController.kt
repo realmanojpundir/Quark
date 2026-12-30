@@ -1,6 +1,7 @@
 package com.manojpundir.quark.ui.screens.player
 
 import android.content.Context
+import com.manojpundir.quark.data.account.AccountActions
 import com.manojpundir.quark.data.local.PlayerPreferences
 import com.manojpundir.quark.data.model.Video
 import com.manojpundir.quark.notification.UpcomingReminder
@@ -41,6 +42,7 @@ internal class UpcomingPremiereController(
     private val scope: CoroutineScope,
     private val isLoadCurrent: (Long) -> Boolean,
     private val armMetadata: (videoId: String) -> Unit,
+    private val account: AccountActions? = null,
 ) {
     /** Mirrors the stored reminder ids onto the video the screen currently holds. */
     fun collectReminderState() {
@@ -147,6 +149,7 @@ internal class UpcomingPremiereController(
                 UpcomingVideoReminderWorker.cancelReminder(context, video.id)
             }
             uiState.update { it.copy(isUpcomingReminderSet = enableReminder) }
+            account?.onReminderChanged(video.id, enableReminder)
         }
     }
 }

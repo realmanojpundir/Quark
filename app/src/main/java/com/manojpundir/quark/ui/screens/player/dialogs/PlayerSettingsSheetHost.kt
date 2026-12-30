@@ -6,7 +6,6 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,6 +38,7 @@ import com.manojpundir.quark.ui.screens.player.state.PlayerSheet
 import com.manojpundir.quark.ui.screens.player.state.SubtitleSelection
 import com.manojpundir.quark.ui.screens.player.state.VideoPlayerUiState
 import com.manojpundir.quark.ui.screens.player.state.canStreamLocalCopyOnline
+import com.manojpundir.quark.ui.utils.rememberPickerLauncher
 import com.manojpundir.quark.utils.NetworkState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -86,8 +86,8 @@ internal fun PlayerSettingsSheetHost(
     val videoNotesEnabled by viewModel.videoNotesEnabled.collectAsState()
     val soundOnly by GlobalPlayerState.isVideoSoundOnly.collectAsState()
     val subtitleFilePicker =
-        rememberLauncherForActivityResult(OpenSubtitleFile()) { uri ->
-            if (uri == null) return@rememberLauncherForActivityResult
+        rememberPickerLauncher(OpenSubtitleFile()) { uri ->
+            if (uri == null) return@rememberPickerLauncher
             scope.launch {
                 if (!viewModel.addSubtitleFile(uri)) {
                     Toast.makeText(context, R.string.subtitle_add_file_failed, Toast.LENGTH_SHORT).show()

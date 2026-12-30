@@ -5,7 +5,6 @@ import androidx.annotation.VisibleForTesting
 import com.manojpundir.quark.data.model.Comment
 import com.manojpundir.quark.data.model.Video
 import com.manojpundir.quark.data.model.VideoCollaborator
-import com.manojpundir.quark.innertube.models.AccountInfo
 import com.manojpundir.quark.innertube.models.AlbumItem
 import com.manojpundir.quark.innertube.models.Artist
 import com.manojpundir.quark.innertube.models.ArtistItem
@@ -33,15 +32,11 @@ import com.manojpundir.quark.innertube.models.body.BrowseBody
 import com.manojpundir.quark.innertube.models.getContinuation
 import com.manojpundir.quark.innertube.models.getItems
 import com.manojpundir.quark.innertube.models.oddElements
-import com.manojpundir.quark.innertube.models.response.AccountMenuResponse
 import com.manojpundir.quark.innertube.models.response.BrowseResponse
 import com.manojpundir.quark.innertube.models.response.ChannelVideosResponse
-import com.manojpundir.quark.innertube.models.response.CreatePlaylistResponse
-import com.manojpundir.quark.innertube.models.response.EditPlaylistResponse
 import com.manojpundir.quark.innertube.models.response.GetQueueResponse
 import com.manojpundir.quark.innertube.models.response.GetSearchSuggestionsResponse
 import com.manojpundir.quark.innertube.models.response.GetTranscriptResponse
-import com.manojpundir.quark.innertube.models.response.ImageUploadResponse
 import com.manojpundir.quark.innertube.models.response.NextResponse
 import com.manojpundir.quark.innertube.models.response.PaidPromotionLabel
 import com.manojpundir.quark.innertube.models.response.PaidPromotionResponse
@@ -55,10 +50,7 @@ import com.manojpundir.quark.innertube.pages.ArtistItemsPage
 import com.manojpundir.quark.innertube.pages.ArtistPage
 import com.manojpundir.quark.innertube.pages.BrowseResult
 import com.manojpundir.quark.innertube.pages.ChartsPage
-import com.manojpundir.quark.innertube.pages.HistoryPage
 import com.manojpundir.quark.innertube.pages.HomePage
-import com.manojpundir.quark.innertube.pages.LibraryContinuationPage
-import com.manojpundir.quark.innertube.pages.LibraryPage
 import com.manojpundir.quark.innertube.pages.LiveMetadataUpdate
 import com.manojpundir.quark.innertube.pages.MoodAndGenres
 import com.manojpundir.quark.innertube.pages.NewReleaseAlbumPage
@@ -81,6 +73,7 @@ import com.manojpundir.quark.innertube.pages.VideoCommentsPanelHeader
 import com.manojpundir.quark.innertube.pages.VideoCommentsSection
 import com.manojpundir.quark.innertube.pages.VideoDescriptionPage
 import com.manojpundir.quark.innertube.pages.VideoPlaylistPage
+import com.manojpundir.quark.innertube.pages.WebGridPage
 import com.manojpundir.quark.innertube.pages.channel.CHANNEL_SEARCH_FALLBACK_LANGUAGE
 import com.manojpundir.quark.innertube.pages.channel.ChannelAbout
 import com.manojpundir.quark.innertube.pages.channel.ChannelHeader
@@ -139,6 +132,7 @@ import com.manojpundir.quark.innertube.pages.stringOrNull
 import com.manojpundir.quark.innertube.pages.throwIfRefused
 import com.manojpundir.quark.innertube.pages.timedLyricLines
 import com.manojpundir.quark.innertube.pages.toCommentRepliesPage
+import com.manojpundir.quark.innertube.pages.toHomeSection
 import com.manojpundir.quark.innertube.pages.toLiveMetadataUpdate
 import com.manojpundir.quark.innertube.pages.toMixPlaylistPage
 import com.manojpundir.quark.innertube.pages.toTimedComments
@@ -146,6 +140,7 @@ import com.manojpundir.quark.innertube.pages.toVideoCommentsPage
 import com.manojpundir.quark.innertube.pages.toVideoDescriptionPage
 import com.manojpundir.quark.innertube.pages.toVideoPlaylistPage
 import com.manojpundir.quark.innertube.pages.toWatchPlaylistContinuation
+import com.manojpundir.quark.innertube.pages.toWebGridPage
 import com.manojpundir.quark.innertube.pages.videoCommentsPanelHeader
 import com.manojpundir.quark.innertube.pages.videoCommentsSection
 import com.manojpundir.quark.utils.PerformanceDispatcher
@@ -206,15 +201,14 @@ object YouTube {
         set(value) {
             innerTube.onVisitorDataChanged = value
         }
-    var dataSyncId: String?
-        get() = innerTube.dataSyncId
+
+    /** Whether a signed-in account could ask for a video the anonymous clients were refused. */
+    fun hasAccount(): Boolean = innerTube.requestSigner?.hasAccount() == true
+
+    var requestSigner: RequestSigner?
+        get() = innerTube.requestSigner
         set(value) {
-            innerTube.dataSyncId = value
-        }
-    var cookie: String?
-        get() = innerTube.cookie
-        set(value) {
-            innerTube.cookie = value
+            innerTube.requestSigner = value
         }
     var proxy: Proxy?
         get() = innerTube.proxy
@@ -226,11 +220,6 @@ object YouTube {
         get() = innerTube.proxyAuth
         set(value) {
             innerTube.proxyAuth = value
-        }
-    var useLoginForBrowse: Boolean
-        get() = innerTube.useLoginForBrowse
-        set(value) {
-            innerTube.useLoginForBrowse = value
         }
 
     /** How many page-sized bodies may be read and parsed at once; [InnerTubeBodyGate.PERMITS] until set. */
@@ -383,6 +372,9 @@ object YouTube {
 
     /** [client] with the version its own site sends today when it is a web client, else unchanged. */
     suspend fun liveWebClient(client: YouTubeClient): YouTubeClient = webClients.live(client)
+
+    /** Like [liveWebClient] for a request somebody waits for: until the live version is read it goes out as pinned. */
+    fun currentWebClient(client: YouTubeClient): YouTubeClient = webClients.current(client)
 
     /** The WEB version requests are going out with, for diagnostics; never fetches. */
     fun webClientVersionInUse(): String = webClients.known(WEB)
@@ -717,6 +709,18 @@ object YouTube {
         channelThumbnailUrl: String,
     ): Result<ChannelVideoSearchResult> = channelVideosPage(channelId, channelName, channelThumbnailUrl, CHANNEL_VIDEOS_PARAMS, false)
 
+    /** A main-site grid feed such as a browse id's videos, then its continuations; [personal] asks for the account's. */
+    suspend fun webGridBrowse(
+        browseId: String?,
+        continuation: String? = null,
+        personal: Boolean = false,
+        onBody: (JsonElement) -> Unit = {},
+    ): Result<WebGridPage> =
+        runCatching {
+            val response = innerTube.webGridBrowse(currentWebClient(), browseId, continuation, personal)
+            bodyGate.withPermit { Json.parseToJsonElement(response.bodyAsText()) }.also(onBody).toWebGridPage()
+        }
+
     suspend fun channelVideosContinuation(
         continuation: String,
         channelId: String,
@@ -885,8 +889,9 @@ object YouTube {
                     channelId = "VL$playlistId".takeIf { continuation == null },
                     params = params.takeIf { continuation == null },
                     continuation = continuation,
+                    continuationOf = "VL$playlistId",
                 )
-            response.parsedJson().toVideoPlaylistPage()
+            response.parsedJson().toVideoPlaylistPage(dropUnplayable = params == null && hasAccount())
         }
 
     /** A mix's queue, which is the only list of it: the playlist browse refuses mixes. */
@@ -1551,7 +1556,7 @@ object YouTube {
     private suspend fun podcastHeader(playlistId: String): MusicResponsiveHeaderRenderer? =
         runCatching {
             innerTube
-                .browse(client = currentMusicClient(), browseId = "MPSP$playlistId", setLogin = true)
+                .browse(client = currentMusicClient(), browseId = "MPSP$playlistId")
                 .parsedBody<BrowseResponse>()
                 .contents
                 ?.twoColumnBrowseResultsRenderer
@@ -1572,7 +1577,6 @@ object YouTube {
                     .browse(
                         client = currentMusicClient(),
                         browseId = "VL$playlistId",
-                        setLogin = true,
                     ).parsedBody<BrowseResponse>()
             val base =
                 response.contents
@@ -1677,7 +1681,10 @@ object YouTube {
             )
         }
 
-    suspend fun playlistContinuation(continuation: String): Result<PlaylistContinuationPage> =
+    suspend fun playlistContinuation(
+        continuation: String,
+        playlistId: String? = null,
+    ): Result<PlaylistContinuationPage> =
         runCatching {
             val response =
                 innerTube
@@ -1685,7 +1692,7 @@ object YouTube {
                         client = currentMusicClient(),
                         continuation = continuation,
                         browseId = "",
-                        setLogin = true,
+                        continuationOf = playlistId?.let { "VL$it" },
                     ).parsedBody<BrowseResponse>()
 
             val mainContents =
@@ -1738,13 +1745,21 @@ object YouTube {
         continuation: String? = null,
         browseId: String = "FEmusic_home",
         params: String? = null,
+        personal: Boolean = false,
     ): Result<HomePage> =
         runCatching {
             if (continuation != null) {
-                return@runCatching homeContinuation(continuation).getOrThrow()
+                return@runCatching homeContinuation(continuation, personal).getOrThrow()
             }
 
-            val response = innerTube.browse(currentMusicClient(), browseId = browseId, params = params).parsedBody<BrowseResponse>()
+            val response =
+                innerTube
+                    .browse(
+                        currentMusicClient(),
+                        browseId = browseId,
+                        params = params,
+                        personal = personal,
+                    ).parsedBody<BrowseResponse>()
             val continuation =
                 response.contents
                     ?.singleColumnBrowseResultsRenderer
@@ -1766,10 +1781,8 @@ object YouTube {
             val sections =
                 sectionListRender
                     ?.contents!!
-                    .mapNotNull { it.musicCarouselShelfRenderer }
-                    .mapNotNull {
-                        HomePage.Section.fromMusicCarouselShelfRenderer(it, chipPage = params != null)
-                    }.toMutableList()
+                    .mapNotNull { it.toHomeSection(chipPage = params != null, complete = personal) }
+                    .toMutableList()
             val chips =
                 sectionListRender.header
                     ?.chipCloudRenderer
@@ -1778,10 +1791,13 @@ object YouTube {
             HomePage(chips, sections, continuation)
         }
 
-    private suspend fun homeContinuation(continuation: String): Result<HomePage> =
+    private suspend fun homeContinuation(
+        continuation: String,
+        personal: Boolean,
+    ): Result<HomePage> =
         runCatching {
             val response =
-                innerTube.browse(currentMusicClient(), continuation = continuation).parsedBody<BrowseResponse>()
+                innerTube.browse(currentMusicClient(), continuation = continuation, personal = personal).parsedBody<BrowseResponse>()
             val continuation =
                 response.continuationContents
                     ?.sectionListContinuation
@@ -1792,10 +1808,8 @@ object YouTube {
                 response.continuationContents
                     ?.sectionListContinuation
                     ?.contents
-                    ?.mapNotNull { it.musicCarouselShelfRenderer }
-                    ?.mapNotNull {
-                        HomePage.Section.fromMusicCarouselShelfRenderer(it)
-                    }.orEmpty(),
+                    ?.mapNotNull { it.toHomeSection(complete = personal) }
+                    .orEmpty(),
                 continuation,
             )
         }
@@ -1865,130 +1879,6 @@ object YouTube {
             )
         }
 
-    suspend fun library(
-        browseId: String,
-        tabIndex: Int = 0,
-    ) = runCatching {
-        val response =
-            innerTube
-                .browse(
-                    client = currentMusicClient(),
-                    browseId = browseId,
-                    setLogin = true,
-                ).parsedBody<BrowseResponse>()
-
-        val tabs = response.contents?.singleColumnBrowseResultsRenderer?.tabs
-
-        val contents =
-            if (tabs != null && tabs.size >= tabIndex) {
-                tabs[tabIndex]
-                    .tabRenderer.content
-                    ?.sectionListRenderer
-                    ?.contents
-                    ?.firstOrNull()
-            } else {
-                null
-            }
-
-        when {
-            contents?.gridRenderer != null -> {
-                LibraryPage(
-                    items =
-                        contents.gridRenderer.items
-                            .mapNotNull(GridRenderer.Item::musicTwoRowItemRenderer)
-                            .mapNotNull { LibraryPage.fromMusicTwoRowItemRenderer(it) },
-                    continuation = contents.gridRenderer.continuations?.getContinuation(),
-                )
-            }
-
-            else -> { // contents?.musicShelfRenderer != null
-                LibraryPage(
-                    items =
-                        contents
-                            ?.musicShelfRenderer
-                            ?.contents!!
-                            .mapNotNull(MusicShelfRenderer.Content::musicResponsiveListItemRenderer)
-                            .mapNotNull { LibraryPage.fromMusicResponsiveListItemRenderer(it) },
-                    continuation = contents.musicShelfRenderer.continuations?.getContinuation(),
-                )
-            }
-        }
-    }
-
-    suspend fun libraryContinuation(continuation: String) =
-        runCatching {
-            val response =
-                innerTube
-                    .browse(
-                        client = currentMusicClient(),
-                        continuation = continuation,
-                        setLogin = true,
-                    ).parsedBody<BrowseResponse>()
-
-            val contents = response.continuationContents
-
-            when {
-                contents?.gridContinuation != null -> {
-                    LibraryContinuationPage(
-                        items =
-                            contents.gridContinuation.items
-                                .mapNotNull(GridRenderer.Item::musicTwoRowItemRenderer)
-                                .mapNotNull { LibraryPage.fromMusicTwoRowItemRenderer(it) },
-                        continuation = contents.gridContinuation.continuations?.getContinuation(),
-                    )
-                }
-
-                else -> { // contents?.musicShelfContinuation != null
-                    LibraryContinuationPage(
-                        items =
-                            contents
-                                ?.musicShelfContinuation
-                                ?.contents!!
-                                .mapNotNull(MusicShelfRenderer.Content::musicResponsiveListItemRenderer)
-                                .mapNotNull { LibraryPage.fromMusicResponsiveListItemRenderer(it) },
-                        continuation = contents.musicShelfContinuation.continuations?.getContinuation(),
-                    )
-                }
-            }
-        }
-
-    suspend fun libraryRecentActivity(): Result<LibraryPage> =
-        runCatching {
-            val continuation = LibraryFilter.FILTER_RECENT_ACTIVITY.value
-
-            val response =
-                innerTube
-                    .browse(
-                        client = currentMusicClient(),
-                        continuation = continuation,
-                        setLogin = true,
-                    ).parsedBody<BrowseResponse>()
-
-            val items =
-                response.continuationContents
-                    ?.sectionListContinuation
-                    ?.contents
-                    ?.firstOrNull()
-                    ?.gridRenderer
-                    ?.items!!
-                    .mapNotNull {
-                        it.musicTwoRowItemRenderer?.let { renderer ->
-                            LibraryPage.fromMusicTwoRowItemRenderer(renderer)
-                        }
-                    }.toMutableList()
-
-            items.forEachIndexed { index, item ->
-                if (item is ArtistItem) {
-                    items[index] = artist(item.id).getOrNull()?.artist!!.copy(thumbnail = item.thumbnail)
-                }
-            }
-
-            LibraryPage(
-                items = items,
-                continuation = null,
-            )
-        }
-
     suspend fun getChartsPage(
         country: String? = null,
         continuation: String? = null,
@@ -2006,159 +1896,6 @@ object YouTube {
             ChartsPage.fromBrowseResponse(response, country)
         }
 
-    suspend fun musicHistory() =
-        runCatching {
-            val response =
-                innerTube
-                    .browse(
-                        client = currentMusicClient(),
-                        browseId = "FEmusic_history",
-                        setLogin = true,
-                    ).parsedBody<BrowseResponse>()
-
-            HistoryPage(
-                sections =
-                    response.contents
-                        ?.singleColumnBrowseResultsRenderer
-                        ?.tabs
-                        ?.firstOrNull()
-                        ?.tabRenderer
-                        ?.content
-                        ?.sectionListRenderer
-                        ?.contents
-                        ?.mapNotNull {
-                            it.musicShelfRenderer?.let { musicShelfRenderer ->
-                                HistoryPage.fromMusicShelfRenderer(musicShelfRenderer)
-                            }
-                        },
-            )
-        }
-
-    suspend fun likeVideo(
-        videoId: String,
-        like: Boolean,
-    ) = runCatching {
-        if (like) {
-            innerTube.likeVideo(currentMusicClient(), videoId)
-        } else {
-            innerTube.unlikeVideo(currentMusicClient(), videoId)
-        }
-    }
-
-    suspend fun likePlaylist(
-        playlistId: String,
-        like: Boolean,
-    ) = runCatching {
-        if (like) {
-            innerTube.likePlaylist(currentMusicClient(), playlistId)
-        } else {
-            innerTube.unlikePlaylist(currentMusicClient(), playlistId)
-        }
-    }
-
-    suspend fun subscribeChannel(
-        channelId: String,
-        subscribe: Boolean,
-    ) = runCatching {
-        if (subscribe) {
-            innerTube.subscribeChannel(currentMusicClient(), channelId)
-        } else {
-            innerTube.unsubscribeChannel(currentMusicClient(), channelId)
-        }
-    }
-
-    suspend fun getChannelId(browseId: String): String {
-        artist(browseId).onSuccess {
-            return it.artist.channelId ?: ""
-        }
-        return ""
-    }
-
-    suspend fun addToPlaylist(
-        playlistId: String,
-        videoId: String,
-    ) = runCatching {
-        innerTube.addToPlaylist(currentMusicClient(), playlistId, videoId)
-    }
-
-    suspend fun addPlaylistToPlaylist(
-        playlistId: String,
-        addPlaylistId: String,
-    ) = runCatching {
-        innerTube.addPlaylistToPlaylist(currentMusicClient(), playlistId, addPlaylistId)
-    }
-
-    suspend fun removeFromPlaylist(
-        playlistId: String,
-        videoId: String,
-        setVideoId: String,
-    ) = runCatching {
-        innerTube.removeFromPlaylist(currentMusicClient(), playlistId, videoId, setVideoId)
-    }
-
-    suspend fun moveSongPlaylist(
-        playlistId: String,
-        setVideoId: String,
-        successorSetVideoId: String?,
-    ) = runCatching {
-        innerTube.moveSongPlaylist(currentMusicClient(), playlistId, setVideoId, successorSetVideoId)
-    }
-
-    fun createPlaylist(title: String) =
-        runBlocking {
-            innerTube.createPlaylist(currentMusicClient(), title).body<CreatePlaylistResponse>().playlistId
-        }
-
-    suspend fun renamePlaylist(
-        playlistId: String,
-        name: String,
-    ) = runCatching {
-        innerTube.renamePlaylist(currentMusicClient(), playlistId, name)
-    }
-
-    suspend fun uploadCustomThumbnailLink(
-        playlistId: String,
-        image: ByteArray,
-    ) = runCatching {
-        val uploadUrl = innerTube.getUploadCustomThumbnailLink(currentMusicClient(), image.size).headers["x-guploader-uploadid"]
-        val blobReq =
-            innerTube.uploadCustomThumbnail(
-                currentMusicClient(),
-                uploadUrl!!,
-                image,
-            )
-        val blobId = Json.decodeFromString<ImageUploadResponse>(blobReq.bodyAsText()).encryptedBlobId
-        innerTube
-            .setThumbnailPlaylist(currentMusicClient(), playlistId, blobId)
-            .body<EditPlaylistResponse>()
-            .newHeader
-            ?.musicEditablePlaylistDetailHeaderRenderer
-            ?.header
-            ?.musicResponsiveHeaderRenderer
-            ?.thumbnail
-            ?.musicThumbnailRenderer
-            ?.getThumbnailUrl()
-    }
-
-    suspend fun removeThumbnailPlaylist(playlistId: String) =
-        runCatching {
-            innerTube
-                .removeThumbnailPlaylist(currentMusicClient(), playlistId)
-                .body<EditPlaylistResponse>()
-                .newHeader
-                ?.musicEditablePlaylistDetailHeaderRenderer
-                ?.header
-                ?.musicResponsiveHeaderRenderer
-                ?.thumbnail
-                ?.musicThumbnailRenderer
-                ?.getThumbnailUrl()
-        }
-
-    suspend fun deletePlaylist(playlistId: String) =
-        runCatching {
-            innerTube.deletePlaylist(currentMusicClient(), playlistId)
-        }
-
     suspend fun player(
         videoId: String,
         playlistId: String? = null,
@@ -2167,9 +1904,12 @@ object YouTube {
         poToken: String? = null,
         localeOverride: YouTubeLocale? = null,
         apiUrl: String? = null,
+        ageGate: Boolean = false,
     ): Result<PlayerResponse> =
         runCatching {
-            innerTube.player(client, videoId, playlistId, signatureTimestamp, poToken, localeOverride, apiUrl).parsedBody<PlayerResponse>()
+            innerTube
+                .player(client, videoId, playlistId, signatureTimestamp, poToken, localeOverride, apiUrl, ageGate = ageGate)
+                .parsedBody<PlayerResponse>()
         }
 
     suspend fun playerWeb(
@@ -2335,35 +2075,6 @@ object YouTube {
                 .getLiveChat(continuation, offsetMs, replay)
                 .body<com.manojpundir.quark.innertube.models.response.GetLiveChatResponse>()
         }
-
-    suspend fun registerPlayback(
-        playlistId: String? = null,
-        playbackTracking: String,
-    ) = runCatching {
-        val cpn =
-            (1..16)
-                .map {
-                    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_"[
-                        Random.Default.nextInt(
-                            0,
-                            64,
-                        ),
-                    ]
-                }.joinToString("")
-
-        val playbackUrl =
-            playbackTracking.replace(
-                "https://s.youtube.com",
-                "https://music.youtube.com",
-            )
-
-        innerTube.registerPlayback(
-            url = playbackUrl,
-            playlistId = playlistId,
-            cpn = cpn,
-            client = currentMusicClient(),
-        )
-    }
 
     suspend fun next(
         endpoint: WatchEndpoint,
@@ -2595,22 +2306,10 @@ object YouTube {
     /** A fresh visitorData, unrelated to the one in use; see [VisitorDataMint] for where it comes from. */
     suspend fun visitorData(): Result<String> = runCatching { visitorDataMint.mint() }
 
-    suspend fun accountInfo(): Result<AccountInfo> =
-        runCatching {
-            innerTube
-                .accountMenu(currentMusicClient())
-                .body<AccountMenuResponse>()
-                .actions[0]
-                .openPopupAction.popup.multiPageMenuRenderer
-                .header
-                ?.activeAccountHeaderRenderer
-                ?.toAccountInfo()!!
-        }
-
-    suspend fun getMediaInfo(videoId: String): Result<MediaInfo> =
-        runCatching {
-            return innerTube.getMediaInfo(videoId)
-        }
+    suspend fun getMediaInfo(
+        videoId: String,
+        withStreams: Boolean = true,
+    ): MediaInfo = innerTube.getMediaInfo(videoId, withStreams)
 
     suspend fun returnYouTubeDislike(videoId: String): Result<ReturnYouTubeDislikeResponse> =
         runCatching {
@@ -2631,18 +2330,6 @@ object YouTube {
             val FILTER_PODCAST = SearchFilter("EgWKAQJQAWoKEAkQChAFEAMQBA%3D%3D")
             val FILTER_EPISODE = SearchFilter("EgWKAQJIAWoKEAkQChAFEAMQBA%3D%3D")
             val FILTER_PROFILE = SearchFilter("EgWKAQJYAWoSEAUQCRADEAQQEBAVEAoQDhAR")
-        }
-    }
-
-    @JvmInline
-    value class LibraryFilter(
-        val value: String,
-    ) {
-        companion object {
-            val FILTER_RECENT_ACTIVITY = LibraryFilter("4qmFsgIrEhdGRW11c2ljX2xpYnJhcnlfbGFuZGluZxoQZ2dNR0tnUUlCaEFCb0FZQg%3D%3D")
-            val FILTER_RECENTLY_PLAYED = LibraryFilter("4qmFsgIrEhdGRW11c2ljX2xpYnJhcnlfbGFuZGluZxoQZ2dNR0tnUUlCUkFCb0FZQg%3D%3D")
-            val FILTER_PLAYLISTS_ALPHABETICAL = LibraryFilter("4qmFsgIrEhdGRW11c2ljX2xpa2VkX3BsYXlsaXN0cxoQZ2dNR0tnUUlBUkFBb0FZQg%3D%3D")
-            val FILTER_PLAYLISTS_RECENTLY_SAVED = LibraryFilter("4qmFsgIrEhdGRW11c2ljX2xpa2VkX3BsYXlsaXN0cxoQZ2dNR0tnUUlBQkFCb0FZQg%3D%3D")
         }
     }
 
@@ -2671,7 +2358,16 @@ object YouTube {
     private suspend fun reelSequence(
         client: YouTubeClient,
         sequenceParams: String,
-    ): ReelSequencePage = innerTube.reel(client = client, sequenceParams = sequenceParams).parsedBody<JsonObject>().toReelSequencePage()
+        personal: Boolean = false,
+    ): ReelSequencePage =
+        innerTube
+            .reel(client = client, sequenceParams = sequenceParams, personal = personal)
+            .parsedBody<JsonObject>()
+            .toReelSequencePage()
+
+    /** One page of the signed-in account's own reel feed, read as the account on the web client. */
+    suspend fun personalShorts(sequenceParams: String? = null): Result<ReelSequencePage> =
+        runCatching { reelSequence(currentWebClient(), sequenceParams ?: ReelParams.INITIAL_SEQUENCE, personal = true) }
 
     /** The reels that follow [videoId]. The response never contains the seed itself. */
     suspend fun shortsFromVideo(videoId: String): Result<ReelSequencePage> = shorts(ReelParams.seedSequenceParams(videoId))

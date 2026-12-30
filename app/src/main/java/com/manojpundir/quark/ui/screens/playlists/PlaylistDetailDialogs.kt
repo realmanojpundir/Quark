@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.manojpundir.quark.R
 import com.manojpundir.quark.data.model.PlaylistInfo
+import com.manojpundir.quark.ui.components.shared.AccountPlaylistOptions
 import com.manojpundir.quark.ui.components.shared.CollectionCoverLabels
 import com.manojpundir.quark.ui.components.shared.CollectionCoverSheet
 import com.manojpundir.quark.ui.components.shared.CollectionEditDialog
@@ -63,15 +64,25 @@ internal fun PlaylistDetailDialogs(
         }
 
         PlaylistDialog.Edit -> {
+            var privacy by remember { mutableStateOf(uiState.accountPrivacy) }
             CollectionEditDialog(
                 title = stringResource(R.string.edit_playlist_action),
                 confirmLabel = stringResource(R.string.action_save),
                 initialName = uiState.playlistName,
                 initialDescription = uiState.description,
                 icon = Icons.Default.Edit,
+                extra =
+                    privacy?.let { shown ->
+                        {
+                            AccountPlaylistOptions(viewModel.playlistId, uiState.accountPrivacy, shown, onSelect = {
+                                privacy =
+                                    it
+                            })
+                        }
+                    },
                 onDismiss = onDismiss,
                 onConfirm = { name, description ->
-                    viewModel.updatePlaylist(name, description)
+                    viewModel.updatePlaylist(name, description, privacy)
                     onDismiss()
                 },
             )

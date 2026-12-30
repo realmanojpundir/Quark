@@ -1,5 +1,7 @@
 package com.manojpundir.quark.data.shorts.feed
 
+import com.manojpundir.quark.data.account.AccountFeeds
+import com.manojpundir.quark.data.account.HomeSource
 import com.manojpundir.quark.data.local.PlayerPreferences
 import com.manojpundir.quark.data.local.SubscriptionRepository
 import com.manojpundir.quark.data.model.ShortVideo
@@ -14,6 +16,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
+import java.util.Optional
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -52,7 +55,17 @@ class InnerTubeShortsFeedSources
         private val subscriptionFeedRepository: SubscriptionFeedRepository,
         private val subscriptionRepository: SubscriptionRepository,
         private val playerPreferences: PlayerPreferences,
+        accountFeeds: Optional<AccountFeeds> = Optional.empty(),
     ) : ShortsFeedSources {
+        private val accountFeeds = accountFeeds.orElse(null)
+
+        /** The account whose own Shorts feed the seedless chain reads, when Home is set to the account's feed. */
+        suspend fun accountShortsKey(): String? {
+            val feeds = accountFeeds ?: return null
+            if (playerPreferences.homeSource.first() != HomeSource.ACCOUNT) return null
+            return feeds.currentAccountKey()
+        }
+
         private val gate = Semaphore(MAX_CONCURRENT_REQUESTS)
 
         /** One channel's Shorts tab; every visit takes the next few reels through the cursor. */
@@ -82,6 +95,11 @@ class InnerTubeShortsFeedSources
             }
 
         override suspend fun explore(continuation: String?): ShortsSourceBatch? {
+            val feeds = accountFeeds
+            if (feeds != null && accountShortsKey() != null) {
+                val page = sequence { feeds.shortsPage(continuation) }
+                if ((page != null && page.items.isNotEmpty()) || continuation != null) return page
+            }
             val first = sequence { YouTube.shorts(continuation) } ?: return null
             // The seedless first page is a single reel on every client; the opening is pages one and two.
             if (continuation != null || first.items.size > 1 || first.continuation == null) return first

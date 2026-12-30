@@ -21,6 +21,7 @@ import com.manojpundir.quark.ui.components.videoplayer.PlayerDraggableState
 import com.manojpundir.quark.ui.components.videoplayer.PlayerSheetValue
 import com.manojpundir.quark.ui.components.videoplayer.motion.EXPANDED_SURFACES_MOUNT_FRACTION
 import com.manojpundir.quark.ui.components.videoplayer.motion.EXPANDED_SURFACES_UNMOUNT_FRACTION
+import com.manojpundir.quark.ui.screens.player.LiveChatSurface
 import com.manojpundir.quark.ui.screens.player.VideoPlayerViewModel
 import com.manojpundir.quark.ui.screens.player.state.PlayerLayoutMode
 import com.manojpundir.quark.ui.screens.player.state.PlayerScreenState
@@ -28,6 +29,7 @@ import com.manojpundir.quark.ui.screens.player.state.PlayerSheet
 import com.manojpundir.quark.ui.screens.player.state.VideoPlayerUiState
 import com.manojpundir.quark.ui.screens.player.state.expandsOnLoad
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 
 /** How far a collapse has to move the video before the full controls hand over. */
@@ -111,8 +113,16 @@ internal fun AutoplayCommentsHoldEffect(
         ) { state, browsing -> browsing && state.isAtLeast(Lifecycle.State.RESUMED) }
             .collect(viewModel::setAutoplayHold)
     }
+    LaunchedEffect(viewModel, lifecycle) {
+        combine(lifecycle.currentStateFlow, snapshotFlow { screenState.writingComment }) { state, writing ->
+            writing && state.isAtLeast(Lifecycle.State.RESUMED)
+        }.distinctUntilChanged().collect(viewModel::setWritingHold)
+    }
     DisposableEffect(viewModel) {
-        onDispose { viewModel.setAutoplayHold(false) }
+        onDispose {
+            viewModel.setAutoplayHold(false)
+            viewModel.setWritingHold(false)
+        }
     }
 }
 
@@ -141,8 +151,10 @@ internal fun LiveChatVisibilityEffect(
                             playerSheetState.currentValue == PlayerSheetValue.Expanded
                     )
             },
-        ) { state, chatShown -> chatShown && state.isAtLeast(Lifecycle.State.RESUMED) }
-            .collect(viewModel::setLiveChatPanelVisible)
+        ) { state, chatShown ->
+            val inFront = state.isAtLeast(Lifecycle.State.RESUMED)
+            LiveChatSurface(panelVisible = chatShown && inFront, inFront = inFront)
+        }.collect(viewModel::setLiveChatSurface)
     }
 }
 

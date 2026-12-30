@@ -53,8 +53,8 @@ class MusicSearchViewModel
         private val preferences: PlayerPreferences,
     ) : ViewModel() {
         /** Deep Quark asks the keyboard not to learn what is typed here. */
-        val DeepQuarkActive: StateFlow<Boolean> =
-            preferences.DeepQuarkActive.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+        val deepFlowActive: StateFlow<Boolean> =
+            preferences.deepFlowActive.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
         private val _query = MutableStateFlow("")
         val query: StateFlow<String> = _query.asStateFlow()

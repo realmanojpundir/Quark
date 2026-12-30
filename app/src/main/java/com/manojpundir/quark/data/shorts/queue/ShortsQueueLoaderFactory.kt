@@ -1,7 +1,7 @@
 package com.manojpundir.quark.data.shorts.queue
 
 import com.manojpundir.quark.data.local.PlayerPreferences
-import com.manojpundir.quark.data.local.PlaylistRepository
+import com.manojpundir.quark.data.local.SavedShorts
 import com.manojpundir.quark.data.local.SubscriptionRepository
 import com.manojpundir.quark.data.recommendation.QuarkNeuroEngine
 import com.manojpundir.quark.data.shorts.ShortsFeedRepository
@@ -16,7 +16,7 @@ class ShortsQueueLoaderFactory
     @Inject
     constructor(
         private val shortsRepository: ShortsFeedRepository,
-        private val playlistRepository: PlaylistRepository,
+        private val savedShorts: SavedShorts,
         private val subscriptionFeedRepository: SubscriptionFeedRepository,
         private val subscriptionRepository: SubscriptionRepository,
         private val subscriptionWatchedVideos: SubscriptionWatchedVideos,
@@ -86,7 +86,7 @@ class ShortsQueueLoaderFactory
                 }
 
                 is ShortsQueueSource.Saved -> {
-                    SavedShortsLoader(playlistRepository)
+                    SavedShortsLoader(savedShorts)
                 }
 
                 is ShortsQueueSource.Subscriptions -> {

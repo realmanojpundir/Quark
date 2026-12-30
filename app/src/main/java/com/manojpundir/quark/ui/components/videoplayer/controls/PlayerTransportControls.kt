@@ -20,6 +20,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,7 +39,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.manojpundir.quark.R
-import com.manojpundir.quark.ui.components.shared.QuarkLoadingIndicator
 import com.manojpundir.quark.ui.components.shared.pressScale
 import com.manojpundir.quark.ui.theme.PlayerScrimAffordance
 import com.manojpundir.quark.ui.theme.PlayerScrimContent
@@ -48,7 +48,6 @@ private enum class TransportIcon { Buffering, Replay, Pause, Play }
 
 private val PlayPauseButtonSize = 62.dp
 private val PlayPauseIconSize = 54.dp
-private val BufferingIndicatorSlot = 48.dp
 private val SkipButtonSize = 48.dp
 private val SkipIconSize = 36.dp
 
@@ -160,7 +159,11 @@ internal fun PlayerTransportControls(
                     label = "transportIcon",
                 ) { icon ->
                     if (icon == TransportIcon.Buffering) {
-                        QuarkLoadingIndicator(modifier = Modifier.size(BufferingIndicatorSlot))
+                        CircularProgressIndicator(
+                            color = PlayerScrimContent,
+                            strokeWidth = 3.5.dp,
+                            modifier = Modifier.size(36.dp),
+                        )
                     } else {
                         Icon(
                             imageVector =

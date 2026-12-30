@@ -57,6 +57,14 @@ class ViewHistory private constructor(
      */
     val changes: Flow<HistoryChange> = historyChanges.asSharedFlow()
 
+    private val opened = OpenedStamps()
+
+    /** When Quark last played [videoId], where [recordAtMs] is the time on its history row. */
+    fun playedAtMs(
+        videoId: String,
+        recordAtMs: Long?,
+    ): Long? = opened.playedAtMs(videoId, recordAtMs)
+
     private fun announce(videoId: String) {
         historyChanges.tryEmit(HistoryChange.Rows(setOf(videoId)))
     }
@@ -123,6 +131,7 @@ class ViewHistory private constructor(
         if (PlayerPreferences(context).isWatchHistorySavingBlocked()) return
 
         val thumbnail = if (isLocal) thumbnailUrl else ThumbnailUrlResolver.normalizeVideoThumbnail(videoId, thumbnailUrl)
+        opened.played(videoId)
         dao.upsert(
             WatchHistoryEntity(
                 videoId = videoId,
@@ -151,6 +160,7 @@ class ViewHistory private constructor(
     ) {
         if (durationMs <= 0L) return
         if (PlayerPreferences(context).isWatchHistorySavingBlocked()) return
+        opened.played(videoId)
         dao.markCompleted(videoId, durationMs)
         announce(videoId)
     }
@@ -177,7 +187,7 @@ class ViewHistory private constructor(
     ) = savePlaybackPosition(
         videoId = videoId,
         position = dao.getPosition(videoId) ?: 0L,
-        duration = duration,
+        duration = duration.takeIf { it > 0L } ?: dao.getDuration(videoId) ?: 0L,
         title = title,
         thumbnailUrl = thumbnailUrl,
         channelName = channelName,
@@ -220,6 +230,7 @@ class ViewHistory private constructor(
         if (PlayerPreferences(context).isWatchHistorySavingBlocked()) return
 
         val thumbnail = ThumbnailUrlResolver.normalizeVideoThumbnail(videoId, thumbnailUrl)
+        opened.opening(videoId) { dao.getEntry(videoId).first()?.timestamp }
         val existingPosition = dao.getPosition(videoId) ?: 0L // preserve saved progress
         // Opening a video before its stream resolves passes no duration, and taking that 0 would
         // erase the length a real playback save had recorded — leaving a row with a position but
@@ -262,22 +273,9 @@ class ViewHistory private constructor(
         announce(entry.videoId)
     }
 
-    private fun VideoHistoryEntry.toEntity() =
-        WatchHistoryEntity(
-            videoId = videoId,
-            position = position,
-            duration = duration,
-            timestamp = timestamp,
-            title = title,
-            thumbnailUrl = ThumbnailUrlResolver.normalizeVideoThumbnail(videoId, thumbnailUrl),
-            channelName = channelName,
-            channelId = channelId,
-            isMusic = isMusic,
-            isShort = isShort,
-        )
-
     suspend fun clearVideoHistory(videoId: String) {
         dao.deleteEntry(videoId)
+        PlayerPreferences(context).updateMusicPodcasts { it.withoutEpisode(videoId) }
         announce(videoId)
     }
 
@@ -289,6 +287,7 @@ class ViewHistory private constructor(
 
     suspend fun clearAllHistory() {
         dao.clearAll()
+        PlayerPreferences(context).updateMusicPodcasts { it.copy(episodes = emptyMap()) }
         announceAll()
     }
 
@@ -365,7 +364,7 @@ class ViewHistory private constructor(
         isLocal: Int = WatchHistoryDao.ANY,
     ): Flow<List<VideoHistoryEntry>> = observe { dao.readHistory(isMusic, isLocal).map { it.toDomain() } }
 
-    /** Re-reads on every change to the table, as a Room Flow query would, dropping a read a newer change supersedes. */
+    /** Re-reads on every change to the table, as a Room Quark query would, dropping a read a newer change supersedes. */
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun <T> observe(read: suspend () -> T): Flow<T> =
         database.invalidationTracker
@@ -458,3 +457,17 @@ data class VideoHistoryEntry(
     val progressPercentage: Float
         get() = if (duration > 0) (position.toFloat() / duration.toFloat()) * 100f else 0f
 }
+
+internal fun VideoHistoryEntry.toEntity() =
+    WatchHistoryEntity(
+        videoId = videoId,
+        position = position,
+        duration = duration,
+        timestamp = timestamp,
+        title = title,
+        thumbnailUrl = ThumbnailUrlResolver.normalizeVideoThumbnail(videoId, thumbnailUrl),
+        channelName = channelName,
+        channelId = channelId,
+        isMusic = isMusic,
+        isShort = isShort,
+    )

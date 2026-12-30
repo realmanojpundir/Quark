@@ -1,7 +1,6 @@
 package com.manojpundir.quark.ui.screens.settings.diagnostics
 
 import android.content.Intent
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -55,6 +54,7 @@ import com.manojpundir.quark.ui.components.shared.QuarkLoadingIndicator
 import com.manojpundir.quark.ui.components.shared.QuarkToggleOption
 import com.manojpundir.quark.ui.screens.settings.index.DiagnosticsIndex
 import com.manojpundir.quark.ui.utils.rememberDocumentPickerAvailable
+import com.manojpundir.quark.ui.utils.rememberPickerLauncher
 import com.manojpundir.quark.utils.copyPlainText
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -100,7 +100,7 @@ internal fun DiagnosticsScreen(
     val noShortsLogText = stringResource(R.string.diagnostics_no_shorts_log)
     val canPickFile = rememberDocumentPickerAvailable()
     val exportSnapshot =
-        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/gzip")) { uri ->
+        rememberPickerLauncher(ActivityResultContracts.CreateDocument("application/gzip")) { uri ->
             if (uri != null) {
                 scope.launch {
                     snackbarHostState.showSnackbar(if (viewModel.exportSnapshot(uri)) exportedMessage else exportFailedMessage)
@@ -108,7 +108,7 @@ internal fun DiagnosticsScreen(
             }
         }
     val exportShortsLog =
-        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/gzip")) { uri ->
+        rememberPickerLauncher(ActivityResultContracts.CreateDocument("application/gzip")) { uri ->
             if (uri != null) {
                 scope.launch {
                     snackbarHostState.showSnackbar(if (viewModel.exportShortsLog(uri)) shortsLogExportedMessage else shortsLogFailedMessage)
@@ -178,7 +178,7 @@ internal fun DiagnosticsScreen(
                     showChevron = false,
                     enabled = hasShortsLog,
                     value = noShortsLogText.takeIf { !hasShortsLog },
-                    onClick = { exportShortsLog.launch("quark_shorts_log_${LocalDate.now()}.jsonl.gz") },
+                    onClick = { exportShortsLog.launch("flow_shorts_log_${LocalDate.now()}.jsonl.gz") },
                 )
             }
             switch(

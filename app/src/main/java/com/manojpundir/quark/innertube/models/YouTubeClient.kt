@@ -8,13 +8,13 @@ import java.time.ZoneId
  * Which attestation runtime mints a PO Token this client's requests will be accepted with.
  *
  * A PO Token is produced by BotGuard (Web), DroidGuard (Android) or iOSGuard (iOS), and one
- * platform's token is never valid on another's URL. Flow only owns a BotGuard WebView, so [WEB]
+ * platform's token is never valid on another's URL. Quark only owns a BotGuard WebView, so [WEB]
  * is the only family it can attest; the rest are usable exactly as long as YouTube keeps serving
  * them unattested. Encoding that here is what stops a WEB token being stamped onto an
  * ANDROID_VR/IOS URL, which is a claim GVS checks and rejects.
  */
 enum class AttestationPlatform {
-    /** BotGuard — Flow mints these in [com.manojpundir.quark.utils.potoken.PoTokenWebView]. */
+    /** BotGuard — Quark mints these in [com.manojpundir.quark.utils.potoken.PoTokenWebView]. */
     WEB,
 
     /** DroidGuard, inside Google Play Services. Not reachable from a third-party app. */
@@ -43,7 +43,6 @@ data class YouTubeClient(
     val cronetVersion: String? = null,
     val packageName: String? = null,
     val friendlyName: String? = null,
-    val loginSupported: Boolean = false,
     val loginRequired: Boolean = false,
     val useSignatureTimestamp: Boolean = false,
     val isEmbedded: Boolean = false,
@@ -65,7 +64,7 @@ data class YouTubeClient(
     fun toContext(
         locale: YouTubeLocale,
         visitorData: String?,
-        dataSyncId: String?,
+        onBehalfOfUser: String?,
         zone: ZoneId = ZoneId.systemDefault(),
         now: Instant = Instant.now(),
     ) = Context(
@@ -89,7 +88,7 @@ data class YouTubeClient(
             ),
         user =
             Context.User(
-                onBehalfOfUser = if (loginSupported) dataSyncId else null,
+                onBehalfOfUser = onBehalfOfUser,
             ),
     )
 
@@ -150,7 +149,6 @@ data class YouTubeClient(
                 buildId = "TQ2A.230505.002",
                 packageName = "com.google.android.youtube",
                 friendlyName = "Android",
-                loginSupported = true,
                 useSignatureTimestamp = true,
                 attestation = AttestationPlatform.DROIDGUARD,
             )
@@ -181,7 +179,6 @@ data class YouTubeClient(
                 clientVersion = "1.20261122.17.00",
                 clientId = "67",
                 userAgent = USER_AGENT_WEB,
-                loginSupported = true,
                 useSignatureTimestamp = true,
                 useWebPoTokens = true,
             )
@@ -192,7 +189,6 @@ data class YouTubeClient(
                 clientVersion = "1.20260213.00.00",
                 clientId = "62",
                 userAgent = USER_AGENT_WEB,
-                loginSupported = true,
                 loginRequired = true,
                 useSignatureTimestamp = true,
             )
@@ -205,7 +201,6 @@ data class YouTubeClient(
                 userAgent =
                     "Mozilla/5.0(SMART-TV; Linux; Tizen 4.0.0.2) AppleWebkit/605.1.15 " +
                         "(KHTML, like Gecko) SamsungBrowser/9.2 TV Safari/605.1.15",
-                loginSupported = true,
                 loginRequired = true,
                 useSignatureTimestamp = true,
                 useWebPoTokens = true,
@@ -240,7 +235,6 @@ data class YouTubeClient(
                 userAgent =
                     "Mozilla/5.0 (PlayStation; PlayStation 4/12.02) AppleWebKit/605.1.15 " +
                         "(KHTML, like Gecko) Version/15.4 Safari/605.1.15",
-                loginSupported = true,
                 loginRequired = false,
                 useSignatureTimestamp = true,
                 isEmbedded = true,
@@ -263,7 +257,6 @@ data class YouTubeClient(
                 deviceMake = "Sony",
                 deviceModel = "PS4",
                 friendlyName = "TV Simply",
-                loginSupported = false,
                 useSignatureTimestamp = true,
             )
 
@@ -283,7 +276,6 @@ data class YouTubeClient(
                 clientVersion = "21.03.38",
                 clientId = "3",
                 userAgent = "com.google.android.youtube/21.03.38 (Linux; U; Android 14) gzip",
-                loginSupported = true,
                 useSignatureTimestamp = true,
                 attestation = AttestationPlatform.DROIDGUARD,
             )
@@ -296,7 +288,6 @@ data class YouTubeClient(
                 userAgent =
                     "com.google.android.apps.youtube.vr.oculus/1.61.48 " +
                         "(Linux; U; Android 12; en_US; Oculus Quest 3; Build/SQ3A.220605.009.A1; Cronet/132.0.6808.3)",
-                loginSupported = false,
                 useSignatureTimestamp = false,
                 attestation = AttestationPlatform.DROIDGUARD,
             )
@@ -318,7 +309,6 @@ data class YouTubeClient(
                 cronetVersion = "132.0.6808.3",
                 packageName = "com.google.android.apps.youtube.vr.oculus",
                 friendlyName = "Android VR 1.61",
-                loginSupported = false,
                 useSignatureTimestamp = false,
                 attestation = AttestationPlatform.DROIDGUARD,
             )
@@ -339,7 +329,6 @@ data class YouTubeClient(
                 buildId = "SQ3A.220605.009.A1",
                 packageName = "com.google.android.apps.youtube.vr.oculus",
                 friendlyName = "Android VR 1.65",
-                loginSupported = false,
                 useSignatureTimestamp = false,
                 attestation = AttestationPlatform.DROIDGUARD,
             )
@@ -361,7 +350,6 @@ data class YouTubeClient(
                 cronetVersion = "107.0.5284.2",
                 packageName = "com.google.android.apps.youtube.vr.oculus",
                 friendlyName = "Android VR 1.43",
-                loginSupported = false,
                 useSignatureTimestamp = false,
                 attestation = AttestationPlatform.DROIDGUARD,
             )
@@ -383,7 +371,6 @@ data class YouTubeClient(
                 cronetVersion = "132.0.6779.0",
                 packageName = "com.google.android.apps.youtube.creator",
                 friendlyName = "Android Studio",
-                loginSupported = true,
                 useSignatureTimestamp = true,
                 attestation = AttestationPlatform.DROIDGUARD,
             )
@@ -412,7 +399,6 @@ data class YouTubeClient(
                 deviceMake = "Apple",
                 deviceModel = "RealityDevice17,1",
                 friendlyName = "visionOS",
-                loginSupported = false,
                 useSignatureTimestamp = false,
                 attestation = AttestationPlatform.IOSGUARD,
             )
@@ -433,7 +419,6 @@ data class YouTubeClient(
                 deviceMake = "Apple",
                 deviceModel = "RealityDevice14,1",
                 friendlyName = "visionOS 1.06",
-                loginSupported = false,
                 useSignatureTimestamp = false,
                 attestation = AttestationPlatform.IOSGUARD,
             )
@@ -449,7 +434,6 @@ data class YouTubeClient(
                 deviceMake = "Apple",
                 deviceModel = "iPad7,6",
                 friendlyName = "iPadOS",
-                loginSupported = false,
                 useSignatureTimestamp = false,
                 packageName = "com.google.ios.youtube",
                 attestation = AttestationPlatform.IOSGUARD,

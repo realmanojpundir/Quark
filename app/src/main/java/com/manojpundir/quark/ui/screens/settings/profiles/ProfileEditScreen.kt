@@ -1,7 +1,6 @@
 package com.manojpundir.quark.ui.screens.settings.profiles
 
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
@@ -33,6 +32,7 @@ import com.manojpundir.quark.ui.components.shared.QuarkConnectedToggleGroup
 import com.manojpundir.quark.ui.components.shared.QuarkSwitchRow
 import com.manojpundir.quark.ui.components.shared.QuarkToggleOption
 import com.manojpundir.quark.ui.components.shared.LocalDpadNavigation
+import com.manojpundir.quark.ui.utils.rememberPickerLauncher
 
 private val PreviewSize = 88.dp
 private const val NEW_PROFILE_COLOR = "blue"
@@ -83,7 +83,7 @@ internal fun ProfileEditScreen(
     ProfilesMessageEffect(message.takeUnless { it == ProfilesMessage.Deleted }, snackbarHostState, viewModel::consumeMessage)
 
     val picker =
-        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        rememberPickerLauncher(ActivityResultContracts.PickVisualMedia()) { uri ->
             if (uri != null) {
                 photo = uri.toString()
                 kind = ProfileAvatar.PHOTO

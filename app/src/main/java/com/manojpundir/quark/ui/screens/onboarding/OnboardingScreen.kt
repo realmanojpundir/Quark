@@ -1,7 +1,6 @@
 package com.manojpundir.quark.ui.screens.onboarding
 
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.Animatable
@@ -41,6 +40,7 @@ import com.manojpundir.quark.ui.components.shared.QuarkConfirmDialog
 import com.manojpundir.quark.ui.components.shared.QuarkMaxContentWidth
 import com.manojpundir.quark.ui.utils.LocalWindowSizeClass
 import com.manojpundir.quark.ui.utils.isExpandedWidth
+import com.manojpundir.quark.ui.utils.rememberPickerLauncher
 import kotlinx.coroutines.launch
 
 @Composable
@@ -83,13 +83,13 @@ fun OnboardingScreen(
 
     var pendingImport by rememberSaveable { mutableStateOf<ImportKind?>(null) }
     val importPicker =
-        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        rememberPickerLauncher(ActivityResultContracts.OpenDocument()) { uri ->
             val kind = pendingImport
             pendingImport = null
             if (uri != null && kind != null) viewModel.startImport(kind, listOf(uri))
         }
     val multiImportPicker =
-        rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        rememberPickerLauncher(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
             val kind = pendingImport
             pendingImport = null
             if (uris.isNotEmpty() && kind != null) viewModel.startImport(kind, uris)

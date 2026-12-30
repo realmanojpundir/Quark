@@ -2,7 +2,6 @@ package com.manojpundir.quark.ui.components.musicplayer.lyrics
 
 import android.os.Build
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -59,6 +58,7 @@ import com.manojpundir.quark.ui.components.shared.QuarkPairAction
 import com.manojpundir.quark.ui.components.shared.QuarkToggleOption
 import com.manojpundir.quark.ui.components.shared.rememberMediaPalette
 import com.manojpundir.quark.ui.utils.captureInto
+import com.manojpundir.quark.ui.utils.rememberPickerLauncher
 import com.manojpundir.quark.utils.copyPlainText
 import kotlinx.coroutines.launch
 
@@ -100,7 +100,7 @@ internal fun ColumnScope.LyricsShareStyler(
     fun report(message: Int) = Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
 
     val saveLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(PNG_MIME)) { uri ->
+        rememberPickerLauncher(ActivityResultContracts.CreateDocument(PNG_MIME)) { uri ->
             val image = pendingSave
             pendingSave = null
             if (uri != null) {

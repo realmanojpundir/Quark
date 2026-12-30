@@ -52,7 +52,7 @@
 </div>
 
 > **Tip:** Both links above always point to the newest stable release automatically — no outdated links after future updates.  
-> **Current direct tag link (`v1.0.3`):** [`Quark-release-universal.apk`](https://github.com/realmanojpundir/Quark/releases/download/v1.0.3/Quark-release-universal.apk)
+> **Current direct tag link (`v1.0.4`):** [`Quark-release-universal.apk`](https://github.com/realmanojpundir/Quark/releases/download/v1.0.4/Quark-release-universal.apk)
 
 <details>
 <summary><b>How to install on Android</b></summary>
@@ -75,12 +75,12 @@
 | **Clean Video Player** | Smooth Media3 playback with classic YouTube-style **white circular buffering spinner** &amp; **circular Home pull-to-refresh**, clean top bar (Sleep Timer tucked cleanly inside player Settings), Background Play, PiP, and Audio-only mode. |
 | **Ad-Free &amp; Cleaner Viewing** | Built-in **SponsorBlock**, **DeArrow**, and **Return YouTube Dislike** support, plus interactive chapters, transcripts, comments, saved comments, notes, and live chat. |
 | **DJ Studio** | Built-in dual-deck turntable mixer with Crossfader, Automix, Auto-Fade, BPM sync, EQ &amp; trending audio presets, Sound FX, and YouTube + local `.mp3`/`.m4a` mixing. |
-| **Music &amp; Audio** | Dedicated Music tab with synced lyrics, crossfade, equalizer, **9 live real-time audio effects** (Club, Open-Air, Folk, Lounge, Lo-fi, Slow + Reverb, Wash Out, Flanger, Echo), local media playback, lock screen controls, song recognition, and Last.fm / Libre.fm / ListenBrainz scrobbling. |
+| **Music &amp; Audio** | Dedicated Music tab with **Podcasts** chip (unfinished episodes, saved podcasts, progress/checkmarks), synced lyrics with **5 new animations** (Fermata, Vibrato, Marcato, Legato, Pizzicato), crossfade, equalizer, **9 live real-time audio effects** (Club, Open-Air, Folk, Lounge, Lo-fi, Slow + Reverb, Wash Out, Flanger, Echo), local media playback, lock screen controls, song recognition, and Last.fm / Libre.fm / ListenBrainz scrobbling. |
 | **In-App Updates** | GitHub flavor checks for new releases automatically and shows a Material 3 Expressive **Update Available dialog** with in-place download, verification, and install *(plus Skip &amp; full changelog view)*. |
-| **Privacy &amp; Control** | **Deep Quark Mode** (pause learning &amp; search history), **Quark Recap**, multiple profiles, device sync, Play on remote control, app lock, digital wellbeing limits, and full backup/restore. |
+| **Privacy &amp; Control** | **Deep Quark Mode** (pause learning &amp; search history), optional separate **`auth` flavor** for YouTube sign-in (keeps `github` and `foss` sign-in free), **Quark Recap**, multiple profiles, device sync, Play on remote control, app lock, digital wellbeing limits, and full backup/restore. |
 | **Android TV &amp; Widgets** | Material 3 Android TV experience and customizable home screen widgets. |
 
-> **What's new in v1.0.3:** Major upstream sync with **Merge Playlists**, **Save Video Queue**, **Open Queue from Feed**, **Video Audio Quality**, **Fullscreen Picture Size**, **Song Credits**, **Animated Artwork Picker & Search**, **Endless Radio Filters**, **Artist Top 20 Popular Songs**, **Your Taste (All interests + title learning)**, **14 new Quark Atom-Play art app icons** (31 launcher icons total), improved playback/server fallback, and restored classic circular buffering spinner & clean player top bar. See [`release-notes.md`](release-notes.md) for full release notes.
+> **What's new in v1.0.4:** Added the optional separate **YouTube Sign-In (`auth`) flavor** (with **256 kbps Premium audio** and **keep playlists after sign-out**), **5 new lyrics animations** (Fermata, Vibrato, Marcato, Legato, Pizzicato) + refined Cadence, **Music Podcasts** hub &amp; episode resume, **Explore** tabs (**Podcasts, Shopping, Originals, Courses**), **Live Chat catch-up**, **Save Frame** camera button, **per-channel Shorts &amp; Live alerts**, **scheduled streams/premieres alert switch**, **navigation tab tap behavior**, and 10+ playback/localization/UI fixes — all while keeping Quark's brand, DJ Studio, Audio Effects, and 31 icons intact. See [`release-notes.md`](release-notes.md) for full release notes.
 
 ---
 
@@ -221,9 +221,10 @@ Quark ships with a dedicated **DJ Studio** right inside the app:
 
 ## 🚀 Build from Source
 
-Quark defines two product flavors:
-- **`github`** *(default)* — includes in-app updater support.
-- **`foss`** — without the in-app updater.
+Quark defines three product flavors:
+- **`github`** *(default)* — sign-in free, includes in-app updater support.
+- **`foss`** — sign-in free, without the in-app updater.
+- **`auth`** — separate optional flavor (`com.manojpundir.quark.auth`) that links `:auth:core` and `:auth:android` for YouTube sign-in, 256 kbps Premium audio, and playlist retention after sign-out. Installs side-by-side with `github` and `foss`.
 
 Always use flavor-prefixed Gradle tasks:
 
@@ -234,14 +235,21 @@ Always use flavor-prefixed Gradle tasks:
 # Build debug APK (FOSS flavor)
 ./gradlew :app:assembleFossDebug
 
+# Build debug APK (Auth / YouTube sign-in flavor)
+./gradlew :app:assembleAuthDebug
+
 # Build release APKs (GitHub flavor)
 ./gradlew :app:assembleGithubRelease
 
+# Build release APKs (Auth flavor)
+./gradlew :app:assembleAuthRelease
+
 # Run unit tests
 ./gradlew :app:testGithubDebugUnitTest
+./gradlew :app:testAuthDebugUnitTest
 ```
 
-Release APKs and R8 mapping files are written directly to `app/build/outputs/apk/<flavor>/release/` (for example, `app/build/outputs/apk/github/release/Quark-release-universal.apk`) and `app/build/outputs/mapping/<flavor>Release/` — no separate `app/Release/` mirror folder is created.
+Release APKs and R8 mapping files are written directly to `app/build/outputs/apk/<flavor>/release/` (for example, `Quark-release-universal.apk` and `Quark-auth-release-universal.apk`) and `app/build/outputs/mapping/<flavor>Release/` — no separate `app/Release/` mirror folder is created.
 
 On Windows PowerShell, use `.\gradlew.bat` instead of `./gradlew`.
 

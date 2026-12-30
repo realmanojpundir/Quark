@@ -44,6 +44,10 @@ import com.manojpundir.quark.ui.components.shared.QuarkNoteCard
 import com.manojpundir.quark.ui.components.shared.QuarkNoticeBanner
 import com.manojpundir.quark.ui.components.shared.QuarkSubscribeButton
 import com.manojpundir.quark.ui.components.shared.FullSizeImageDialog
+import com.manojpundir.quark.ui.components.shared.MediaStudioButton
+import com.manojpundir.quark.ui.components.shared.StudioLinks
+import com.manojpundir.quark.ui.components.shared.isOwnChannel
+import com.manojpundir.quark.ui.components.shared.rememberBellCoverage
 import com.manojpundir.quark.ui.theme.extendedColors
 import com.manojpundir.quark.utils.ThumbnailUrlResolver
 import com.manojpundir.quark.utils.copyPlainText
@@ -107,17 +111,25 @@ internal fun ChannelHeaderSection(
 
             Spacer(modifier = Modifier.weight(1f))
 
-            QuarkSubscribeButton(
-                isSubscribed = isSubscribed,
-                isNotificationsEnabled = isNotificationsEnabled,
-                onSubscribeClick = onSubscribeClick,
-                onUnsubscribeClick = onUnsubscribeClick,
-                onNotificationChange = onNotificationChange,
-                downloadsNewUploads = downloadsNewUploads,
-                onDownloadNewUploadsChange = onDownloadNewUploadsChange,
-                onManageGroups = onManageGroups,
-                onAddNote = onEditNote,
-            )
+            if (isOwnChannel(header.id)) {
+                MediaStudioButton(
+                    label = stringResource(R.string.auth_studio_manage_videos),
+                    url = StudioLinks.channelVideos(header.id),
+                )
+            } else {
+                QuarkSubscribeButton(
+                    isSubscribed = isSubscribed,
+                    isNotificationsEnabled = isNotificationsEnabled,
+                    onSubscribeClick = onSubscribeClick,
+                    onUnsubscribeClick = onUnsubscribeClick,
+                    onNotificationChange = onNotificationChange,
+                    bellCoverage = rememberBellCoverage(header.id),
+                    downloadsNewUploads = downloadsNewUploads,
+                    onDownloadNewUploadsChange = onDownloadNewUploadsChange,
+                    onManageGroups = onManageGroups,
+                    onAddNote = onEditNote,
+                )
+            }
         }
 
         Column(

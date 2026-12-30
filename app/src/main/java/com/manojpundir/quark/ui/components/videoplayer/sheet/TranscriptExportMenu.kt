@@ -2,7 +2,6 @@ package com.manojpundir.quark.ui.components.videoplayer.sheet
 
 import android.os.Build
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -31,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.manojpundir.quark.R
 import com.manojpundir.quark.data.transcript.TranscriptCue
 import com.manojpundir.quark.data.video.storage.DownloadNaming
+import com.manojpundir.quark.ui.utils.rememberPickerLauncher
 import com.manojpundir.quark.utils.copyPlainText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -57,10 +57,10 @@ internal fun TranscriptExportMenu(
     var pendingSave by remember { mutableStateOf<String?>(null) }
 
     val saveLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        rememberPickerLauncher(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
             val text = pendingSave
             pendingSave = null
-            if (uri == null || text == null) return@rememberLauncherForActivityResult
+            if (uri == null || text == null) return@rememberPickerLauncher
             scope.launch {
                 val saved =
                     withContext(Dispatchers.IO) {

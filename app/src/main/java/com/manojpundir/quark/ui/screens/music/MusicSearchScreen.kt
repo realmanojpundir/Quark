@@ -115,7 +115,7 @@ fun MusicSearchScreen(
             }
         }
 
-    val DeepQuarkActive by viewModel.DeepQuarkActive.collectAsStateWithLifecycle()
+    val deepFlowActive by viewModel.deepFlowActive.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -150,7 +150,7 @@ fun MusicSearchScreen(
                         null
                     },
                 focusRequester = focusRequester,
-                privateKeyboard = DeepQuarkActive,
+                privateKeyboard = deepFlowActive,
             )
         },
         containerColor = MaterialTheme.colorScheme.background,
@@ -194,5 +194,7 @@ internal fun convertSongToMusicTrack(item: SongItem): MusicTrack =
         channelId = item.artists.firstOrNull()?.id ?: "",
         isExplicit = item.explicit,
         isVideoSong = item.isVideoTrack,
+        isPodcastEpisode = item.isPodcastEpisode,
+        podcastId = item.podcastId,
         artists = item.artists.map { MusicArtist(it.name, it.id) },
     )

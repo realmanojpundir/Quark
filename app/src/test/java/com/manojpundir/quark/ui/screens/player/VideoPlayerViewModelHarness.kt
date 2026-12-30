@@ -96,9 +96,12 @@ internal class VideoPlayerViewModelHarness(
 
     val playerState = MutableStateFlow(EnhancedPlayerState())
     val playbackAbandonedEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val serversUnreachableEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val queueVideos = MutableStateFlow<List<Video>>(emptyList())
     val soundOnlyHeld = MutableStateFlow(false)
     val videoQueueStore = mockk<com.manojpundir.quark.data.video.VideoQueueStore>(relaxed = true)
+    val recentQueues =
+        mockk<com.manojpundir.quark.data.video.RecentVideoQueues>(relaxed = true) { coEvery { find(any()) } returns null }
     val queueSources = mockk<com.manojpundir.quark.data.repository.PlaylistQueueSources>(relaxed = true)
     val musicCurrentTrack = MutableStateFlow<MusicTrack?>(null)
     val autoplayEnabled = MutableStateFlow(true)
@@ -114,6 +117,7 @@ internal class VideoPlayerViewModelHarness(
         every { EnhancedPlayerManager.getInstance() } returns playerManager
         every { playerManager.playerState } returns playerState
         every { playerManager.playbackAbandonedEvent } returns playbackAbandonedEvent
+        every { playerManager.serversUnreachableEvent } returns serversUnreachableEvent
         every { playerManager.queueVideos } returns queueVideos
         every { playerManager.soundOnlyHeld } returns soundOnlyHeld
         every { playerManager.holdSoundOnly(any()) } answers { soundOnlyHeld.value = firstArg() }
@@ -206,6 +210,7 @@ internal class VideoPlayerViewModelHarness(
             playerPreferences = playerPreferences,
             videoDownloadManager = videoDownloadManager,
             videoQueueStore = videoQueueStore,
+            recentQueues = recentQueues,
             queueSources = queueSources,
             watchLaterCleanup = mockk(relaxed = true),
             offlineSubtitleStore = offlineSubtitleStore,

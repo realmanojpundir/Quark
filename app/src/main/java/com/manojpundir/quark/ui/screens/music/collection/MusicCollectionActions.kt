@@ -48,10 +48,10 @@ internal fun collectionMenu(
         if (state.isOwn || state.kind == MusicCollectionKind.SAVED) {
             add(CollectionMenuItem(stringResource(R.string.playlist_move_to_videos), Icons.Rounded.VideoLibrary, onClick = onMoveToVideos))
         }
-        if (state.isOwn) {
+        if (state.canEdit) {
             add(CollectionMenuItem(stringResource(R.string.ui_add_songs), Icons.Rounded.Add, onClick = onAddSongs))
             add(CollectionMenuItem(stringResource(R.string.edit_playlist_action), Icons.Rounded.Edit, onClick = onEdit))
-            add(CollectionMenuItem(stringResource(R.string.playlist_cover), Icons.Rounded.Image, onClick = onCover))
+            if (state.isOwn) add(CollectionMenuItem(stringResource(R.string.playlist_cover), Icons.Rounded.Image, onClick = onCover))
             add(
                 CollectionMenuItem(
                     stringResource(R.string.delete_playlist_action),
@@ -101,8 +101,8 @@ internal fun selectionActions(
         add(QuarkSelectionAction(Icons.Rounded.AddToQueue, stringResource(R.string.add_to_queue), onClick = onAddToQueue))
         add(QuarkSelectionAction(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(R.string.add_to_playlist), onClick = onAddTo))
         add(QuarkSelectionAction(Icons.Rounded.Download, stringResource(R.string.download), onClick = onDownload))
-        when (state.kind) {
-            MusicCollectionKind.OWN -> {
+        when {
+            state.canEdit -> {
                 add(
                     QuarkSelectionAction(
                         Icons.Rounded.RemoveCircleOutline,
@@ -112,7 +112,7 @@ internal fun selectionActions(
                 )
             }
 
-            MusicCollectionKind.LIKED -> {
+            state.kind == MusicCollectionKind.LIKED -> {
                 add(QuarkSelectionAction(Icons.Rounded.HeartBroken, stringResource(R.string.unlike), onClick = onRemove))
             }
 

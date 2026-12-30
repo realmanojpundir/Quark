@@ -3,6 +3,7 @@ package com.manojpundir.quark.ui.screens.playlists
 import android.util.Log
 import com.manojpundir.quark.R
 import com.manojpundir.quark.data.local.PlaylistRepository
+import com.manojpundir.quark.data.model.Video
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -19,6 +20,7 @@ internal class PlaylistLibraryActions(
     private val uiState: MutableStateFlow<PlaylistDetailUiState>,
     private val loadedState: suspend () -> PlaylistDetailUiState,
     private val send: suspend (PlaylistUiMessage) -> Unit,
+    private val copyToAccount: suspend (name: String, description: String, videos: List<Video>) -> PlaylistUiMessage? = { _, _, _ -> null },
 ) {
     suspend fun save() {
         val state = loadedState()
@@ -61,5 +63,8 @@ internal class PlaylistLibraryActions(
     suspend fun createAndMerge(
         name: String,
         description: String,
-    ) = send(createVideoPlaylistAndMerge(repository, loadedState().videos, name, description))
+    ) {
+        val videos = loadedState().videos
+        send(copyToAccount(name, description, videos) ?: createVideoPlaylistAndMerge(repository, videos, name, description))
+    }
 }

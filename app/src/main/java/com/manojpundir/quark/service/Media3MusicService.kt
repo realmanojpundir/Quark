@@ -232,11 +232,6 @@ class Media3MusicService : MediaLibraryService() {
     private var pauseFade: PauseFade? = null
     private var trackGap: TrackGap? = null
     private val equalizer = EqualizerAudioProcessor()
-    private var userPlaybackSpeed = 1.0f
-    private var userPlaybackPitch = 1.0f
-    private var effectSpeedMultiplier = 1.0f
-    private var effectPitchMultiplier = 1.0f
-    private var lastEffectPlaybackParams: PlaybackParameters? = null
     private val carTreeRefreshed = AtomicBoolean(false)
     private val musicAudioAttributes =
         AudioAttributes
@@ -309,6 +304,9 @@ class Media3MusicService : MediaLibraryService() {
     lateinit var downloadUtil: DownloadUtil
 
     @Inject
+    lateinit var songCacheRefresh: com.manojpundir.quark.data.download.SongCacheRefresh
+
+    @Inject
     lateinit var lifecyclePlaybackPreferences: LifecyclePlaybackPreferences
 
     @Inject
@@ -328,6 +326,9 @@ class Media3MusicService : MediaLibraryService() {
 
     @Inject
     lateinit var scrobbler: com.manojpundir.quark.data.scrobble.Scrobbler
+
+    @Inject
+    lateinit var accountActions: java.util.Optional<com.manojpundir.quark.data.account.AccountActions>
 
     @Inject
     lateinit var similarRadioSongs: SimilarRadioSongs
@@ -449,6 +450,12 @@ class Media3MusicService : MediaLibraryService() {
         initializePlayer()
         initializeSession()
         observeEqualizer()
+        lifecycleScope.launch {
+            songCacheRefresh.run {
+                val next = player.nextMediaItemIndex.takeIf { it != C.INDEX_UNSET }?.let(player::getMediaItemAt)
+                setOfNotNull(player.currentMediaItem?.mediaId, next?.mediaId)
+            }
+        }
         // The service, not a saved queue, owns repeat: it outlives the app's process and is saved
         // the moment it changes, so a restart or a new song keeps it.
         lifecycleScope.launch { player.repeatMode = prefs.musicRepeatMode.first() }
@@ -592,34 +599,10 @@ class Media3MusicService : MediaLibraryService() {
      * leaves the sound untouched. Compare does not count: toggling offload reselects tracks.
      */
     private fun observeEqualizer() {
-        lifecycleScope.launch {
-            equalizerRepository.processingSpec.collect { spec ->
-                equalizer.setSpec(spec)
-                applyEffectPlaybackParameters(
-                    spec.audioEffect.speedMultiplier,
-                    spec.audioEffect.pitchMultiplier,
-                )
-            }
-        }
+        lifecycleScope.launch { equalizerRepository.processingSpec.collect(equalizer::setSpec) }
         lifecycleScope.launch {
             equalizerRepository.needsProcessing.collect { processing -> updateOffload { it.copy(processing = processing) } }
         }
-    }
-
-    private fun applyEffectPlaybackParameters(
-        speedMultiplier: Float,
-        pitchMultiplier: Float,
-    ) {
-        if (effectSpeedMultiplier == speedMultiplier && effectPitchMultiplier == pitchMultiplier) return
-        effectSpeedMultiplier = speedMultiplier
-        effectPitchMultiplier = pitchMultiplier
-        val target =
-            PlaybackParameters(
-                (userPlaybackSpeed * speedMultiplier).coerceIn(0.25f, 4.0f),
-                (userPlaybackPitch * pitchMultiplier).coerceIn(0.25f, 4.0f),
-            )
-        lastEffectPlaybackParams = target
-        player.playbackParameters = target
     }
 
     /** Applies [change] to what offload depends on; tracks are reselected only when the answer flips. */
@@ -895,13 +878,6 @@ class Media3MusicService : MediaLibraryService() {
                 }
 
                 override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
-                    val lastEffect = lastEffectPlaybackParams
-                    if (lastEffect == playbackParameters) {
-                        lastEffectPlaybackParams = null
-                    } else {
-                        userPlaybackSpeed = playbackParameters.speed
-                        userPlaybackPitch = playbackParameters.pitch
-                    }
                     val changed = MusicOffloadState.changesPlayback(playbackParameters.speed, playbackParameters.pitch)
                     updateOffload { it.copy(playbackChanged = changed) }
                 }
@@ -1022,6 +998,12 @@ class Media3MusicService : MediaLibraryService() {
         learnAnnounced = true
         val durationMs = if (track.duration > 0) track.duration.toLong() * 1000 else learnDurationMs
         scrobbler.onNowPlaying(track, durationMs)
+        // Every listen passes here, however it started (a tap, the queue moving on, repeat, a notification skip).
+        if (!LocalMediaIds.isLocal(track.videoId)) {
+            accountActions.orElse(null)?.onSongStarted(track.videoId) {
+                player.currentPosition.takeIf { player.currentMediaItem?.mediaId?.let(videoSwitch::listenId) == track.videoId }
+            }
+        }
     }
 
     private fun closePlayingSegment() {
@@ -1193,7 +1175,16 @@ class Media3MusicService : MediaLibraryService() {
             return
         }
 
+        val accountStreamEnded = accountStreamEnded(error)
         performAggressiveCacheClear(mediaId)
+        if (accountStreamEnded) {
+            Log.w(TAG, "$mediaId: the account's stream ended, going on with another")
+            retryCountMap[mediaId] = currentRetry + 1
+            retryJobCancel()
+            player.seekTo(playerIndexOf(failed).takeIf { it != MusicQueuePlanner.INDEX_UNSET } ?: return, failed.resumePositionMs)
+            player.prepare()
+            return
+        }
 
         when {
             isAudioRendererError(error) -> {
